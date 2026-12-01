@@ -1,0 +1,17 @@
+wait_for_data_timeout: 1m
+input: cel
+service: ovh-dbaas-maintenance-legacy-mock
+vars:
+  api_url: http://{{Hostname}}:{{Port}}/v1
+  auth_method: legacy
+  application_key: test-app-key
+  application_secret: xxxx
+  consumer_key: test-consumer-key
+  service_name: test-project-id
+  engines: postgresql
+data_stream:
+  vars:
+    interval: 2s
+    preserve_original_event: true
+assert:
+  hit_count: 2

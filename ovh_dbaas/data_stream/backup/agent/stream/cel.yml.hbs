@@ -12,54 +12,199 @@ resource.ssl: {{ssl}}
 {{#if http_client_timeout}}
 resource.timeout: {{http_client_timeout}}
 {{/if}}
+{{#contains "oauth2" auth_method}}
+{{#if client_id}}
+{{#if client_secret}}
+{{#if token_url}}
 auth.oauth2:
   client.id: {{client_id}}
   client.secret: {{client_secret}}
   token_url: {{token_url}}
+{{/if}}
+{{/if}}
+{{/if}}
+{{/contains}}
 resource.url: {{api_url}}
 state:
-  service_name: {{service_name}}
+{{#if service_name}}
+  service_name: "{{service_name}}"
+{{/if}}
+{{#if excluded_service_names}}
+  excluded_service_names: "{{excluded_service_names}}"
+{{/if}}
   engines: {{engines}}
+{{#contains "legacy" auth_method}}
+  auth_method: legacy
+{{#if application_key}}
+  application_key: {{application_key}}
+{{/if}}
+{{#if application_secret}}
+  application_secret: {{application_secret}}
+{{/if}}
+{{#if consumer_key}}
+  consumer_key: {{consumer_key}}
+{{/if}}
+{{/contains}}
+{{#contains "oauth2" auth_method}}
+{{#if client_id}}
+{{#if client_secret}}
+{{#if token_url}}
+  oauth2_configured: true
+{{/if}}
+{{/if}}
+{{/if}}
+{{#if application_key}}
+  legacy_key_set: true
+{{/if}}
+{{/contains}}
 redact:
+{{#contains "legacy" auth_method}}
+  fields:
+    - application_secret
+    - consumer_key
+{{/contains}}
+{{#contains "oauth2" auth_method}}
   fields: ~
+{{/contains}}
 program: |-
-  state.with(
-    {
-      "events": state.engines.split(",").map(engine,
-        request("GET", state.url.trim_right("/") + "/cloud/project/" + state.service_name + "/database/" + engine).do_request().as(lr,
-          (lr.StatusCode == 200) ?
-            lr.Body.decode_json().map(cluster_id,
-              request("GET", state.url.trim_right("/") + "/cloud/project/" + state.service_name + "/database/" + engine + "/" + cluster_id + "/backup").do_request().as(br,
-                (br.StatusCode == 200) ?
-                  br.Body.decode_json().map(backup_id,
-                    request("GET", state.url.trim_right("/") + "/cloud/project/" + state.service_name + "/database/" + engine + "/" + cluster_id + "/backup/" + backup_id).do_request().as(dr,
-                      [{"ok": dr.StatusCode == 200, "engine": engine, "clusterId": cluster_id, "resp": dr}]
-                    )
-                  ).flatten()
-                :
-                  [{"ok": false, "engine": engine, "clusterId": cluster_id, "resp": br}]
-              )
-            ).flatten()
-          :
-            [{"ok": false, "engine": engine, "clusterId": "", "resp": lr}]
-        )
-      ).flatten().map(item,
-        item.ok ?
-          {"message": item.resp.Body.decode_json().with({"engine": item.engine, "clusterId": item.clusterId}).encode_json()}
+  {
+    "legacy": state.?auth_method.orValue("oauth2") == "legacy",
+    "queue": state.?cursor.queue.orValue([]),
+    "base": string(state.url).trim_right("/"),
+    "host": string(state.url).parse_url().as(u, u.Scheme + "://" + u.Host),
+    "include": string(state.?service_name.orValue("")).split(",").map(s, s.trim_space()).filter(s, s != ""),
+    "exclude": string(state.?excluded_service_names.orValue("")).split(",").map(s, s.trim_space()).filter(s, s != ""),
+    "config_error": (state.?auth_method.orValue("oauth2") == "legacy") ?
+      (
+        (
+          state.?application_key.orValue("") == "" || state.?application_secret.orValue("") == "" ||
+          state.?consumer_key.orValue("") == ""
+        ) ?
+          "auth_method is legacy but application_key, application_secret and consumer_key are not all set"
         :
-          {
-            "message": {
-              "error": {
-                "code": string(item.resp.StatusCode),
-                "id": string(item.resp.Status),
-                "message": "GET /cloud/project/" + state.service_name + "/database: " + ((size(item.resp.Body) != 0) ? string(item.resp.Body) : string(item.resp.Status)),
+          ""
+      )
+    : state.?oauth2_configured.orValue(false) ? "" : ("auth_method is oauth2 but client_id, client_secret and token_url are not all set" + (state.?legacy_key_set.orValue(false) ? ". An application key is set: to use the legacy method, change Authentication method to Legacy in the integration settings." : "")),
+  }.as(c,
+    c.with(
+      (c.legacy && c.config_error == "") ?
+        request("GET", c.host + "/1.0/auth/time").do_request().as(tr,
+          (tr.StatusCode == 200) ?
+            {"ts": string(int(tr.Body.decode_json())), "time_error": {}}
+          :
+            {
+              "ts": "",
+              "time_error": {
+                "code": string(tr.StatusCode),
+                "id": string(tr.Status),
+                "message": "GET /1.0/auth/time: " + ((size(tr.Body) != 0) ? string(tr.Body) : string(tr.Status)),
               },
-            }.encode_json(),
+            }
+        )
+      :
+        {"ts": "", "time_error": {}}
+    )
+  ).as(c,
+    c.with(
+      (c.config_error != "" || size(c.time_error) != 0) ?
+        {"items": [], "list_error": {}}
+      : (size(c.queue) > 0) ?
+        {"items": c.queue, "list_error": {}}
+      : (size(c.include) > 0) ?
+        {"items": c.include.filter(p, !(p in c.exclude)), "list_error": {}}
+      :
+        request("GET", c.host + "/1.0/cloud/project").with(
+          {
+            "Header": c.legacy ?
+              {
+                "X-Ovh-Application": [string(state.application_key)],
+                "X-Ovh-Consumer": [string(state.consumer_key)],
+                "X-Ovh-Timestamp": [c.ts],
+                "X-Ovh-Signature": [
+                  "$1$" + bytes([string(state.application_secret), string(state.consumer_key), "GET", c.host + "/1.0/cloud/project", "", c.ts].join("+")).sha1().hex(),
+                ],
+              }
+            :
+              {},
           }
-      ),
-      "cursor": {"last_execution_dt": string(now)},
-      "want_more": false,
-    }
+        ).do_request().as(dr,
+          (dr.StatusCode == 200 && size(dr.Body) != 0 && type(dr.Body.decode_json()) == list) ?
+            {"items": dr.Body.decode_json().map(p, string(p)).filter(p, !(p in c.exclude)), "list_error": {}}
+          :
+            {
+              "items": [],
+              "list_error": {
+                "code": string(dr.StatusCode),
+                "id": string(dr.Status),
+                "message": "GET /1.0/cloud/project: " + ((string(dr.Body) != "") ? string(dr.Body) : string(dr.Status)),
+              },
+            }
+        )
+    )
+  ).as(c,
+    c.with(
+      {
+        "p": (size(c.items) > 0) ? (c.items[0]) : "",
+        "rest": (size(c.items) > 0) ? c.items.filter(x, x != c.items[0]) : [],
+        "single": size(c.include) == 1,
+      }
+    )
+  ).as(ctx,
+    state.with(
+      (ctx.config_error != "") ?
+        {
+          "events": {
+            "error": {
+              "code": "configuration",
+              "id": "invalid_authentication_configuration",
+              "message": ctx.config_error,
+            },
+          },
+          "want_more": false,
+        }
+      : (size(ctx.time_error) != 0) ?
+        {
+          "events": ctx.single ? dyn({"error": ctx.time_error}) : dyn([{"message": {"error": ctx.time_error}.encode_json()}]),
+          "want_more": false,
+        }
+      : (size(ctx.list_error) != 0) ?
+        {"events": [{"message": {"error": ctx.list_error}.encode_json()}], "want_more": false}
+      : (size(ctx.items) == 0) ?
+        {"events": [], "want_more": false}
+      :
+        state.engines.split(",").map(engine,
+          {"engine": engine, "url": ctx.base + "/cloud/project/" + ctx.p + "/database/" + engine}
+        ).map(s,
+          {"engine": s.engine, "url": s.url, "resp": request("GET", s.url).with({"Header": ctx.legacy ? {"X-Ovh-Application": [string(state.application_key)], "X-Ovh-Consumer": [string(state.consumer_key)], "X-Ovh-Timestamp": [ctx.ts], "X-Ovh-Signature": ["$1$" + bytes([string(state.application_secret), string(state.consumer_key), "GET", s.url, "", ctx.ts].join("+")).sha1().hex()]} : {}}).do_request()}
+        ).map(s,
+          (s.resp.StatusCode == 200) ?
+            ((size(s.resp.Body) != 0) ? s.resp.Body.decode_json() : []).map(id, {"engine": s.engine, "clusterId": id, "url": s.url + "/" + id + "/backup"})
+          :
+            [{"engine": s.engine, "clusterId": "", "url": "", "resp": s.resp}]
+        ).flatten().map(s,
+          (s.url == "") ? s : s.with({"resp": request("GET", s.url).with({"Header": ctx.legacy ? {"X-Ovh-Application": [string(state.application_key)], "X-Ovh-Consumer": [string(state.consumer_key)], "X-Ovh-Timestamp": [ctx.ts], "X-Ovh-Signature": ["$1$" + bytes([string(state.application_secret), string(state.consumer_key), "GET", s.url, "", ctx.ts].join("+")).sha1().hex()]} : {}}).do_request()})
+        ).map(s,
+          (s.url == "") ?
+            [s]
+          : (s.resp.StatusCode == 200) ?
+            ((size(s.resp.Body) != 0) ? s.resp.Body.decode_json() : []).map(id, {"engine": s.engine, "clusterId": s.clusterId, "url": s.url + "/" + id})
+          :
+            [{"engine": s.engine, "clusterId": s.clusterId, "url": "", "resp": s.resp}]
+        ).flatten().map(s,
+          (s.url == "") ? s : s.with({"resp": request("GET", s.url).with({"Header": ctx.legacy ? {"X-Ovh-Application": [string(state.application_key)], "X-Ovh-Consumer": [string(state.consumer_key)], "X-Ovh-Timestamp": [ctx.ts], "X-Ovh-Signature": ["$1$" + bytes([string(state.application_secret), string(state.consumer_key), "GET", s.url, "", ctx.ts].join("+")).sha1().hex()]} : {}}).do_request()})
+        ).map(s,
+          (s.url != "" && s.resp.StatusCode == 200) ?
+            {"message": ((size(s.resp.Body) != 0) ? s.resp.Body.decode_json() : {}).with({"engine": s.engine, "clusterId": s.clusterId, "serviceName": ctx.p}).encode_json()}
+          :
+            {"message": {"error": {"code": string(s.resp.StatusCode), "id": string(s.resp.Status), "message": "GET /cloud/project/" + ctx.p + "/database: " + ((size(s.resp.Body) != 0) ? string(s.resp.Body) : string(s.resp.Status))}, "serviceName": ctx.p}.encode_json()}
+        ).as(evs,
+          {
+            "events": (size(evs) > 0 || size(ctx.rest) == 0 && size(ctx.queue) == 0) ? dyn(evs) : dyn([{"retry": true}]),
+            "cursor": {"queue": ctx.rest, "last_execution_dt": string(now)},
+            "want_more": size(ctx.rest) > 0,
+          }
+        )
+    )
   )
 tags:
 {{#if preserve_original_event}}
@@ -71,7 +216,8 @@ tags:
 {{#contains "forwarded" tags}}
 publisher_pipeline.disable_host: true
 {{/contains}}
-{{#if processors}}
 processors:
+- drop_event.when.equals.retry: true
+{{#if processors}}
 {{processors}}
 {{/if}}

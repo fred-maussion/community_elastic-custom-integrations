@@ -10,3 +10,5 @@
   external: ecs
 - name: service.id
   external: ecs
+- name: cloud.project.id
+  external: ecs

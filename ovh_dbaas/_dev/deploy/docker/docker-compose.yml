@@ -38,3 +38,42 @@ services:
       - http-server
       - --addr=:8092
       - --config=/files/config-maintenance.yml
+  ovh-dbaas-cluster-legacy-mock:
+    image: docker.elastic.co/observability/stream:v0.22.0
+    hostname: ovh-dbaas-cluster-legacy-mock
+    ports:
+      - 8090
+    volumes:
+      - ./files:/files:ro
+    environment:
+      PORT: '8090'
+    command:
+      - http-server
+      - --addr=:8090
+      - --config=/files/config-cluster-legacy.yml
+  ovh-dbaas-backup-legacy-mock:
+    image: docker.elastic.co/observability/stream:v0.22.0
+    hostname: ovh-dbaas-backup-legacy-mock
+    ports:
+      - 8091
+    volumes:
+      - ./files:/files:ro
+    environment:
+      PORT: '8091'
+    command:
+      - http-server
+      - --addr=:8091
+      - --config=/files/config-backup-legacy.yml
+  ovh-dbaas-maintenance-legacy-mock:
+    image: docker.elastic.co/observability/stream:v0.22.0
+    hostname: ovh-dbaas-maintenance-legacy-mock
+    ports:
+      - 8092
+    volumes:
+      - ./files:/files:ro
+    environment:
+      PORT: '8092'
+    command:
+      - http-server
+      - --addr=:8092
+      - --config=/files/config-maintenance-legacy.yml
