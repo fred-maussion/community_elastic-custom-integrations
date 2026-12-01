@@ -1,0 +1,142 @@
+# Mock for the legacy (application key / secret / consumer key) authentication mode.
+# The stream mock only does exact request_headers matching (no regex), and the signature depends on the
+# full request URL (host:port is dynamic in system tests), so X-Ovh-Signature presence cannot be asserted
+# here; the exact application key, consumer key and the server time used as X-Ovh-Timestamp are asserted.
+rules:
+  # OVHcloud server time endpoint (only exists under /1.0). Plain integer, as the real API.
+  - path: /1.0/auth/time
+    methods: [GET]
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - "application/json"
+        body: '1730000000'
+  # Project discovery (API v1 path, used when service_name is empty): two projects
+  - path: /1.0/cloud/project
+    methods: [GET]
+    request_headers:
+      X-Ovh-Application:
+        - "test-app-key"
+      X-Ovh-Consumer:
+        - "test-consumer-key"
+      X-Ovh-Timestamp:
+        - "1730000000"
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - "application/json"
+        body: '["aaaabbbb-cccc-dddd-eeee-ffffaaaabbbb","bbbbcccc-dddd-eeee-ffff-aaaabbbbcccc"]'
+  # Second project: one page. Only the first request of the test serves data ({{ .req_num }} counts this rule's requests),
+  # so the system test sees a fixed number of documents however many 2s rounds run.
+  - path: /v2/publicCloud/project/bbbbcccc-dddd-eeee-ffff-aaaabbbbcccc/compute/instance
+    methods: [GET]
+    request_headers:
+      X-Ovh-Application:
+        - "test-app-key"
+      X-Ovh-Consumer:
+        - "test-consumer-key"
+      X-Ovh-Timestamp:
+        - "1730000000"
+      X-Pagination-Size:
+        - "100"
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - "application/json"
+        body: |-
+          {{ if eq .req_num 1 }}[{"id":"eeeeeeee-0002-0002-0002-000000000001","checksum":"d1","createdAt":"2024-02-10T09:00:00Z","updatedAt":"2024-02-10T09:05:00Z","resourceStatus":"READY","currentTasks":[],"targetSpec":{"powerState":"active"},"currentState":{"name":"instance-delta-1","flavor":{"id":"d2-2","name":"d2-2","vcpus":2,"ram":2000,"disk":40,"swap":0,"ephemeral":0},"image":{"id":"img-0001-0001-0001-0001-000000000001","name":"Ubuntu 22.04","size":10,"status":"active","deprecated":false},"location":{"region":"GRA9","availabilityZone":"nova"},"powerState":"active","networks":[{"id":"net-0003","addresses":[{"ip":"203.0.113.20","mac":"fa:16:3e:00:00:11","type":"floating"}]}],"volumes":[],"securityGroups":[],"locked":false,"projectId":"bbbbcccc-dddd-eeee-ffff-aaaabbbbcccc"}},{"id":"eeeeeeee-0002-0002-0002-000000000002","checksum":"d2","createdAt":"2024-02-10T09:00:00Z","updatedAt":"2024-02-10T09:05:00Z","resourceStatus":"READY","currentTasks":[],"targetSpec":{"powerState":"active"},"currentState":{"name":"instance-delta-2","flavor":{"id":"d2-2","name":"d2-2","vcpus":2,"ram":2000,"disk":40,"swap":0,"ephemeral":0},"image":{"id":"img-0001-0001-0001-0001-000000000001","name":"Ubuntu 22.04","size":10,"status":"active","deprecated":false},"location":{"region":"SBG5","availabilityZone":"nova"},"powerState":"shutoff","networks":[{"id":"net-0003","addresses":[{"ip":"198.51.100.20","mac":"fa:16:3e:00:00:12","type":"floating"}]}],"volumes":[],"securityGroups":[],"locked":false,"projectId":"bbbbcccc-dddd-eeee-ffff-aaaabbbbcccc"}}]{{ else }}[]{{ end }}
+  # Page 3 — terminal page (signed requests only) (no X-Pagination-Cursor-Next header); must be before the catch-all
+  - path: /v2/publicCloud/project/aaaabbbb-cccc-dddd-eeee-ffffaaaabbbb/compute/instance
+    methods: [GET]
+    request_headers:
+      X-Ovh-Application:
+        - "test-app-key"
+      X-Ovh-Consumer:
+        - "test-consumer-key"
+      X-Ovh-Timestamp:
+        - "1730000000"
+      X-Pagination-Size:
+        - "100"
+      X-Pagination-Cursor:
+        - "cursor-page-3"
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - "application/json"
+        body: |-
+          [{"id":"eeeeeeee-0001-0001-0001-000000000003","checksum":"c3","createdAt":"2024-01-15T10:30:00Z","updatedAt":"2024-01-15T10:35:00Z","resourceStatus":"READY","currentTasks":[],"targetSpec":{"powerState":"active"},"currentState":{"name":"instance-gamma","flavor":{"id":"d2-4","name":"d2-4","vcpus":4,"ram":4000,"disk":80,"swap":0,"ephemeral":0},"image":{"id":"img-0001-0001-0001-0001-000000000001","name":"Ubuntu 22.04","size":10,"status":"active","deprecated":false},"location":{"region":"GRA9","availabilityZone":"nova"},"powerState":"shutoff","networks":[],"volumes":[],"securityGroups":[],"locked":false,"projectId":"aaaabbbb-cccc-dddd-eeee-ffffaaaabbbb"}}]
+  # Page 2 — has next page; must be before the catch-all page-1 rule
+  - path: /v2/publicCloud/project/aaaabbbb-cccc-dddd-eeee-ffffaaaabbbb/compute/instance
+    methods: [GET]
+    request_headers:
+      X-Ovh-Application:
+        - "test-app-key"
+      X-Ovh-Consumer:
+        - "test-consumer-key"
+      X-Ovh-Timestamp:
+        - "1730000000"
+      X-Pagination-Size:
+        - "100"
+      X-Pagination-Cursor:
+        - "cursor-page-2"
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - "application/json"
+          X-Pagination-Cursor-Next:
+            - "cursor-page-3"
+        body: |-
+          [{"id":"eeeeeeee-0001-0001-0001-000000000002a","checksum":"c2a","createdAt":"2024-01-14T08:00:00Z","updatedAt":"2024-01-14T08:05:00Z","resourceStatus":"READY","currentTasks":[],"targetSpec":{"powerState":"active"},"currentState":{"name":"instance-beta-1","flavor":{"id":"d2-2","name":"d2-2","vcpus":2,"ram":2000,"disk":40,"swap":0,"ephemeral":0},"image":{"id":"img-0001-0001-0001-0001-000000000001","name":"Ubuntu 22.04","size":10,"status":"active","deprecated":false},"location":{"region":"SBG5","availabilityZone":"nova"},"powerState":"active","networks":[{"id":"net-0002","addresses":[{"ip":"198.51.100.2","mac":"fa:16:3e:00:00:02","type":"floating"}]}],"volumes":[],"securityGroups":[],"locked":false,"projectId":"aaaabbbb-cccc-dddd-eeee-ffffaaaabbbb"}},{"id":"eeeeeeee-0001-0001-0001-000000000002b","checksum":"c2b","createdAt":"2024-01-14T09:00:00Z","updatedAt":"2024-01-14T09:05:00Z","resourceStatus":"CREATING","currentTasks":["resize"],"targetSpec":{"powerState":"active"},"currentState":{"name":"instance-beta-2","flavor":{"id":"d2-8","name":"d2-8","vcpus":8,"ram":8000,"disk":160,"swap":0,"ephemeral":0},"image":{"id":"img-0001-0001-0001-0001-000000000002","name":"Debian 11","size":8,"status":"active","deprecated":false},"location":{"region":"SBG5","availabilityZone":"nova"},"powerState":"active","networks":[],"volumes":[{"id":"vol-0002","name":"data-vol","size":100}],"securityGroups":[{"id":"sg-0001"}],"locked":true,"projectId":"aaaabbbb-cccc-dddd-eeee-ffffaaaabbbb"}}]
+  # Page 1 — initial request (no cursor header); catch-all matches any request with only X-Pagination-Size
+  # Only the first request of the test serves data and announces a next page ({{ .req_num }} counts this rule's requests); later rounds get an empty list,
+  # so the system test sees a fixed number of documents however many 2s rounds run.
+  - path: /v2/publicCloud/project/aaaabbbb-cccc-dddd-eeee-ffffaaaabbbb/compute/instance
+    methods: [GET]
+    request_headers:
+      X-Ovh-Application:
+        - "test-app-key"
+      X-Ovh-Consumer:
+        - "test-consumer-key"
+      X-Ovh-Timestamp:
+        - "1730000000"
+      X-Pagination-Size:
+        - "100"
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - "application/json"
+          X-Pagination-Cursor-Next:
+            - '{{ if eq .req_num 1 }}cursor-page-2{{ end }}'
+        body: |-
+          {{ if eq .req_num 1 }}[{"id":"eeeeeeee-0001-0001-0001-000000000001a","checksum":"c1a","createdAt":"2024-01-13T06:00:00Z","updatedAt":"2024-01-13T06:05:00Z","resourceStatus":"READY","currentTasks":[],"targetSpec":{"powerState":"active"},"currentState":{"name":"instance-alpha-1","flavor":{"id":"d2-2","name":"d2-2","vcpus":2,"ram":2000,"disk":40,"swap":0,"ephemeral":0},"image":{"id":"img-0001-0001-0001-0001-000000000001","name":"Ubuntu 22.04","size":10,"status":"active","deprecated":false},"location":{"region":"GRA9","availabilityZone":"nova"},"powerState":"active","networks":[{"id":"net-0001","addresses":[{"ip":"203.0.113.10","mac":"fa:16:3e:00:00:01","type":"floating"}]}],"volumes":[],"securityGroups":[],"locked":false,"sshKeyName":"my-key","projectId":"aaaabbbb-cccc-dddd-eeee-ffffaaaabbbb"}},{"id":"eeeeeeee-0001-0001-0001-000000000001b","checksum":"c1b","createdAt":"2024-01-13T07:00:00Z","updatedAt":"2024-01-13T07:05:00Z","resourceStatus":"ERROR","currentTasks":[],"targetSpec":{"powerState":"active"},"currentState":{"name":"instance-alpha-2","flavor":{"id":"d2-4","name":"d2-4","vcpus":4,"ram":4000,"disk":80,"swap":0,"ephemeral":0},"image":{"id":"img-0001-0001-0001-0001-000000000001","name":"Ubuntu 22.04","size":10,"status":"active","deprecated":false},"location":{"region":"GRA9","availabilityZone":"nova"},"powerState":"shutoff","networks":[],"volumes":[],"securityGroups":[{"id":"sg-0001"}],"locked":false,"projectId":"aaaabbbb-cccc-dddd-eeee-ffffaaaabbbb"}}]{{ else }}[]{{ end }}
+  # Any other request to the data endpoint (unsigned, wrong key, wrong timestamp): 401, as the real API
+  - path: /v2/publicCloud/project/aaaabbbb-cccc-dddd-eeee-ffffaaaabbbb/compute/instance
+    methods: [GET]
+    responses:
+      - status_code: 401
+        headers:
+          Content-Type:
+            - "application/json"
+        body: '{"class":"Client::Unauthorized","message":"This call has not been signed"}'
+  - path: /1.0/cloud/project
+    methods: [GET]
+    responses:
+      - status_code: 401
+        headers:
+          Content-Type:
+            - "application/json"
+        body: '{"class":"Client::Unauthorized","message":"This call has not been signed"}'
+  - path: /v2/publicCloud/project/bbbbcccc-dddd-eeee-ffff-aaaabbbbcccc/compute/instance
+    methods: [GET]
+    responses:
+      - status_code: 401
+        headers:
+          Content-Type:
+            - "application/json"
+        body: '{"class":"Client::Unauthorized","message":"This call has not been signed"}'

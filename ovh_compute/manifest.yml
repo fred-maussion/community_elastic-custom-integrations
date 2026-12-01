@@ -1,7 +1,7 @@
 format_version: "3.4.2"
 name: ovh_compute
 title: "OVHcloud Public Cloud Compute"
-version: 0.1.0
+version: 1.0.0
 source:
   license: "Apache-2.0"
 description: "Monitor OVHcloud Public Cloud virtual machine instances via the OVHcloud REST API."
@@ -11,7 +11,7 @@ categories:
   - infrastructure
 conditions:
   kibana:
-    version: "^8.19.0 || ^9.1.0"
+    version: "^9.5.0"
   elastic:
     subscription: "basic"
 screenshots: []
@@ -27,7 +27,7 @@ policy_templates:
     inputs:
       - type: cel
         title: Collect OVHcloud Public Cloud Compute data via API
-        description: Collecting instance state data using the OVHcloud REST API v2 (OAuth2)
+        description: Collecting instance state data using the OVHcloud REST API v2 (OAuth2 service account or legacy application key)
         vars:
           - name: url
             type: url
@@ -39,31 +39,74 @@ policy_templates:
             required: true
           - name: service_name
             type: text
-            title: OVHcloud Project ID
-            description: Public Cloud project ID (serviceName) from the OVHcloud Control Panel.
+            title: OVHcloud Project ID(s)
+            description: >-
+              Public Cloud project ID(s) (serviceName) to collect. Leave empty to collect all the projects of the account (the projects are discovered with `GET /1.0/cloud/project` at every collection cycle). Set one ID, or a comma-separated list of IDs (for example `id1,id2`), to collect only those projects, in which case no discovery request is made.
+            show_user: false
+            required: false
+          - name: excluded_service_names
+            type: text
+            title: Excluded OVHcloud Project ID(s)
+            description: >-
+              Optional comma-separated list of Public Cloud project IDs (serviceName) to skip. It is applied both to the discovered projects and to the projects listed in the OVHcloud Project ID(s) variable.
+            show_user: false
+            required: false
+          - name: auth_method
+            type: select
+            title: Authentication method
+            description: >-
+              `oauth2` (recommended) authenticates with an IAM service account and uses OAuth2 Client ID, OAuth2 Client Secret and OAuth2 Token URL. `legacy` signs every request with an OVHcloud application key and uses Application Key, Application Secret and Consumer Key.
+            options:
+              - value: oauth2
+                text: OAuth2 – IAM service account (recommended)
+              - value: legacy
+                text: Legacy – application key (signed requests)
+            default: oauth2
             show_user: true
             required: true
           - name: client_id
             type: text
-            title: OAuth2 Client ID
-            description: OVHcloud service account client ID (from IAM → Service Accounts).
+            title: OAuth2 – Client ID
+            description: OAuth2 mode only. OVHcloud service account client ID (from IAM → Service Accounts). Used only when the authentication method is `oauth2`.
             show_user: true
-            required: true
+            required: false
           - name: client_secret
             type: password
-            title: OAuth2 Client Secret
-            description: OVHcloud service account client secret.
+            title: OAuth2 – Client Secret
+            description: OAuth2 mode only. OVHcloud service account client secret. Used only when the authentication method is `oauth2`.
             show_user: true
-            required: true
+            required: false
             secret: true
           - name: token_url
             type: url
-            title: OAuth2 Token URL
+            title: OAuth2 – Token URL
             description: >-
-              Regional OAuth2 token endpoint. EU: https://www.ovh.com/auth/oauth2/token CA: https://ca.ovh.com/auth/oauth2/token US: https://us.ovhcloud.com/auth/oauth2/token
+              OAuth2 mode only. Regional OAuth2 token endpoint. Used only when the authentication method is `oauth2`. EU: https://www.ovh.com/auth/oauth2/token CA: https://ca.ovh.com/auth/oauth2/token US: https://us.ovhcloud.com/auth/oauth2/token
             default: https://www.ovh.com/auth/oauth2/token
             show_user: true
-            required: true
+            required: false
+          - name: application_key
+            type: text
+            title: Legacy – Application Key
+            description: >-
+              Legacy mode only. OVHcloud application key (AK). Used only when the authentication method is `legacy`. Create the application at https://eu.api.ovh.com/createApp/ (use the regional equivalent for CA/US).
+            show_user: true
+            required: false
+          - name: application_secret
+            type: password
+            title: Legacy – Application Secret
+            description: Legacy mode only. OVHcloud application secret (AS). Used only when the authentication method is `legacy`.
+            show_user: true
+            required: false
+            secret: true
+          - name: consumer_key
+            type: password
+            title: Legacy – Consumer Key
+            description: >-
+              Legacy mode only. OVHcloud consumer key (CK). Used only when the authentication method is `legacy`. Create it for a dedicated technical user with the minimum rules (`GET /cloud/project/*`, plus `GET /cloud/project` to discover the projects when no project ID is set) and a short validity; the key stops working when it expires and must then be replaced.
+            show_user: true
+            required: false
+            secret: true
 owner:
   github: fred-maussion/community_elastic-custom-integrations
   type: community

@@ -1,0 +1,18 @@
+# service_name is empty: the projects are discovered (GET /1.0/cloud/project) and both are collected.
+# Expected documents: project aaaabbbb... 5 (3 pages) + project bbbbcccc... 2 (1 page) = 7. The mock serves data only on the first
+# request of each project endpoint, so the following 2s rounds (discovery + empty pages) add no document.
+wait_for_data_timeout: 1m
+input: cel
+service: ovh_compute_instance
+vars:
+  url: http://{{Hostname}}:{{Port}}
+  client_id: xxxx
+  client_secret: xxxx
+  token_url: http://{{Hostname}}:{{Port}}/auth/oauth2/token
+data_stream:
+  vars:
+    interval: 2s
+    http_client_timeout: 30s
+    preserve_original_event: true
+assert:
+  hit_count: 7
