@@ -1,0 +1,54 @@
+- name: ovh_okms.service
+  type: group
+  fields:
+    - name: id
+      type: keyword
+      description: UUID of the OKMS service (KMS domain).
+    - name: name
+      type: keyword
+      description: Display name of the OKMS service.
+    - name: urn
+      type: keyword
+      description: OVHcloud IAM URN of the OKMS service.
+    - name: state
+      type: keyword
+      description: IAM state of the OKMS service (EXPIRED, IN_CREATION, OK, SUSPENDED).
+    - name: tags
+      type: flattened
+      description: IAM tags of the OKMS service (key/value pairs, internal tags are prefixed with `ovh:`).
+    - name: rest_endpoint
+      type: keyword
+      description: URL of the regional REST endpoint of the service.
+    - name: kmip_endpoint
+      type: keyword
+      description: KMIP endpoint (host:port) of the service.
+    - name: kmip_rsa_endpoint
+      type: keyword
+      description: KMIP RSA endpoint (host:port) of the service.
+    - name: swagger_endpoint
+      type: keyword
+      description: URL of the Swagger documentation of the service.
+    - name: secret_count
+      type: long
+      description: Number of secrets stored in the service.
+    - name: secret_version_count
+      type: long
+      description: Number of secret versions stored in the service.
+    - name: service_key_count
+      type: long
+      description: Number of service keys in the service.
+    - name: service_key_count_details.hsm
+      type: long
+      description: Number of HSM-protected service keys.
+    - name: service_key_count_details.software
+      type: long
+      description: Number of software-protected service keys.
+    - name: kmip_object_count
+      type: long
+      description: Number of KMIP objects in the service.
+    - name: pci_dss_enabled
+      type: boolean
+      description: Whether PCI DSS compliance is enabled on the service.
+    - name: pci_dss_enabled_at
+      type: date
+      description: Date at which PCI DSS compliance was enabled.

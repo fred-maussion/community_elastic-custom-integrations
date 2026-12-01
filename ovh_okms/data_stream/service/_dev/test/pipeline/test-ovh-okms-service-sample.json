@@ -1,0 +1,16 @@
+{
+    "events": [
+        {
+            "message": "{\"id\":\"11111111-2222-4333-8444-000000000001\",\"region\":\"eu-west-par\",\"restEndpoint\":\"https://eu-west-par.okms.example.com\",\"kmipEndpoint\":\"eu-west-par.okms.example.com:5696\",\"kmipRsaEndpoint\":\"eu-west-par-rsa.okms.example.com:5696\",\"swaggerEndpoint\":\"https://eu-west-par.okms.example.com/api/swagger\",\"pciDssEnabled\":false,\"kmipObjectCount\":3,\"secretCount\":12,\"secretVersionCount\":31,\"serviceKeyCount\":5,\"serviceKeyCountDetails\":{\"hsm\":1,\"software\":4},\"iam\":{\"id\":\"11111111-2222-4333-8444-000000000001\",\"urn\":\"urn:v1:eu:resource:okms:11111111-2222-4333-8444-000000000001\",\"displayName\":\"prod-kms\",\"state\":\"OK\",\"tags\":{\"ovh:region\":\"eu-west-par\"}}}"
+        },
+        {
+            "message": "{\"id\":\"11111111-2222-4333-8444-000000000002\",\"region\":\"eu-west-rbx\",\"restEndpoint\":\"https://eu-west-rbx.okms.example.com\",\"kmipEndpoint\":\"eu-west-rbx.okms.example.com:5696\",\"kmipRsaEndpoint\":\"eu-west-rbx-rsa.okms.example.com:5696\",\"swaggerEndpoint\":\"https://eu-west-rbx.okms.example.com/api/swagger\",\"pciDssEnabled\":true,\"kmipObjectCount\":3,\"secretCount\":12,\"secretVersionCount\":31,\"serviceKeyCount\":5,\"serviceKeyCountDetails\":{\"hsm\":1,\"software\":4},\"iam\":{\"id\":\"11111111-2222-4333-8444-000000000002\",\"urn\":\"urn:v1:eu:resource:okms:11111111-2222-4333-8444-000000000002\",\"displayName\":\"pci-kms\",\"state\":\"OK\",\"tags\":{\"ovh:region\":\"eu-west-rbx\"}},\"pciDssEnabledAt\":\"2026-03-01T10:00:00.000Z\"}"
+        },
+        {
+            "message": "{\"id\":\"11111111-2222-4333-8444-000000000003\",\"region\":\"eu-west-gra\",\"restEndpoint\":\"https://eu-west-gra.okms.example.com\",\"kmipEndpoint\":\"eu-west-gra.okms.example.com:5696\",\"kmipRsaEndpoint\":\"eu-west-gra-rsa.okms.example.com:5696\",\"swaggerEndpoint\":\"https://eu-west-gra.okms.example.com/api/swagger\",\"pciDssEnabled\":false,\"kmipObjectCount\":3,\"secretCount\":12,\"secretVersionCount\":31,\"serviceKeyCount\":5,\"serviceKeyCountDetails\":{\"hsm\":1,\"software\":4},\"iam\":{\"id\":\"11111111-2222-4333-8444-000000000003\",\"urn\":\"urn:v1:eu:resource:okms:11111111-2222-4333-8444-000000000003\",\"displayName\":\"staging-kms\",\"state\":\"IN_CREATION\",\"tags\":{\"ovh:region\":\"eu-west-gra\"}}}"
+        },
+        {
+            "message": "{\"id\":\"11111111-2222-4333-8444-000000000009\",\"region\":\"eu-west-sbg\"}"
+        }
+    ]
+}

@@ -1,0 +1,131 @@
+services:
+  ovh-okms-service-mock:
+    image: docker.elastic.co/observability/stream:v0.22.0
+    hostname: ovh-okms-service-mock
+    ports:
+      - 8090
+    volumes:
+      - ./files:/files:ro
+    environment:
+      PORT: '8090'
+    command:
+      - http-server
+      - --addr=:8090
+      - --config=/files/config-service.yml
+  ovh-okms-service-mock-legacy:
+    image: docker.elastic.co/observability/stream:v0.22.0
+    hostname: ovh-okms-service-mock-legacy
+    ports:
+      - 8090
+    volumes:
+      - ./files:/files:ro
+    environment:
+      PORT: '8090'
+    command:
+      - http-server
+      - --addr=:8090
+      - --config=/files/config-service-legacy.yml
+  ovh-okms-service-key-mock:
+    image: docker.elastic.co/observability/stream:v0.22.0
+    hostname: ovh-okms-service-key-mock
+    ports:
+      - 8090
+    volumes:
+      - ./files:/files:ro
+    environment:
+      PORT: '8090'
+    command:
+      - http-server
+      - --addr=:8090
+      - --config=/files/config-service-key.yml
+  ovh-okms-service-key-mock-legacy:
+    image: docker.elastic.co/observability/stream:v0.22.0
+    hostname: ovh-okms-service-key-mock-legacy
+    ports:
+      - 8090
+    volumes:
+      - ./files:/files:ro
+    environment:
+      PORT: '8090'
+    command:
+      - http-server
+      - --addr=:8090
+      - --config=/files/config-service-key-legacy.yml
+  ovh-okms-secret-mock:
+    image: docker.elastic.co/observability/stream:v0.22.0
+    hostname: ovh-okms-secret-mock
+    ports:
+      - 8090
+    volumes:
+      - ./files:/files:ro
+    environment:
+      PORT: '8090'
+    command:
+      - http-server
+      - --addr=:8090
+      - --config=/files/config-secret.yml
+  ovh-okms-secret-mock-legacy:
+    image: docker.elastic.co/observability/stream:v0.22.0
+    hostname: ovh-okms-secret-mock-legacy
+    ports:
+      - 8090
+    volumes:
+      - ./files:/files:ro
+    environment:
+      PORT: '8090'
+    command:
+      - http-server
+      - --addr=:8090
+      - --config=/files/config-secret-legacy.yml
+  ovh-okms-secret-version-mock:
+    image: docker.elastic.co/observability/stream:v0.22.0
+    hostname: ovh-okms-secret-version-mock
+    ports:
+      - 8090
+    volumes:
+      - ./files:/files:ro
+    environment:
+      PORT: '8090'
+    command:
+      - http-server
+      - --addr=:8090
+      - --config=/files/config-secret-version.yml
+  ovh-okms-secret-version-mock-legacy:
+    image: docker.elastic.co/observability/stream:v0.22.0
+    hostname: ovh-okms-secret-version-mock-legacy
+    ports:
+      - 8090
+    volumes:
+      - ./files:/files:ro
+    environment:
+      PORT: '8090'
+    command:
+      - http-server
+      - --addr=:8090
+      - --config=/files/config-secret-version-legacy.yml
+  ovh-okms-credential-mock:
+    image: docker.elastic.co/observability/stream:v0.22.0
+    hostname: ovh-okms-credential-mock
+    ports:
+      - 8090
+    volumes:
+      - ./files:/files:ro
+    environment:
+      PORT: '8090'
+    command:
+      - http-server
+      - --addr=:8090
+      - --config=/files/config-credential.yml
+  ovh-okms-credential-mock-legacy:
+    image: docker.elastic.co/observability/stream:v0.22.0
+    hostname: ovh-okms-credential-mock-legacy
+    ports:
+      - 8090
+    volumes:
+      - ./files:/files:ro
+    environment:
+      PORT: '8090'
+    command:
+      - http-server
+      - --addr=:8090
+      - --config=/files/config-credential-legacy.yml

@@ -1,0 +1,141 @@
+# Mock for the legacy (application key / secret / consumer key) authentication mode.
+# The stream mock only does exact request_headers matching (no regex) and the signature depends on the full
+# request URL (host:port is dynamic in system tests), so X-Ovh-Signature cannot be asserted here; the exact
+# application key, consumer key and the server time used as X-Ovh-Timestamp are asserted.
+# Any request that is not signed as expected falls through to the 401 catch-all at the end.
+rules:
+  # OVHcloud server time endpoint (only exists under /1.0). Plain integer, as the real API.
+  - path: /1.0/auth/time
+    methods: [GET]
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - application/json
+        body: '1730000000'
+  # Service keys of service 1, page 2 (terminal: no X-Pagination-Cursor-Next): 1 key
+  - path: /v2/okms/resource/11111111-2222-4333-8444-000000000001/serviceKey
+    methods: [GET]
+    request_headers:
+      X-Ovh-Application:
+        - "test-app-key"
+      X-Ovh-Consumer:
+        - "test-consumer-key"
+      X-Ovh-Timestamp:
+        - "1730000000"
+      X-Pagination-Size:
+        - "100"
+      X-Pagination-Cursor:
+        - "key-cursor-2"
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - application/json
+        body: '[{"id":"77f0a3f6-c2ef-4e76-9d0a-000000000003","name":"tls-rsa-key","type":"RSA","class":"KEY_PAIR","size":4096,"operations":["sign","verify","wrapKey","unwrapKey"],"protectionLevel":"SOFTWARE","state":"ACTIVE","extractable":false,"neverExtractable":true,"alwaysSensitive":true,"sensitive":true,"createdAt":"2026-10-15T14:05:00Z","consumerCount":0,"iam":{"id":"77f0a3f6-c2ef-4e76-9d0a-000000000003","urn":"urn:v1:eu:resource:okms:11111111-2222-4333-8444-000000000001/serviceKey/77f0a3f6-c2ef-4e76-9d0a-000000000003","displayName":"tls-rsa-key","state":"OK","tags":{}}}]'
+  # Service keys of service 1, page 1: 2 keys (an ACTIVE oct with an unwanted `keys` member that the program must drop, a DEACTIVATED EC)
+  - path: /v2/okms/resource/11111111-2222-4333-8444-000000000001/serviceKey
+    methods: [GET]
+    request_headers:
+      X-Ovh-Application:
+        - "test-app-key"
+      X-Ovh-Consumer:
+        - "test-consumer-key"
+      X-Ovh-Timestamp:
+        - "1730000000"
+      X-Pagination-Size:
+        - "100"
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - application/json
+          X-Pagination-Cursor-Next:
+            - key-cursor-2
+        body: '[{"id":"77f0a3f6-c2ef-4e76-9d0a-000000000001","name":"app-data-key","type":"oct","class":"SECRET_KEY","size":256,"keys":[{"kty":"oct","k":"SYNTHETIC-PLACEHOLDER-NOT-A-KEY"}],"operations":["encrypt","decrypt"],"protectionLevel":"HSM","state":"ACTIVE","extractable":false,"neverExtractable":true,"alwaysSensitive":true,"sensitive":true,"createdAt":"2026-11-01T09:30:12.123Z","consumerCount":1,"consumers":[{"type":"BlockStorageVolume","urn":"urn:v1:eu:resource:publicCloudVolume:vol-example","createdAt":"2026-11-02T10:00:00Z","additionalInfo":"LUKS"}],"iam":{"id":"77f0a3f6-c2ef-4e76-9d0a-000000000001","urn":"urn:v1:eu:resource:okms:11111111-2222-4333-8444-000000000001/serviceKey/77f0a3f6-c2ef-4e76-9d0a-000000000001","displayName":"app-data-key","state":"OK","tags":{}}},{"id":"77f0a3f6-c2ef-4e76-9d0a-000000000002","name":"signing-key","type":"EC","class":"KEY_PAIR","curve":"P-256","operations":["sign","verify"],"protectionLevel":"SOFTWARE","state":"DEACTIVATED","extractable":false,"neverExtractable":true,"alwaysSensitive":true,"sensitive":true,"createdAt":"2026-06-01T08:00:00Z","consumerCount":0,"iam":{"id":"77f0a3f6-c2ef-4e76-9d0a-000000000002","urn":"urn:v1:eu:resource:okms:11111111-2222-4333-8444-000000000001/serviceKey/77f0a3f6-c2ef-4e76-9d0a-000000000002","displayName":"signing-key","state":"OK","tags":{}}}]'
+  # Service keys of service 2: no key at all
+  - path: /v2/okms/resource/11111111-2222-4333-8444-000000000002/serviceKey
+    methods: [GET]
+    request_headers:
+      X-Ovh-Application:
+        - "test-app-key"
+      X-Ovh-Consumer:
+        - "test-consumer-key"
+      X-Ovh-Timestamp:
+        - "1730000000"
+      X-Pagination-Size:
+        - "100"
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - application/json
+        body: '[]'
+  # serviceKey of service 3 (id ...0003): none. A service without any object that is listed BEFORE services that have some (an empty page in the middle of a poll)
+  - path: /v2/okms/resource/11111111-2222-4333-8444-000000000003/serviceKey
+    methods: [GET]
+    request_headers:
+      X-Ovh-Application:
+        - "test-app-key"
+      X-Ovh-Consumer:
+        - "test-consumer-key"
+      X-Ovh-Timestamp:
+        - "1730000000"
+      X-Pagination-Size:
+        - "100"
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - application/json
+        body: '[]'
+  # GET /v2/okms/resource, page 2 (terminal): service 2 (zero keys)
+  - path: /v2/okms/resource
+    methods: [GET]
+    request_headers:
+      X-Ovh-Application:
+        - "test-app-key"
+      X-Ovh-Consumer:
+        - "test-consumer-key"
+      X-Ovh-Timestamp:
+        - "1730000000"
+      X-Pagination-Size:
+        - "100"
+      X-Pagination-Cursor:
+        - "svc-cursor-2"
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - application/json
+        body: '[{"id":"11111111-2222-4333-8444-000000000002","region":"eu-west-rbx","restEndpoint":"https://eu-west-rbx.okms.example.com","kmipEndpoint":"eu-west-rbx.okms.example.com:5696","kmipRsaEndpoint":"eu-west-rbx-rsa.okms.example.com:5696","swaggerEndpoint":"https://eu-west-rbx.okms.example.com/api/swagger","pciDssEnabled":false,"kmipObjectCount":0,"secretCount":2,"secretVersionCount":3,"serviceKeyCount":0,"serviceKeyCountDetails":{"hsm":0,"software":0},"iam":{"id":"11111111-2222-4333-8444-000000000002","urn":"urn:v1:eu:resource:okms:11111111-2222-4333-8444-000000000002","displayName":"empty-kms","state":"OK","tags":{"ovh:region":"eu-west-rbx"}}}]'
+  # GET /v2/okms/resource, page 1: service 3 (no object) then service 1; (no X-Pagination-Cursor). Only the first request of the test serves services ({{ .req_num }}
+  # counts this rule's requests); later poll rounds get an empty list, so the system test sees a fixed number of documents (3 keys).
+  - path: /v2/okms/resource
+    methods: [GET]
+    request_headers:
+      X-Ovh-Application:
+        - "test-app-key"
+      X-Ovh-Consumer:
+        - "test-consumer-key"
+      X-Ovh-Timestamp:
+        - "1730000000"
+      X-Pagination-Size:
+        - "100"
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - application/json
+          X-Pagination-Cursor-Next:
+            - '{{ if eq .req_num 1 }}svc-cursor-2{{ end }}'
+        body: '{{ if eq .req_num 1 }}[{"id":"11111111-2222-4333-8444-000000000003","region":"eu-west-sbg","restEndpoint":"https://eu-west-sbg.okms.example.com","kmipEndpoint":"eu-west-sbg.okms.example.com:5696","kmipRsaEndpoint":"eu-west-sbg-rsa.okms.example.com:5696","swaggerEndpoint":"https://eu-west-sbg.okms.example.com/api/swagger","pciDssEnabled":false,"kmipObjectCount":0,"secretCount":0,"secretVersionCount":0,"serviceKeyCount":0,"serviceKeyCountDetails":{"hsm":0,"software":0},"iam":{"id":"11111111-2222-4333-8444-000000000003","urn":"urn:v1:eu:resource:okms:11111111-2222-4333-8444-000000000003","displayName":"idle-kms","state":"OK","tags":{"ovh:region":"eu-west-sbg"}}},{"id":"11111111-2222-4333-8444-000000000001","region":"eu-west-par","restEndpoint":"https://eu-west-par.okms.example.com","kmipEndpoint":"eu-west-par.okms.example.com:5696","kmipRsaEndpoint":"eu-west-par-rsa.okms.example.com:5696","swaggerEndpoint":"https://eu-west-par.okms.example.com/api/swagger","pciDssEnabled":false,"kmipObjectCount":0,"secretCount":2,"secretVersionCount":3,"serviceKeyCount":3,"serviceKeyCountDetails":{"hsm":1,"software":2},"iam":{"id":"11111111-2222-4333-8444-000000000001","urn":"urn:v1:eu:resource:okms:11111111-2222-4333-8444-000000000001","displayName":"prod-kms","state":"OK","tags":{"ovh:region":"eu-west-par"}}}]{{ else }}[]{{ end }}'
+  # Any other request (unsigned, wrong key, wrong timestamp): 401, as the real API
+  - path: /{any:.*}
+    methods: [GET]
+    responses:
+      - status_code: 401
+        headers:
+          Content-Type:
+            - application/json
+        body: '{"class":"Client::Unauthorized","message":"This call has not been signed"}'

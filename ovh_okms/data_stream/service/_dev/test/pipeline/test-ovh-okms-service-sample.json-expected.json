@@ -1,0 +1,186 @@
+{
+    "expected": [
+        {
+            "cloud": {
+                "instance": {
+                    "id": "11111111-2222-4333-8444-000000000001"
+                },
+                "provider": "ovh",
+                "region": "eu-west-par"
+            },
+            "ecs": {
+                "version": "9.3.0"
+            },
+            "event": {
+                "category": [
+                    "configuration",
+                    "iam"
+                ],
+                "kind": "state",
+                "original": "{\"id\":\"11111111-2222-4333-8444-000000000001\",\"region\":\"eu-west-par\",\"restEndpoint\":\"https://eu-west-par.okms.example.com\",\"kmipEndpoint\":\"eu-west-par.okms.example.com:5696\",\"kmipRsaEndpoint\":\"eu-west-par-rsa.okms.example.com:5696\",\"swaggerEndpoint\":\"https://eu-west-par.okms.example.com/api/swagger\",\"pciDssEnabled\":false,\"kmipObjectCount\":3,\"secretCount\":12,\"secretVersionCount\":31,\"serviceKeyCount\":5,\"serviceKeyCountDetails\":{\"hsm\":1,\"software\":4},\"iam\":{\"id\":\"11111111-2222-4333-8444-000000000001\",\"urn\":\"urn:v1:eu:resource:okms:11111111-2222-4333-8444-000000000001\",\"displayName\":\"prod-kms\",\"state\":\"OK\",\"tags\":{\"ovh:region\":\"eu-west-par\"}}}",
+                "type": [
+                    "info"
+                ]
+            },
+            "ovh_okms": {
+                "service": {
+                    "id": "11111111-2222-4333-8444-000000000001",
+                    "kmip_endpoint": "eu-west-par.okms.example.com:5696",
+                    "kmip_object_count": 3,
+                    "kmip_rsa_endpoint": "eu-west-par-rsa.okms.example.com:5696",
+                    "name": "prod-kms",
+                    "pci_dss_enabled": false,
+                    "rest_endpoint": "https://eu-west-par.okms.example.com",
+                    "secret_count": 12,
+                    "secret_version_count": 31,
+                    "service_key_count": 5,
+                    "service_key_count_details": {
+                        "hsm": 1,
+                        "software": 4
+                    },
+                    "state": "OK",
+                    "swagger_endpoint": "https://eu-west-par.okms.example.com/api/swagger",
+                    "tags": {
+                        "ovh:region": "eu-west-par"
+                    },
+                    "urn": "urn:v1:eu:resource:okms:11111111-2222-4333-8444-000000000001"
+                }
+            },
+            "tags": [
+                "preserve_original_event"
+            ]
+        },
+        {
+            "cloud": {
+                "instance": {
+                    "id": "11111111-2222-4333-8444-000000000002"
+                },
+                "provider": "ovh",
+                "region": "eu-west-rbx"
+            },
+            "ecs": {
+                "version": "9.3.0"
+            },
+            "event": {
+                "category": [
+                    "configuration",
+                    "iam"
+                ],
+                "kind": "state",
+                "original": "{\"id\":\"11111111-2222-4333-8444-000000000002\",\"region\":\"eu-west-rbx\",\"restEndpoint\":\"https://eu-west-rbx.okms.example.com\",\"kmipEndpoint\":\"eu-west-rbx.okms.example.com:5696\",\"kmipRsaEndpoint\":\"eu-west-rbx-rsa.okms.example.com:5696\",\"swaggerEndpoint\":\"https://eu-west-rbx.okms.example.com/api/swagger\",\"pciDssEnabled\":true,\"kmipObjectCount\":3,\"secretCount\":12,\"secretVersionCount\":31,\"serviceKeyCount\":5,\"serviceKeyCountDetails\":{\"hsm\":1,\"software\":4},\"iam\":{\"id\":\"11111111-2222-4333-8444-000000000002\",\"urn\":\"urn:v1:eu:resource:okms:11111111-2222-4333-8444-000000000002\",\"displayName\":\"pci-kms\",\"state\":\"OK\",\"tags\":{\"ovh:region\":\"eu-west-rbx\"}},\"pciDssEnabledAt\":\"2026-03-01T10:00:00.000Z\"}",
+                "type": [
+                    "info"
+                ]
+            },
+            "ovh_okms": {
+                "service": {
+                    "id": "11111111-2222-4333-8444-000000000002",
+                    "kmip_endpoint": "eu-west-rbx.okms.example.com:5696",
+                    "kmip_object_count": 3,
+                    "kmip_rsa_endpoint": "eu-west-rbx-rsa.okms.example.com:5696",
+                    "name": "pci-kms",
+                    "pci_dss_enabled": true,
+                    "pci_dss_enabled_at": "2026-03-01T10:00:00.000Z",
+                    "rest_endpoint": "https://eu-west-rbx.okms.example.com",
+                    "secret_count": 12,
+                    "secret_version_count": 31,
+                    "service_key_count": 5,
+                    "service_key_count_details": {
+                        "hsm": 1,
+                        "software": 4
+                    },
+                    "state": "OK",
+                    "swagger_endpoint": "https://eu-west-rbx.okms.example.com/api/swagger",
+                    "tags": {
+                        "ovh:region": "eu-west-rbx"
+                    },
+                    "urn": "urn:v1:eu:resource:okms:11111111-2222-4333-8444-000000000002"
+                }
+            },
+            "tags": [
+                "preserve_original_event"
+            ]
+        },
+        {
+            "cloud": {
+                "instance": {
+                    "id": "11111111-2222-4333-8444-000000000003"
+                },
+                "provider": "ovh",
+                "region": "eu-west-gra"
+            },
+            "ecs": {
+                "version": "9.3.0"
+            },
+            "event": {
+                "category": [
+                    "configuration",
+                    "iam"
+                ],
+                "kind": "state",
+                "original": "{\"id\":\"11111111-2222-4333-8444-000000000003\",\"region\":\"eu-west-gra\",\"restEndpoint\":\"https://eu-west-gra.okms.example.com\",\"kmipEndpoint\":\"eu-west-gra.okms.example.com:5696\",\"kmipRsaEndpoint\":\"eu-west-gra-rsa.okms.example.com:5696\",\"swaggerEndpoint\":\"https://eu-west-gra.okms.example.com/api/swagger\",\"pciDssEnabled\":false,\"kmipObjectCount\":3,\"secretCount\":12,\"secretVersionCount\":31,\"serviceKeyCount\":5,\"serviceKeyCountDetails\":{\"hsm\":1,\"software\":4},\"iam\":{\"id\":\"11111111-2222-4333-8444-000000000003\",\"urn\":\"urn:v1:eu:resource:okms:11111111-2222-4333-8444-000000000003\",\"displayName\":\"staging-kms\",\"state\":\"IN_CREATION\",\"tags\":{\"ovh:region\":\"eu-west-gra\"}}}",
+                "type": [
+                    "info"
+                ]
+            },
+            "ovh_okms": {
+                "service": {
+                    "id": "11111111-2222-4333-8444-000000000003",
+                    "kmip_endpoint": "eu-west-gra.okms.example.com:5696",
+                    "kmip_object_count": 3,
+                    "kmip_rsa_endpoint": "eu-west-gra-rsa.okms.example.com:5696",
+                    "name": "staging-kms",
+                    "pci_dss_enabled": false,
+                    "rest_endpoint": "https://eu-west-gra.okms.example.com",
+                    "secret_count": 12,
+                    "secret_version_count": 31,
+                    "service_key_count": 5,
+                    "service_key_count_details": {
+                        "hsm": 1,
+                        "software": 4
+                    },
+                    "state": "IN_CREATION",
+                    "swagger_endpoint": "https://eu-west-gra.okms.example.com/api/swagger",
+                    "tags": {
+                        "ovh:region": "eu-west-gra"
+                    },
+                    "urn": "urn:v1:eu:resource:okms:11111111-2222-4333-8444-000000000003"
+                }
+            },
+            "tags": [
+                "preserve_original_event"
+            ]
+        },
+        {
+            "cloud": {
+                "instance": {
+                    "id": "11111111-2222-4333-8444-000000000009"
+                },
+                "provider": "ovh",
+                "region": "eu-west-sbg"
+            },
+            "ecs": {
+                "version": "9.3.0"
+            },
+            "event": {
+                "category": [
+                    "configuration",
+                    "iam"
+                ],
+                "kind": "state",
+                "original": "{\"id\":\"11111111-2222-4333-8444-000000000009\",\"region\":\"eu-west-sbg\"}",
+                "type": [
+                    "info"
+                ]
+            },
+            "ovh_okms": {
+                "service": {
+                    "id": "11111111-2222-4333-8444-000000000009"
+                }
+            },
+            "tags": [
+                "preserve_original_event"
+            ]
+        }
+    ]
+}

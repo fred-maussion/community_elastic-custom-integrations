@@ -1,0 +1,69 @@
+- name: ovh_okms
+  type: group
+  fields:
+    - name: service.id
+      type: keyword
+      description: UUID of the parent OKMS service (KMS domain) the service key belongs to.
+    - name: service_key
+      type: group
+      fields:
+        - name: id
+          type: keyword
+          description: UUID of the service key.
+        - name: name
+          type: keyword
+          description: Display name of the service key.
+        - name: state
+          type: keyword
+          description: State of the service key (ACTIVE, PRE_ACTIVE, DEACTIVATED, COMPROMISED, DESTROYED, DESTROYED_COMPROMISED).
+        - name: type
+          type: keyword
+          description: Key type (EC, RSA or oct).
+        - name: class
+          type: keyword
+          description: Key class (KEY_PAIR, PUBLIC_KEY or SECRET_KEY).
+        - name: size
+          type: long
+          description: Key size in bits (absent for EC keys, which use a curve).
+        - name: curve
+          type: keyword
+          description: Elliptic curve of an EC key (P-256, P-384 or P-521).
+        - name: operations
+          type: keyword
+          description: Cryptographic operations the key may be used for (decrypt, encrypt, sign, unwrapKey, verify, wrapKey).
+        - name: protection_level
+          type: keyword
+          description: Where the key material is protected (HSM or SOFTWARE).
+        - name: extractable
+          type: boolean
+          description: Whether the key can be exported.
+        - name: never_extractable
+          type: boolean
+          description: Whether the key has never been extractable.
+        - name: always_sensitive
+          type: boolean
+          description: Whether the key has always been sensitive.
+        - name: sensitive
+          type: boolean
+          description: Whether the key material can only be extracted wrapped.
+        - name: created_at
+          type: date
+          description: Date at which the service key was created.
+        - name: consumer_count
+          type: long
+          description: Number of resources declared as using the key.
+        - name: consumers
+          type: flattened
+          description: Resources declared as using the key (type, urn, additionalInfo, createdAt).
+        - name: context
+          type: keyword
+          description: Context of the key, when returned by the API.
+        - name: urn
+          type: keyword
+          description: OVHcloud IAM URN of the service key.
+        - name: iam_state
+          type: keyword
+          description: IAM state of the service key resource (not the key state).
+        - name: tags
+          type: flattened
+          description: IAM tags of the service key (key/value pairs, internal tags are prefixed with `ovh:`).
