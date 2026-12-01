@@ -114,6 +114,15 @@ processors:
       tag: rename_cloud_account_id
       ignore_missing: true
 
+  - rename:
+      field: json.serviceName
+      target_field: cloud.project.id
+      tag: rename_cloud_project_id
+      ignore_missing: true
+      description: >-
+        Project (serviceName) the instance was collected from, added by the CEL program
+        so that the projects of a multi-project policy can be told apart.
+
   # ECS host fields
   - rename:
       field: json.currentState.hostId

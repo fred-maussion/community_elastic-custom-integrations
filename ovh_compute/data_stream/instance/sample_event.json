@@ -17,6 +17,9 @@
         "machine": {
             "type": "d2-2"
         },
+        "project": {
+            "id": "aaaabbbb-cccc-dddd-eeee-ffffaaaabbbb"
+        },
         "provider": "ovhcloud",
         "region": "GRA9"
     },
@@ -33,7 +36,7 @@
         "dataset": "ovh_compute.instance",
         "kind": "state",
         "module": "ovh_compute",
-        "original": "{\"checksum\":\"c1a\",\"createdAt\":\"2024-01-13T06:00:00Z\",\"currentState\":{\"flavor\":{\"disk\":40,\"ephemeral\":0,\"id\":\"d2-2\",\"name\":\"d2-2\",\"ram\":2000,\"swap\":0,\"vcpus\":2},\"image\":{\"deprecated\":false,\"id\":\"img-0001-0001-0001-0001-000000000001\",\"name\":\"Ubuntu 22.04\",\"size\":10,\"status\":\"active\"},\"location\":{\"availabilityZone\":\"nova\",\"region\":\"GRA9\"},\"locked\":false,\"name\":\"instance-alpha-1\",\"networks\":[{\"addresses\":[{\"ip\":\"203.0.113.10\",\"mac\":\"fa:16:3e:00:00:01\",\"type\":\"floating\"}],\"id\":\"net-0001\"}],\"powerState\":\"active\",\"projectId\":\"aaaabbbb-cccc-dddd-eeee-ffffaaaabbbb\",\"securityGroups\":[],\"sshKeyName\":\"my-key\",\"volumes\":[]},\"currentTasks\":[],\"id\":\"eeeeeeee-0001-0001-0001-000000000001\",\"resourceStatus\":\"READY\",\"targetSpec\":{\"powerState\":\"active\"},\"updatedAt\":\"2024-01-13T06:05:00Z\"}",
+        "original": "{\"checksum\":\"c1a\",\"createdAt\":\"2024-01-13T06:00:00Z\",\"currentState\":{\"flavor\":{\"disk\":40,\"ephemeral\":0,\"id\":\"d2-2\",\"name\":\"d2-2\",\"ram\":2000,\"swap\":0,\"vcpus\":2},\"image\":{\"deprecated\":false,\"id\":\"img-0001-0001-0001-0001-000000000001\",\"name\":\"Ubuntu 22.04\",\"size\":10,\"status\":\"active\"},\"location\":{\"availabilityZone\":\"nova\",\"region\":\"GRA9\"},\"locked\":false,\"name\":\"instance-alpha-1\",\"networks\":[{\"addresses\":[{\"ip\":\"203.0.113.10\",\"mac\":\"fa:16:3e:00:00:01\",\"type\":\"floating\"}],\"id\":\"net-0001\"}],\"powerState\":\"active\",\"projectId\":\"aaaabbbb-cccc-dddd-eeee-ffffaaaabbbb\",\"securityGroups\":[],\"sshKeyName\":\"my-key\",\"volumes\":[]},\"currentTasks\":[],\"id\":\"eeeeeeee-0001-0001-0001-000000000001\",\"resourceStatus\":\"READY\",\"serviceName\":\"aaaabbbb-cccc-dddd-eeee-ffffaaaabbbb\",\"targetSpec\":{\"powerState\":\"active\"},\"updatedAt\":\"2024-01-13T06:05:00Z\"}",
         "type": [
             "info"
         ]
