@@ -1,0 +1,57 @@
+{
+    "id": "ovh_object_storage-container-snapshot-stale",
+    "type": "alerting_rule_template",
+    "attributes": {
+        "name": "[OVH] Object Storage – SRE Overview",
+        "description": "Fires when an OVH Object Storage container has not produced a configuration/size snapshot for more than 15 minutes. This means the container was deleted or the OVH integration/agent stopped polling. Companion to the dashboard '[OVH] Object Storage – SRE Overview'.",
+        "engine": "v1",
+        "ruleTypeId": ".es-query",
+        "schedule": {
+            "interval": "5m"
+        },
+        "alertDelay": {
+            "active": 1
+        },
+        "flapping": {
+            "enabled": true,
+            "lookBackWindow": 10,
+            "statusChangeThreshold": 4
+        },
+        "tags": [
+            "ovh",
+            "object-storage",
+            "sre"
+        ],
+        "params": {
+            "searchType": "esqlQuery",
+            "esqlQuery": {
+                "esql": "FROM logs-ovh_object_storage.container-*\n| STATS last_seen = MAX(@timestamp) BY ovh_object_storage.container.name\n| EVAL minutes_since_last_snapshot = DATE_DIFF(\"minutes\", last_seen, NOW())\n| WHERE minutes_since_last_snapshot > 15\n| KEEP ovh_object_storage.container.name, last_seen, minutes_since_last_snapshot\n| SORT minutes_since_last_snapshot DESC\n| LIMIT 100"
+            },
+            "timeField": "@timestamp",
+            "timeWindowSize": 1,
+            "timeWindowUnit": "h",
+            "threshold": [
+                0
+            ],
+            "thresholdComparator": ">",
+            "size": 0,
+            "groupBy": "row",
+            "termField": "ovh_object_storage.container.name",
+            "termSize": 10,
+            "excludeHitsFromPreviousRun": false
+        },
+        "artifacts": {
+            "dashboards": [
+                {
+                    "id": "ovh_object_storage-6047a806-d396-4d1c-90f7-a58c7b8e7764"
+                }
+            ],
+            "investigation_guide": {
+                "blob": "## Object Storage container snapshot is stale\n\nThe `ovh_object_storage` integration takes a configuration and size snapshot of every container about every 5 minutes. This rule fires when a container has not produced a snapshot for more than 15 minutes within the last hour.\n\n### Likely causes\n- The container was deleted in OVHcloud.\n- The integration or the Elastic Agent stopped polling, in that case every container alerts at the same time.\n- The credential expired or lost its rights (look for error events in the data stream).\n- The region or project is no longer collected by the policy.\n\n### Investigation\n1. Check whether all containers alert or only some. All of them points at the agent or the credential.\n2. Open the [OVH] Object Storage – SRE Overview dashboard and look at the inventory and data freshness section.\n3. Check the Elastic Agent health and the policy of the integration.\n4. Confirm in the OVHcloud console that the container still exists.\n\n### Response\nRestore collection (agent, credential or policy) or, if the container was deleted on purpose, no action is needed: the alert recovers once the container leaves the one hour window."
+            }
+        }
+    },
+    "references": [],
+    "coreMigrationVersion": "8.8.0",
+    "typeMigrationVersion": "10.5.0"
+}

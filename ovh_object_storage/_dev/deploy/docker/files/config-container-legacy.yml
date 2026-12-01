@@ -1,0 +1,399 @@
+# Mock for the legacy (application key / secret / consumer key) authentication mode.
+# The stream mock only does exact request_headers matching (no regex), and the signature depends on the
+# full request URL (host:port is dynamic in system tests), so X-Ovh-Signature presence cannot be asserted
+# here; the exact application key, consumer key and the server time used as X-Ovh-Timestamp are asserted.
+# The region path and the detail query string (noObjects) the program sends are matched as well.
+# Any request that is not signed as expected falls through to the 401 catch-all at the end.
+rules:
+  # OVHcloud server time endpoint (only exists under /1.0). Plain integer, as the real API.
+  - path: /1.0/auth/time
+    methods: [GET]
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - "application/json"
+        body: '1730000000'
+  # List containers in region
+  # Only the first request serves the containers ({{ .req_num }} counts this rule's requests); later polling rounds get an
+  # empty list (no detail requests, no event), so the system test sees a fixed number of documents however many rounds run.
+  - path: /cloud/project/example-project-123/region/gra/storage
+    methods: ['GET']
+    request_headers:
+      X-Ovh-Application:
+        - "test-app-key"
+      X-Ovh-Consumer:
+        - "test-consumer-key"
+      X-Ovh-Timestamp:
+        - "1730000000"
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - 'application/json'
+        body: '{{ if eq .req_num 1 }}[{"name": "example-bucket-prod", "region": "gra"},{"name": "example-bucket-logs", "region": "gra"}]{{ else }}[]{{ end }}'
+  # Container details — example-bucket-prod
+  - path: /cloud/project/example-project-123/region/gra/storage/example-bucket-prod
+    methods: ['GET']
+    request_headers:
+      X-Ovh-Application:
+        - "test-app-key"
+      X-Ovh-Consumer:
+        - "test-consumer-key"
+      X-Ovh-Timestamp:
+        - "1730000000"
+    query_params:
+      noObjects: 'true'
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - 'application/json'
+        body: |
+          {
+            "name": "example-bucket-prod",
+            "region": "gra",
+            "createdAt": "2024-03-10T14:22:00Z",
+            "virtualHost": "example-bucket-prod.s3.gra.io.cloud.ovh.net",
+            "objectsCount": 4821,
+            "objectsSize": 107374182400,
+            "ownerId": 98765432,
+            "tags": {"environment": "production", "team": "data-eng"},
+            "versioning": {"status": "enabled"},
+            "encryption": {"sseAlgorithm": "AES256"},
+            "objectLock": {"status": "disabled"},
+            "replication": {
+              "rules": [
+                {
+                  "id": "cross-region-backup",
+                  "status": "enabled",
+                  "priority": 1,
+                  "deleteMarkerReplication": "disabled",
+                  "filter": {"prefix": ""},
+                  "destination": {
+                    "name": "example-bucket-backup",
+                    "region": "eu-south-mil",
+                    "storageClass": "STANDARD"
+                  }
+                }
+              ]
+            }
+          }
+  # Container details — example-bucket-logs
+  - path: /cloud/project/example-project-123/region/gra/storage/example-bucket-logs
+    methods: ['GET']
+    request_headers:
+      X-Ovh-Application:
+        - "test-app-key"
+      X-Ovh-Consumer:
+        - "test-consumer-key"
+      X-Ovh-Timestamp:
+        - "1730000000"
+    query_params:
+      noObjects: 'true'
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - 'application/json'
+        body: |
+          {
+            "name": "example-bucket-logs",
+            "region": "gra",
+            "createdAt": "2024-06-15T09:00:00Z",
+            "virtualHost": "example-bucket-logs.s3.gra.io.cloud.ovh.net",
+            "objectsCount": 12050,
+            "objectsSize": 52428800,
+            "ownerId": 98765432,
+            "tags": {"environment": "production", "purpose": "logging"},
+            "versioning": {"status": "disabled"},
+            "encryption": {"sseAlgorithm": "AES256"},
+            "objectLock": {"status": "disabled"},
+            "replication": {"rules": []}
+          }
+  # Lifecycle — example-bucket-prod (has lifecycle rules)
+  - path: /cloud/project/example-project-123/region/gra/storage/example-bucket-prod/lifecycle
+    methods: ['GET']
+    request_headers:
+      X-Ovh-Application:
+        - "test-app-key"
+      X-Ovh-Consumer:
+        - "test-consumer-key"
+      X-Ovh-Timestamp:
+        - "1730000000"
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - 'application/json'
+        body: |
+          {
+            "rules": [
+              {
+                "id": "archive-old-data",
+                "status": "enabled",
+                "filter": {"prefix": "data/"},
+                "transitions": [
+                  {"days": 90, "storageClass": "STANDARD_IA"},
+                  {"days": 365, "storageClass": "GLACIER_IR"}
+                ],
+                "expiration": {"days": 2555},
+                "noncurrentVersionExpiration": {
+                  "noncurrentDays": 30,
+                  "newerNoncurrentVersions": 3
+                },
+                "abortIncompleteMultipartUpload": {"daysAfterInitiation": 14}
+              },
+              {
+                "id": "expire-temp-uploads",
+                "status": "enabled",
+                "filter": {"prefix": "tmp/", "objectSizeLessThan": 1048576},
+                "expiration": {"days": 7}
+              }
+            ]
+          }
+  # Lifecycle — example-bucket-logs (no lifecycle configured — returns 404)
+  - path: /cloud/project/example-project-123/region/gra/storage/example-bucket-logs/lifecycle
+    methods: ['GET']
+    request_headers:
+      X-Ovh-Application:
+        - "test-app-key"
+      X-Ovh-Consumer:
+        - "test-consumer-key"
+      X-Ovh-Timestamp:
+        - "1730000000"
+    responses:
+      - status_code: 404
+        headers:
+          Content-Type:
+            - 'application/json'
+        body: '{"message":"Not Found","details":[]}'
+  # Project discovery (used when service_name is empty). Two projects.
+  - path: /1.0/cloud/project
+    methods: ['GET']
+    request_headers:
+      X-Ovh-Application:
+        - "test-app-key"
+      X-Ovh-Consumer:
+        - "test-consumer-key"
+      X-Ovh-Timestamp:
+        - "1730000000"
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - 'application/json'
+        body: '["example-project-123","example-project-456"]'
+  # Region discovery (used when region_name is empty). Project 1: two storage regions and one region without the storage service.
+  - path: /cloud/project/example-project-123/region
+    methods: ['GET']
+    request_headers:
+      X-Ovh-Application:
+        - "test-app-key"
+      X-Ovh-Consumer:
+        - "test-consumer-key"
+      X-Ovh-Timestamp:
+        - "1730000000"
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - 'application/json'
+        body: '["gra","sbg","uk1"]'
+  - path: /cloud/project/example-project-123/region/gra
+    methods: ['GET']
+    request_headers:
+      X-Ovh-Application:
+        - "test-app-key"
+      X-Ovh-Consumer:
+        - "test-consumer-key"
+      X-Ovh-Timestamp:
+        - "1730000000"
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - 'application/json'
+        body: '{"name":"","type":"region","status":"UP","continentCode":"EU","services":[{"name":"storage","status":"UP"},{"name":"instance","status":"UP"}]}'
+  - path: /cloud/project/example-project-123/region/sbg
+    methods: ['GET']
+    request_headers:
+      X-Ovh-Application:
+        - "test-app-key"
+      X-Ovh-Consumer:
+        - "test-consumer-key"
+      X-Ovh-Timestamp:
+        - "1730000000"
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - 'application/json'
+        body: '{"name":"","type":"region","status":"UP","continentCode":"EU","services":[{"name":"storage","status":"UP"},{"name":"instance","status":"UP"},{"name":"network","status":"UP"}]}'
+  # Region without the storage service: skipped, its storage listing is never requested.
+  - path: /cloud/project/example-project-123/region/uk1
+    methods: ['GET']
+    request_headers:
+      X-Ovh-Application:
+        - "test-app-key"
+      X-Ovh-Consumer:
+        - "test-consumer-key"
+      X-Ovh-Timestamp:
+        - "1730000000"
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - 'application/json'
+        body: '{"name":"","type":"region","status":"UP","continentCode":"EU","services":[{"name":"instance","status":"UP"},{"name":"network","status":"UP"}]}'
+  # Containers of project 1 / sbg. Only the first request serves data ({{ .req_num }} counts this rule's requests).
+  - path: /cloud/project/example-project-123/region/sbg/storage
+    methods: ['GET']
+    request_headers:
+      X-Ovh-Application:
+        - "test-app-key"
+      X-Ovh-Consumer:
+        - "test-consumer-key"
+      X-Ovh-Timestamp:
+        - "1730000000"
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - 'application/json'
+        body: '{{ if eq .req_num 1 }}[{"name": "example-bucket-sbg", "region": "sbg"}]{{ else }}[]{{ end }}'
+  - path: /cloud/project/example-project-123/region/sbg/storage/example-bucket-sbg
+    methods: ['GET']
+    request_headers:
+      X-Ovh-Application:
+        - "test-app-key"
+      X-Ovh-Consumer:
+        - "test-consumer-key"
+      X-Ovh-Timestamp:
+        - "1730000000"
+    query_params:
+      noObjects: 'true'
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - 'application/json'
+        body: '{"name":"example-bucket-sbg","region":"sbg","createdAt":"2024-08-01T10:00:00Z","virtualHost":"example-bucket-sbg.s3.sbg.io.cloud.ovh.net","objectsCount":310,"objectsSize":5242880,"ownerId":98765432,"tags":{"environment":"production"},"versioning":{"status":"suspended"},"encryption":{"sseAlgorithm":"AES256"},"objectLock":{"status":"disabled"},"replication":{"rules":[]}}'
+  - path: /cloud/project/example-project-123/region/sbg/storage/example-bucket-sbg/lifecycle
+    methods: ['GET']
+    request_headers:
+      X-Ovh-Application:
+        - "test-app-key"
+      X-Ovh-Consumer:
+        - "test-consumer-key"
+      X-Ovh-Timestamp:
+        - "1730000000"
+    responses:
+      - status_code: 404
+        headers:
+          Content-Type:
+            - 'application/json'
+        body: '{"message":"Not Found","details":[]}'
+  # Project 2: one storage region (bhs) and one region without storage (waw1).
+  - path: /cloud/project/example-project-456/region
+    methods: ['GET']
+    request_headers:
+      X-Ovh-Application:
+        - "test-app-key"
+      X-Ovh-Consumer:
+        - "test-consumer-key"
+      X-Ovh-Timestamp:
+        - "1730000000"
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - 'application/json'
+        body: '["bhs","waw1"]'
+  - path: /cloud/project/example-project-456/region/bhs
+    methods: ['GET']
+    request_headers:
+      X-Ovh-Application:
+        - "test-app-key"
+      X-Ovh-Consumer:
+        - "test-consumer-key"
+      X-Ovh-Timestamp:
+        - "1730000000"
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - 'application/json'
+        body: '{"name":"","type":"region","status":"UP","continentCode":"EU","services":[{"name":"storage","status":"UP"},{"name":"instance","status":"UP"}]}'
+  - path: /cloud/project/example-project-456/region/waw1
+    methods: ['GET']
+    request_headers:
+      X-Ovh-Application:
+        - "test-app-key"
+      X-Ovh-Consumer:
+        - "test-consumer-key"
+      X-Ovh-Timestamp:
+        - "1730000000"
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - 'application/json'
+        body: '{"name":"","type":"region","status":"UP","continentCode":"EU","services":[{"name":"instance","status":"UP"}]}'
+  # Containers of project 2 / bhs. Only the first request serves data.
+  - path: /cloud/project/example-project-456/region/bhs/storage
+    methods: ['GET']
+    request_headers:
+      X-Ovh-Application:
+        - "test-app-key"
+      X-Ovh-Consumer:
+        - "test-consumer-key"
+      X-Ovh-Timestamp:
+        - "1730000000"
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - 'application/json'
+        body: '{{ if eq .req_num 1 }}[{"name": "example-bucket-bhs-data", "region": "bhs"}]{{ else }}[]{{ end }}'
+  - path: /cloud/project/example-project-456/region/bhs/storage/example-bucket-bhs-data
+    methods: ['GET']
+    request_headers:
+      X-Ovh-Application:
+        - "test-app-key"
+      X-Ovh-Consumer:
+        - "test-consumer-key"
+      X-Ovh-Timestamp:
+        - "1730000000"
+    query_params:
+      noObjects: 'true'
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - 'application/json'
+        body: '{"name":"example-bucket-bhs-data","region":"bhs","createdAt":"2024-08-01T10:00:00Z","virtualHost":"example-bucket-bhs-data.s3.bhs.io.cloud.ovh.net","objectsCount":77,"objectsSize":1048576,"ownerId":98765432,"tags":{"environment":"production"},"versioning":{"status":"enabled"},"encryption":{"sseAlgorithm":"AES256"},"objectLock":{"status":"disabled"},"replication":{"rules":[]}}'
+  - path: /cloud/project/example-project-456/region/bhs/storage/example-bucket-bhs-data/lifecycle
+    methods: ['GET']
+    request_headers:
+      X-Ovh-Application:
+        - "test-app-key"
+      X-Ovh-Consumer:
+        - "test-consumer-key"
+      X-Ovh-Timestamp:
+        - "1730000000"
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - 'application/json'
+        body: '{"rules":[{"id":"expire-tmp","status":"enabled","filter":{"prefix":"tmp/"},"expiration":{"days":7}}]}'
+  # Catch-all: anything not signed as expected (missing or wrong application key, consumer key or timestamp) is rejected
+  - path: /{any:.*}
+    methods: [GET]
+    responses:
+      - status_code: 401
+        headers:
+          Content-Type:
+            - "application/json"
+        body: '{"class":"Client::Unauthorized","message":"This call has not been signed"}'

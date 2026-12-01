@@ -1,0 +1,2600 @@
+{
+    "accessControl": {
+        "accessMode": "default",
+        "owner": "u_ns-iZ98BUGs0TCCAcTtsKYrKVLCPcMXGOcSxvEeLfxM_0"
+    },
+    "attributes": {
+        "description": "SRE overview of OVH Object Storage containers: capacity and growth, security and data-protection posture, inventory and ownership, and collection freshness. Based on periodic configuration snapshots (no request, latency or error data).",
+        "esqlApproximation": false,
+        "kibanaSavedObjectMeta": {
+            "searchSourceJSON": {
+                "query": {
+                    "language": "kuery",
+                    "query": ""
+                }
+            }
+        },
+        "optionsJSON": {
+            "autoApplyFilters": true,
+            "hidePanelBorders": false,
+            "hidePanelTitles": false,
+            "syncColors": false,
+            "syncCursor": true,
+            "syncTooltips": false,
+            "useMargins": true
+        },
+        "panelsJSON": [
+            {
+                "embeddableConfig": {
+                    "attributes": {
+                        "description": "Count of distinct OVH Object Storage containers reporting in the selected time range.",
+                        "references": [],
+                        "state": {
+                            "adHocDataViews": {
+                                "logs-ovh_object_storage.container-*-23069d1b91ed5ab67942fe45dd2391994e7f0443fa2b8ee9f822ac4b8861dd7c": {
+                                    "allowNoIndex": false,
+                                    "id": "logs-ovh_object_storage.container-*-23069d1b91ed5ab67942fe45dd2391994e7f0443fa2b8ee9f822ac4b8861dd7c",
+                                    "name": "logs-ovh_object_storage.container-*",
+                                    "sourceFilters": [],
+                                    "title": "logs-ovh_object_storage.container-*",
+                                    "type": "esql"
+                                }
+                            },
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "layer_0": {
+                                            "columns": [
+                                                {
+                                                    "columnId": "metric_accessor_metric",
+                                                    "customLabel": true,
+                                                    "fieldName": "Distinct Containers",
+                                                    "label": "Containers",
+                                                    "meta": {
+                                                        "type": "number"
+                                                    }
+                                                }
+                                            ],
+                                            "ignoreGlobalFilters": false,
+                                            "index": "logs-ovh_object_storage.container-*-23069d1b91ed5ab67942fe45dd2391994e7f0443fa2b8ee9f822ac4b8861dd7c",
+                                            "query": {
+                                                "esql": "FROM logs-ovh_object_storage.container-*\n| STATS `Distinct Containers` = COUNT_DISTINCT(ovh_object_storage.container.name)"
+                                            }
+                                        }
+                                    }
+                                }
+                            },
+                            "filters": [],
+                            "internalReferences": [
+                                {
+                                    "id": "logs-ovh_object_storage.container-*-23069d1b91ed5ab67942fe45dd2391994e7f0443fa2b8ee9f822ac4b8861dd7c",
+                                    "name": "indexpattern-datasource-layer-layer_0",
+                                    "type": "index-pattern"
+                                }
+                            ],
+                            "query": {
+                                "esql": "FROM logs-ovh_object_storage.container-*\n| STATS `Distinct Containers` = COUNT_DISTINCT(ovh_object_storage.container.name)"
+                            },
+                            "visualization": {
+                                "density": "default",
+                                "layerId": "layer_0",
+                                "layerType": "data",
+                                "metricAccessor": "metric_accessor_metric",
+                                "primaryAlign": "right",
+                                "primaryPosition": "bottom",
+                                "showBar": false,
+                                "titlesTextAlign": "left",
+                                "valueFontMode": "default"
+                            }
+                        },
+                        "title": "",
+                        "version": 3,
+                        "visualizationType": "lnsMetric"
+                    },
+                    "description": "Count of distinct OVH Object Storage containers reporting in the selected time range.",
+                    "drilldowns": []
+                },
+                "gridData": {
+                    "h": 5,
+                    "i": "containers-total",
+                    "sectionId": "key-metrics",
+                    "w": 8,
+                    "x": 0,
+                    "y": 0
+                },
+                "panelIndex": "containers-total",
+                "type": "vis"
+            },
+            {
+                "embeddableConfig": {
+                    "attributes": {
+                        "description": "Sum of the latest objects_size_bytes of each container. Uses the latest snapshot per container to avoid double-counting repeated polls.",
+                        "references": [],
+                        "state": {
+                            "adHocDataViews": {
+                                "logs-ovh_object_storage.container-*-8764d6490a461a23ba4d734fe2528f364b1c26bd707a25f9a0da7f6770bd9644": {
+                                    "allowNoIndex": false,
+                                    "id": "logs-ovh_object_storage.container-*-8764d6490a461a23ba4d734fe2528f364b1c26bd707a25f9a0da7f6770bd9644",
+                                    "name": "logs-ovh_object_storage.container-*",
+                                    "sourceFilters": [],
+                                    "title": "logs-ovh_object_storage.container-*",
+                                    "type": "esql"
+                                }
+                            },
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "layer_0": {
+                                            "columns": [
+                                                {
+                                                    "columnId": "metric_accessor_metric",
+                                                    "customLabel": true,
+                                                    "fieldName": "Total Stored Data",
+                                                    "label": "Total stored data",
+                                                    "meta": {
+                                                        "type": "number"
+                                                    },
+                                                    "params": {
+                                                        "format": {
+                                                            "id": "bytes",
+                                                            "params": {
+                                                                "decimals": 1
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            ],
+                                            "ignoreGlobalFilters": false,
+                                            "index": "logs-ovh_object_storage.container-*-8764d6490a461a23ba4d734fe2528f364b1c26bd707a25f9a0da7f6770bd9644",
+                                            "query": {
+                                                "esql": "FROM logs-ovh_object_storage.container-*\n| STATS latest_size = MAX(ovh_object_storage.container.objects_size_bytes) BY `Container Name` = ovh_object_storage.container.name\n| STATS `Total Stored Data` = SUM(latest_size)"
+                                            }
+                                        }
+                                    }
+                                }
+                            },
+                            "filters": [],
+                            "internalReferences": [
+                                {
+                                    "id": "logs-ovh_object_storage.container-*-8764d6490a461a23ba4d734fe2528f364b1c26bd707a25f9a0da7f6770bd9644",
+                                    "name": "indexpattern-datasource-layer-layer_0",
+                                    "type": "index-pattern"
+                                }
+                            ],
+                            "query": {
+                                "esql": "FROM logs-ovh_object_storage.container-*\n| STATS latest_size = MAX(ovh_object_storage.container.objects_size_bytes) BY `Container Name` = ovh_object_storage.container.name\n| STATS `Total Stored Data` = SUM(latest_size)"
+                            },
+                            "visualization": {
+                                "density": "default",
+                                "layerId": "layer_0",
+                                "layerType": "data",
+                                "metricAccessor": "metric_accessor_metric",
+                                "primaryAlign": "right",
+                                "primaryPosition": "bottom",
+                                "showBar": false,
+                                "titlesTextAlign": "left",
+                                "valueFontMode": "default"
+                            }
+                        },
+                        "title": "",
+                        "version": 3,
+                        "visualizationType": "lnsMetric"
+                    },
+                    "description": "Sum of the latest objects_size_bytes of each container. Uses the latest snapshot per container to avoid double-counting repeated polls.",
+                    "drilldowns": []
+                },
+                "gridData": {
+                    "h": 5,
+                    "i": "stored-bytes-total",
+                    "sectionId": "key-metrics",
+                    "w": 8,
+                    "x": 8,
+                    "y": 0
+                },
+                "panelIndex": "stored-bytes-total",
+                "type": "vis"
+            },
+            {
+                "embeddableConfig": {
+                    "attributes": {
+                        "description": "Sum of the latest objects_count of each container.",
+                        "references": [],
+                        "state": {
+                            "adHocDataViews": {
+                                "logs-ovh_object_storage.container-*-fe031c49f6624bb3dc387fb113b8f0f657c07e3e63115b86d6045ad896db6ade": {
+                                    "allowNoIndex": false,
+                                    "id": "logs-ovh_object_storage.container-*-fe031c49f6624bb3dc387fb113b8f0f657c07e3e63115b86d6045ad896db6ade",
+                                    "name": "logs-ovh_object_storage.container-*",
+                                    "sourceFilters": [],
+                                    "title": "logs-ovh_object_storage.container-*",
+                                    "type": "esql"
+                                }
+                            },
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "layer_0": {
+                                            "columns": [
+                                                {
+                                                    "columnId": "metric_accessor_metric",
+                                                    "customLabel": true,
+                                                    "fieldName": "Total objects",
+                                                    "label": "Total objects",
+                                                    "meta": {
+                                                        "type": "number"
+                                                    }
+                                                }
+                                            ],
+                                            "ignoreGlobalFilters": false,
+                                            "index": "logs-ovh_object_storage.container-*-fe031c49f6624bb3dc387fb113b8f0f657c07e3e63115b86d6045ad896db6ade",
+                                            "query": {
+                                                "esql": "FROM logs-ovh_object_storage.container-*\n| SORT @timestamp DESC\n| STATS latest_count = TOP(ovh_object_storage.container.objects_count, 1, \"desc\") BY `Container Name` = ovh_object_storage.container.name\n| STATS `Total objects` = SUM(latest_count)"
+                                            }
+                                        }
+                                    }
+                                }
+                            },
+                            "filters": [],
+                            "internalReferences": [
+                                {
+                                    "id": "logs-ovh_object_storage.container-*-fe031c49f6624bb3dc387fb113b8f0f657c07e3e63115b86d6045ad896db6ade",
+                                    "name": "indexpattern-datasource-layer-layer_0",
+                                    "type": "index-pattern"
+                                }
+                            ],
+                            "query": {
+                                "esql": "FROM logs-ovh_object_storage.container-*\n| SORT @timestamp DESC\n| STATS latest_count = TOP(ovh_object_storage.container.objects_count, 1, \"desc\") BY `Container Name` = ovh_object_storage.container.name\n| STATS `Total objects` = SUM(latest_count)"
+                            },
+                            "visualization": {
+                                "density": "default",
+                                "layerId": "layer_0",
+                                "layerType": "data",
+                                "metricAccessor": "metric_accessor_metric",
+                                "primaryAlign": "right",
+                                "primaryPosition": "bottom",
+                                "showBar": false,
+                                "titlesTextAlign": "left",
+                                "valueFontMode": "default"
+                            }
+                        },
+                        "title": "",
+                        "version": 3,
+                        "visualizationType": "lnsMetric"
+                    },
+                    "description": "Sum of the latest objects_count of each container.",
+                    "drilldowns": []
+                },
+                "gridData": {
+                    "h": 5,
+                    "i": "objects-total",
+                    "sectionId": "key-metrics",
+                    "w": 8,
+                    "x": 16,
+                    "y": 0
+                },
+                "panelIndex": "objects-total",
+                "type": "vis"
+            },
+            {
+                "embeddableConfig": {
+                    "attributes": {
+                        "description": "Containers whose latest snapshot reports encryption_algorithm = plaintext (no server-side encryption). Target is 0.",
+                        "references": [],
+                        "state": {
+                            "adHocDataViews": {
+                                "logs-ovh_object_storage.container-*-9da89db92f1cf09d4ac1ff8f994570f5f07324de09abec1c217fd00b71d7468c": {
+                                    "allowNoIndex": false,
+                                    "id": "logs-ovh_object_storage.container-*-9da89db92f1cf09d4ac1ff8f994570f5f07324de09abec1c217fd00b71d7468c",
+                                    "name": "logs-ovh_object_storage.container-*",
+                                    "sourceFilters": [],
+                                    "title": "logs-ovh_object_storage.container-*",
+                                    "type": "esql"
+                                }
+                            },
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "layer_0": {
+                                            "columns": [
+                                                {
+                                                    "columnId": "metric_accessor_metric",
+                                                    "customLabel": true,
+                                                    "fieldName": "Unencrypted containers",
+                                                    "label": "Unencrypted containers",
+                                                    "meta": {
+                                                        "type": "number"
+                                                    }
+                                                }
+                                            ],
+                                            "ignoreGlobalFilters": false,
+                                            "index": "logs-ovh_object_storage.container-*-9da89db92f1cf09d4ac1ff8f994570f5f07324de09abec1c217fd00b71d7468c",
+                                            "query": {
+                                                "esql": "FROM logs-ovh_object_storage.container-*\n| STATS latest_encryption = TOP(ovh_object_storage.container.encryption_algorithm, 1, \"desc\") BY ovh_object_storage.container.name\n| WHERE latest_encryption == \"plaintext\"\n| STATS `Unencrypted containers` = COUNT()"
+                                            }
+                                        }
+                                    }
+                                }
+                            },
+                            "filters": [],
+                            "internalReferences": [
+                                {
+                                    "id": "logs-ovh_object_storage.container-*-9da89db92f1cf09d4ac1ff8f994570f5f07324de09abec1c217fd00b71d7468c",
+                                    "name": "indexpattern-datasource-layer-layer_0",
+                                    "type": "index-pattern"
+                                }
+                            ],
+                            "query": {
+                                "esql": "FROM logs-ovh_object_storage.container-*\n| STATS latest_encryption = TOP(ovh_object_storage.container.encryption_algorithm, 1, \"desc\") BY ovh_object_storage.container.name\n| WHERE latest_encryption == \"plaintext\"\n| STATS `Unencrypted containers` = COUNT()"
+                            },
+                            "visualization": {
+                                "density": "default",
+                                "layerId": "layer_0",
+                                "layerType": "data",
+                                "metricAccessor": "metric_accessor_metric",
+                                "primaryAlign": "right",
+                                "primaryPosition": "bottom",
+                                "showBar": false,
+                                "titlesTextAlign": "left",
+                                "valueFontMode": "default"
+                            }
+                        },
+                        "title": "",
+                        "version": 3,
+                        "visualizationType": "lnsMetric"
+                    },
+                    "description": "Containers whose latest snapshot reports encryption_algorithm = plaintext (no server-side encryption). Target is 0.",
+                    "drilldowns": []
+                },
+                "gridData": {
+                    "h": 5,
+                    "i": "unencrypted-containers",
+                    "sectionId": "key-metrics",
+                    "w": 8,
+                    "x": 24,
+                    "y": 0
+                },
+                "panelIndex": "unencrypted-containers",
+                "type": "vis"
+            },
+            {
+                "embeddableConfig": {
+                    "attributes": {
+                        "description": "Containers whose latest snapshot shows versioning is not enabled, so overwritten or deleted objects cannot be recovered.",
+                        "references": [],
+                        "state": {
+                            "adHocDataViews": {
+                                "logs-ovh_object_storage.container-*-0aa4baac8509e15a4cd7c534eab00e82b57c7ad75e163bdf1769a966d78fbb6c": {
+                                    "allowNoIndex": false,
+                                    "id": "logs-ovh_object_storage.container-*-0aa4baac8509e15a4cd7c534eab00e82b57c7ad75e163bdf1769a966d78fbb6c",
+                                    "name": "logs-ovh_object_storage.container-*",
+                                    "sourceFilters": [],
+                                    "title": "logs-ovh_object_storage.container-*",
+                                    "type": "esql"
+                                }
+                            },
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "layer_0": {
+                                            "columns": [
+                                                {
+                                                    "columnId": "metric_accessor_metric",
+                                                    "fieldName": "Containers without versioning",
+                                                    "meta": {
+                                                        "type": "number"
+                                                    }
+                                                }
+                                            ],
+                                            "ignoreGlobalFilters": false,
+                                            "index": "logs-ovh_object_storage.container-*-0aa4baac8509e15a4cd7c534eab00e82b57c7ad75e163bdf1769a966d78fbb6c",
+                                            "query": {
+                                                "esql": "FROM logs-ovh_object_storage.container-*\n| STATS latest_status = TOP(ovh_object_storage.container.versioning_status, 1, \"desc\") BY ovh_object_storage.container.name\n| WHERE latest_status != \"enabled\"\n| STATS `Containers without versioning` = COUNT(*)"
+                                            }
+                                        }
+                                    }
+                                }
+                            },
+                            "filters": [],
+                            "internalReferences": [
+                                {
+                                    "id": "logs-ovh_object_storage.container-*-0aa4baac8509e15a4cd7c534eab00e82b57c7ad75e163bdf1769a966d78fbb6c",
+                                    "name": "indexpattern-datasource-layer-layer_0",
+                                    "type": "index-pattern"
+                                }
+                            ],
+                            "query": {
+                                "esql": "FROM logs-ovh_object_storage.container-*\n| STATS latest_status = TOP(ovh_object_storage.container.versioning_status, 1, \"desc\") BY ovh_object_storage.container.name\n| WHERE latest_status != \"enabled\"\n| STATS `Containers without versioning` = COUNT(*)"
+                            },
+                            "visualization": {
+                                "density": "default",
+                                "layerId": "layer_0",
+                                "layerType": "data",
+                                "metricAccessor": "metric_accessor_metric",
+                                "primaryAlign": "right",
+                                "primaryPosition": "bottom",
+                                "showBar": false,
+                                "titlesTextAlign": "left",
+                                "valueFontMode": "default"
+                            }
+                        },
+                        "title": "",
+                        "version": 3,
+                        "visualizationType": "lnsMetric"
+                    },
+                    "description": "Containers whose latest snapshot shows versioning is not enabled, so overwritten or deleted objects cannot be recovered.",
+                    "drilldowns": []
+                },
+                "gridData": {
+                    "h": 5,
+                    "i": "unversioned-containers",
+                    "sectionId": "key-metrics",
+                    "w": 8,
+                    "x": 32,
+                    "y": 0
+                },
+                "panelIndex": "unversioned-containers",
+                "type": "vis"
+            },
+            {
+                "embeddableConfig": {
+                    "attributes": {
+                        "description": "Containers whose last snapshot is older than 15 minutes. Indicates the container was deleted or the OVH integration/agent stopped polling.",
+                        "references": [],
+                        "state": {
+                            "adHocDataViews": {
+                                "logs-ovh_object_storage.container-*-77ad9593f23282f33b7a0526248d836721e2c350091dec2d190ac1205ef580ce": {
+                                    "allowNoIndex": false,
+                                    "id": "logs-ovh_object_storage.container-*-77ad9593f23282f33b7a0526248d836721e2c350091dec2d190ac1205ef580ce",
+                                    "name": "logs-ovh_object_storage.container-*",
+                                    "sourceFilters": [],
+                                    "title": "logs-ovh_object_storage.container-*",
+                                    "type": "esql"
+                                }
+                            },
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "layer_0": {
+                                            "columns": [
+                                                {
+                                                    "columnId": "metric_accessor_metric",
+                                                    "customLabel": true,
+                                                    "fieldName": "Containers not reporting",
+                                                    "label": "Containers not reporting (\u003e15m)",
+                                                    "meta": {
+                                                        "type": "number"
+                                                    }
+                                                }
+                                            ],
+                                            "ignoreGlobalFilters": false,
+                                            "index": "logs-ovh_object_storage.container-*-77ad9593f23282f33b7a0526248d836721e2c350091dec2d190ac1205ef580ce",
+                                            "query": {
+                                                "esql": "FROM logs-ovh_object_storage.container-*\n| STATS latest_timestamp = MAX(@timestamp) BY ovh_object_storage.container.name\n| WHERE latest_timestamp \u003c NOW() - 15 minutes\n| STATS `Containers not reporting` = COUNT_DISTINCT(`ovh_object_storage.container.name`)"
+                                            }
+                                        }
+                                    }
+                                }
+                            },
+                            "filters": [],
+                            "internalReferences": [
+                                {
+                                    "id": "logs-ovh_object_storage.container-*-77ad9593f23282f33b7a0526248d836721e2c350091dec2d190ac1205ef580ce",
+                                    "name": "indexpattern-datasource-layer-layer_0",
+                                    "type": "index-pattern"
+                                }
+                            ],
+                            "query": {
+                                "esql": "FROM logs-ovh_object_storage.container-*\n| STATS latest_timestamp = MAX(@timestamp) BY ovh_object_storage.container.name\n| WHERE latest_timestamp \u003c NOW() - 15 minutes\n| STATS `Containers not reporting` = COUNT_DISTINCT(`ovh_object_storage.container.name`)"
+                            },
+                            "visualization": {
+                                "density": "default",
+                                "layerId": "layer_0",
+                                "layerType": "data",
+                                "metricAccessor": "metric_accessor_metric",
+                                "primaryAlign": "right",
+                                "primaryPosition": "bottom",
+                                "showBar": false,
+                                "titlesTextAlign": "left",
+                                "valueFontMode": "default"
+                            }
+                        },
+                        "title": "",
+                        "version": 3,
+                        "visualizationType": "lnsMetric"
+                    },
+                    "description": "Containers whose last snapshot is older than 15 minutes. Indicates the container was deleted or the OVH integration/agent stopped polling.",
+                    "drilldowns": []
+                },
+                "gridData": {
+                    "h": 5,
+                    "i": "stale-containers",
+                    "sectionId": "key-metrics",
+                    "w": 8,
+                    "x": 40,
+                    "y": 0
+                },
+                "panelIndex": "stale-containers",
+                "type": "vis"
+            },
+            {
+                "embeddableConfig": {
+                    "attributes": {
+                        "description": "Total bytes stored across all containers over time. Use it to spot growth trends and sudden drops (possible mass deletion).",
+                        "references": [],
+                        "state": {
+                            "adHocDataViews": {
+                                "logs-ovh_object_storage.container-*-@timestamp": {
+                                    "allowNoIndex": false,
+                                    "id": "logs-ovh_object_storage.container-*-@timestamp",
+                                    "name": "logs-ovh_object_storage.container-*",
+                                    "sourceFilters": [],
+                                    "timeFieldName": "@timestamp",
+                                    "title": "logs-ovh_object_storage.container-*",
+                                    "type": "esql"
+                                }
+                            },
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "area_0": {
+                                            "columns": [
+                                                {
+                                                    "columnId": "area_0_x",
+                                                    "fieldName": "bucket",
+                                                    "meta": {
+                                                        "type": "date"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "area_0_y_0",
+                                                    "fieldName": "Total Stored Data",
+                                                    "meta": {
+                                                        "type": "number"
+                                                    },
+                                                    "params": {
+                                                        "format": {
+                                                            "id": "bytes",
+                                                            "params": {
+                                                                "decimals": 1
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            ],
+                                            "ignoreGlobalFilters": false,
+                                            "index": "logs-ovh_object_storage.container-*-@timestamp",
+                                            "query": {
+                                                "esql": "FROM logs-ovh_object_storage.container-*\n| STATS max_size = MAX(ovh_object_storage.container.objects_size_bytes) BY ovh_object_storage.container.name, bucket = TBUCKET(100, ?_tstart, ?_tend)\n| STATS `Total Stored Data` = SUM(max_size) BY bucket"
+                                            },
+                                            "timeField": "@timestamp"
+                                        }
+                                    }
+                                }
+                            },
+                            "filters": [],
+                            "internalReferences": [
+                                {
+                                    "id": "logs-ovh_object_storage.container-*-@timestamp",
+                                    "name": "indexpattern-datasource-layer-area_0",
+                                    "type": "index-pattern"
+                                }
+                            ],
+                            "query": {
+                                "esql": "FROM logs-ovh_object_storage.container-*\n| STATS max_size = MAX(ovh_object_storage.container.objects_size_bytes) BY ovh_object_storage.container.name, bucket = TBUCKET(100, ?_tstart, ?_tend)\n| STATS `Total Stored Data` = SUM(max_size) BY bucket"
+                            },
+                            "visualization": {
+                                "areaFill": "gradient",
+                                "axisTitlesVisibilitySettings": {
+                                    "x": false,
+                                    "yLeft": false,
+                                    "yRight": true
+                                },
+                                "curveType": "LINEAR",
+                                "fillOpacity": 0.3,
+                                "gridlinesVisibilitySettings": {
+                                    "x": true,
+                                    "yLeft": true,
+                                    "yRight": true
+                                },
+                                "hideEndzones": true,
+                                "labelsOrientation": {
+                                    "x": 0,
+                                    "yLeft": 0,
+                                    "yRight": 0
+                                },
+                                "layers": [
+                                    {
+                                        "accessors": [
+                                            "area_0_y_0"
+                                        ],
+                                        "layerId": "area_0",
+                                        "layerType": "data",
+                                        "seriesType": "area",
+                                        "xAccessor": "area_0_x",
+                                        "yConfig": [
+                                            {
+                                                "axisMode": "left",
+                                                "forAccessor": "area_0_y_0"
+                                            }
+                                        ]
+                                    }
+                                ],
+                                "legend": {
+                                    "isVisible": true,
+                                    "legendStats": [
+                                        "average",
+                                        "min",
+                                        "max"
+                                    ],
+                                    "maxLines": 1,
+                                    "position": "bottom",
+                                    "showSingleSeries": true
+                                },
+                                "pointVisibility": "auto",
+                                "preferredSeriesType": "area",
+                                "showCurrentTimeMarker": false,
+                                "tickLabelsVisibilitySettings": {
+                                    "x": true,
+                                    "yLeft": true,
+                                    "yRight": true
+                                },
+                                "xExtent": {
+                                    "mode": "dataBounds",
+                                    "niceValues": false
+                                },
+                                "yLeftExtent": {
+                                    "mode": "full",
+                                    "niceValues": true
+                                },
+                                "yLeftScale": "linear"
+                            }
+                        },
+                        "title": "Total stored data over time",
+                        "version": 3,
+                        "visualizationType": "lnsXY"
+                    },
+                    "description": "Total bytes stored across all containers over time. Use it to spot growth trends and sudden drops (possible mass deletion).",
+                    "drilldowns": [],
+                    "title": "Total stored data over time"
+                },
+                "gridData": {
+                    "h": 10,
+                    "i": "total-bytes-trend",
+                    "sectionId": "capacity-trends",
+                    "w": 24,
+                    "x": 0,
+                    "y": 0
+                },
+                "panelIndex": "total-bytes-trend",
+                "type": "vis"
+            },
+            {
+                "embeddableConfig": {
+                    "attributes": {
+                        "description": "Stored bytes per container over time (top 10 by size). Identifies which buckets drive growth.",
+                        "references": [],
+                        "state": {
+                            "adHocDataViews": {
+                                "logs-ovh_object_storage.container-*-@timestamp": {
+                                    "allowNoIndex": false,
+                                    "id": "logs-ovh_object_storage.container-*-@timestamp",
+                                    "name": "logs-ovh_object_storage.container-*",
+                                    "sourceFilters": [],
+                                    "timeFieldName": "@timestamp",
+                                    "title": "logs-ovh_object_storage.container-*",
+                                    "type": "esql"
+                                }
+                            },
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "line_0": {
+                                            "columns": [
+                                                {
+                                                    "columnId": "line_0_x",
+                                                    "fieldName": "Time Bucket",
+                                                    "meta": {
+                                                        "type": "date"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "line_0_y_0",
+                                                    "fieldName": "Max Size",
+                                                    "meta": {
+                                                        "type": "number"
+                                                    },
+                                                    "params": {
+                                                        "format": {
+                                                            "id": "bytes",
+                                                            "params": {
+                                                                "decimals": 1
+                                                            }
+                                                        }
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "line_0_breakdown",
+                                                    "fieldName": "Container",
+                                                    "meta": {
+                                                        "type": "string"
+                                                    }
+                                                }
+                                            ],
+                                            "ignoreGlobalFilters": false,
+                                            "index": "logs-ovh_object_storage.container-*-@timestamp",
+                                            "query": {
+                                                "esql": "FROM logs-ovh_object_storage.container-*\n| STATS `Max Size` = MAX(ovh_object_storage.container.objects_size_bytes) BY `Time Bucket` = TBUCKET(100, ?_tstart, ?_tend), `Container` = ovh_object_storage.container.name\n| EVAL `Point` = CONCAT(TO_STRING(`Time Bucket`), \"|\", TO_STRING(`Max Size`))\n| STATS `Overall Max Size` = MAX(`Max Size`), `Points` = VALUES(`Point`) BY `Container`\n| SORT `Overall Max Size` DESC\n| LIMIT 10\n| MV_EXPAND `Points`\n| DISSECT `Points` \"%{ts}|%{size}\"\n| EVAL `Time Bucket` = TO_DATETIME(ts), `Max Size` = TO_LONG(size)\n| KEEP `Time Bucket`, `Container`, `Max Size`"
+                                            },
+                                            "timeField": "@timestamp"
+                                        }
+                                    }
+                                }
+                            },
+                            "filters": [],
+                            "internalReferences": [
+                                {
+                                    "id": "logs-ovh_object_storage.container-*-@timestamp",
+                                    "name": "indexpattern-datasource-layer-line_0",
+                                    "type": "index-pattern"
+                                }
+                            ],
+                            "query": {
+                                "esql": "FROM logs-ovh_object_storage.container-*\n| STATS `Max Size` = MAX(ovh_object_storage.container.objects_size_bytes) BY `Time Bucket` = TBUCKET(100, ?_tstart, ?_tend), `Container` = ovh_object_storage.container.name\n| EVAL `Point` = CONCAT(TO_STRING(`Time Bucket`), \"|\", TO_STRING(`Max Size`))\n| STATS `Overall Max Size` = MAX(`Max Size`), `Points` = VALUES(`Point`) BY `Container`\n| SORT `Overall Max Size` DESC\n| LIMIT 10\n| MV_EXPAND `Points`\n| DISSECT `Points` \"%{ts}|%{size}\"\n| EVAL `Time Bucket` = TO_DATETIME(ts), `Max Size` = TO_LONG(size)\n| KEEP `Time Bucket`, `Container`, `Max Size`"
+                            },
+                            "visualization": {
+                                "axisTitlesVisibilitySettings": {
+                                    "x": false,
+                                    "yLeft": false,
+                                    "yRight": true
+                                },
+                                "curveType": "LINEAR",
+                                "gridlinesVisibilitySettings": {
+                                    "x": true,
+                                    "yLeft": true,
+                                    "yRight": true
+                                },
+                                "hideEndzones": true,
+                                "labelsOrientation": {
+                                    "x": 0,
+                                    "yLeft": 0,
+                                    "yRight": 0
+                                },
+                                "layers": [
+                                    {
+                                        "accessors": [
+                                            "line_0_y_0"
+                                        ],
+                                        "colorMapping": {
+                                            "assignments": [],
+                                            "colorMode": {
+                                                "type": "categorical"
+                                            },
+                                            "paletteId": "default",
+                                            "specialAssignments": [
+                                                {
+                                                    "color": {
+                                                        "type": "loop"
+                                                    },
+                                                    "rules": [
+                                                        {
+                                                            "type": "other"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        },
+                                        "layerId": "line_0",
+                                        "layerType": "data",
+                                        "seriesType": "line",
+                                        "splitAccessors": [
+                                            "line_0_breakdown"
+                                        ],
+                                        "xAccessor": "line_0_x",
+                                        "yConfig": [
+                                            {
+                                                "axisMode": "left",
+                                                "forAccessor": "line_0_y_0"
+                                            }
+                                        ]
+                                    }
+                                ],
+                                "legend": {
+                                    "isVisible": true,
+                                    "layout": "list",
+                                    "position": "bottom"
+                                },
+                                "pointVisibility": "auto",
+                                "preferredSeriesType": "line",
+                                "showCurrentTimeMarker": false,
+                                "tickLabelsVisibilitySettings": {
+                                    "x": true,
+                                    "yLeft": true,
+                                    "yRight": true
+                                },
+                                "xExtent": {
+                                    "mode": "dataBounds",
+                                    "niceValues": false
+                                },
+                                "yLeftExtent": {
+                                    "mode": "full",
+                                    "niceValues": true
+                                },
+                                "yLeftScale": "linear"
+                            }
+                        },
+                        "title": "Stored size per container",
+                        "version": 3,
+                        "visualizationType": "lnsXY"
+                    },
+                    "description": "Stored bytes per container over time (top 10 by size). Identifies which buckets drive growth.",
+                    "drilldowns": [],
+                    "title": "Stored size per container"
+                },
+                "gridData": {
+                    "h": 10,
+                    "i": "bytes-per-container-trend",
+                    "sectionId": "capacity-trends",
+                    "w": 24,
+                    "x": 24,
+                    "y": 0
+                },
+                "panelIndex": "bytes-per-container-trend",
+                "type": "vis"
+            },
+            {
+                "embeddableConfig": {
+                    "attributes": {
+                        "description": "Number of objects per container over time (top 10). A sudden drop on a critical bucket such as backups may signal deleted data or failed jobs.",
+                        "references": [],
+                        "state": {
+                            "adHocDataViews": {
+                                "logs-ovh_object_storage.container-*-@timestamp": {
+                                    "allowNoIndex": false,
+                                    "id": "logs-ovh_object_storage.container-*-@timestamp",
+                                    "name": "logs-ovh_object_storage.container-*",
+                                    "sourceFilters": [],
+                                    "timeFieldName": "@timestamp",
+                                    "title": "logs-ovh_object_storage.container-*",
+                                    "type": "esql"
+                                }
+                            },
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "line_0": {
+                                            "columns": [
+                                                {
+                                                    "columnId": "line_0_x",
+                                                    "fieldName": "Time",
+                                                    "meta": {
+                                                        "type": "date"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "line_0_y_0",
+                                                    "fieldName": "Max Objects",
+                                                    "meta": {
+                                                        "type": "number"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "line_0_breakdown",
+                                                    "fieldName": "Container Name",
+                                                    "meta": {
+                                                        "type": "string"
+                                                    }
+                                                }
+                                            ],
+                                            "ignoreGlobalFilters": false,
+                                            "index": "logs-ovh_object_storage.container-*-@timestamp",
+                                            "query": {
+                                                "esql": "FROM logs-ovh_object_storage.container-*\n| STATS `Max Objects` = MAX(ovh_object_storage.container.objects_count) BY `Time` = TBUCKET(100, ?_tstart, ?_tend), `Container Name` = ovh_object_storage.container.name\n| INLINE STATS `Total Objects` = MAX(`Max Objects`) BY `Container Name`\n| SORT `Total Objects` DESC\n| LIMIT 10\n| KEEP `Time`, `Container Name`, `Max Objects`"
+                                            },
+                                            "timeField": "@timestamp"
+                                        }
+                                    }
+                                }
+                            },
+                            "filters": [],
+                            "internalReferences": [
+                                {
+                                    "id": "logs-ovh_object_storage.container-*-@timestamp",
+                                    "name": "indexpattern-datasource-layer-line_0",
+                                    "type": "index-pattern"
+                                }
+                            ],
+                            "query": {
+                                "esql": "FROM logs-ovh_object_storage.container-*\n| STATS `Max Objects` = MAX(ovh_object_storage.container.objects_count) BY `Time` = TBUCKET(100, ?_tstart, ?_tend), `Container Name` = ovh_object_storage.container.name\n| INLINE STATS `Total Objects` = MAX(`Max Objects`) BY `Container Name`\n| SORT `Total Objects` DESC\n| LIMIT 10\n| KEEP `Time`, `Container Name`, `Max Objects`"
+                            },
+                            "visualization": {
+                                "axisTitlesVisibilitySettings": {
+                                    "x": false,
+                                    "yLeft": false,
+                                    "yRight": true
+                                },
+                                "curveType": "LINEAR",
+                                "gridlinesVisibilitySettings": {
+                                    "x": true,
+                                    "yLeft": true,
+                                    "yRight": true
+                                },
+                                "hideEndzones": true,
+                                "labelsOrientation": {
+                                    "x": 0,
+                                    "yLeft": 0,
+                                    "yRight": 0
+                                },
+                                "layers": [
+                                    {
+                                        "accessors": [
+                                            "line_0_y_0"
+                                        ],
+                                        "colorMapping": {
+                                            "assignments": [],
+                                            "colorMode": {
+                                                "type": "categorical"
+                                            },
+                                            "paletteId": "default",
+                                            "specialAssignments": [
+                                                {
+                                                    "color": {
+                                                        "type": "loop"
+                                                    },
+                                                    "rules": [
+                                                        {
+                                                            "type": "other"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        },
+                                        "layerId": "line_0",
+                                        "layerType": "data",
+                                        "seriesType": "line",
+                                        "splitAccessors": [
+                                            "line_0_breakdown"
+                                        ],
+                                        "xAccessor": "line_0_x",
+                                        "yConfig": [
+                                            {
+                                                "axisMode": "left",
+                                                "forAccessor": "line_0_y_0"
+                                            }
+                                        ]
+                                    }
+                                ],
+                                "legend": {
+                                    "isVisible": true,
+                                    "layout": "list",
+                                    "position": "bottom"
+                                },
+                                "pointVisibility": "auto",
+                                "preferredSeriesType": "line",
+                                "showCurrentTimeMarker": false,
+                                "tickLabelsVisibilitySettings": {
+                                    "x": true,
+                                    "yLeft": true,
+                                    "yRight": true
+                                },
+                                "xExtent": {
+                                    "mode": "dataBounds",
+                                    "niceValues": false
+                                },
+                                "yLeftExtent": {
+                                    "mode": "full",
+                                    "niceValues": true
+                                },
+                                "yLeftScale": "linear"
+                            }
+                        },
+                        "title": "Object count per container",
+                        "version": 3,
+                        "visualizationType": "lnsXY"
+                    },
+                    "description": "Number of objects per container over time (top 10). A sudden drop on a critical bucket such as backups may signal deleted data or failed jobs.",
+                    "drilldowns": [],
+                    "title": "Object count per container"
+                },
+                "gridData": {
+                    "h": 10,
+                    "i": "objects-per-container-trend",
+                    "sectionId": "capacity-trends",
+                    "w": 24,
+                    "x": 0,
+                    "y": 10
+                },
+                "panelIndex": "objects-per-container-trend",
+                "type": "vis"
+            },
+            {
+                "embeddableConfig": {
+                    "attributes": {
+                        "description": "Top 10 containers ranked by their latest stored size.",
+                        "references": [],
+                        "state": {
+                            "adHocDataViews": {
+                                "logs-ovh_object_storage.container-*-7889d8a036ec388afb755634015610f132143a54cfc1a5489df6fa8b84c7866f": {
+                                    "allowNoIndex": false,
+                                    "id": "logs-ovh_object_storage.container-*-7889d8a036ec388afb755634015610f132143a54cfc1a5489df6fa8b84c7866f",
+                                    "name": "logs-ovh_object_storage.container-*",
+                                    "sourceFilters": [],
+                                    "title": "logs-ovh_object_storage.container-*",
+                                    "type": "esql"
+                                }
+                            },
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "bar_horizontal_0": {
+                                            "columns": [
+                                                {
+                                                    "columnId": "bar_horizontal_0_x",
+                                                    "fieldName": "Container Name",
+                                                    "meta": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "bar_horizontal_0_y_0",
+                                                    "fieldName": "Objects Size Bytes",
+                                                    "meta": {
+                                                        "type": "number"
+                                                    },
+                                                    "params": {
+                                                        "format": {
+                                                            "id": "bytes",
+                                                            "params": {
+                                                                "decimals": 1
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            ],
+                                            "ignoreGlobalFilters": false,
+                                            "index": "logs-ovh_object_storage.container-*-7889d8a036ec388afb755634015610f132143a54cfc1a5489df6fa8b84c7866f",
+                                            "query": {
+                                                "esql": "FROM logs-ovh_object_storage.container-*\n| STATS `Objects Size Bytes` = MAX(ovh_object_storage.container.objects_size_bytes) BY `Container Name` = ovh_object_storage.container.name\n| SORT `Objects Size Bytes` DESC\n| LIMIT 10"
+                                            }
+                                        }
+                                    }
+                                }
+                            },
+                            "filters": [],
+                            "internalReferences": [
+                                {
+                                    "id": "logs-ovh_object_storage.container-*-7889d8a036ec388afb755634015610f132143a54cfc1a5489df6fa8b84c7866f",
+                                    "name": "indexpattern-datasource-layer-bar_horizontal_0",
+                                    "type": "index-pattern"
+                                }
+                            ],
+                            "query": {
+                                "esql": "FROM logs-ovh_object_storage.container-*\n| STATS `Objects Size Bytes` = MAX(ovh_object_storage.container.objects_size_bytes) BY `Container Name` = ovh_object_storage.container.name\n| SORT `Objects Size Bytes` DESC\n| LIMIT 10"
+                            },
+                            "visualization": {
+                                "axisTitlesVisibilitySettings": {
+                                    "x": false,
+                                    "yLeft": false,
+                                    "yRight": true
+                                },
+                                "gridlinesVisibilitySettings": {
+                                    "x": true,
+                                    "yLeft": true,
+                                    "yRight": true
+                                },
+                                "hideEndzones": true,
+                                "labelsOrientation": {
+                                    "x": 0,
+                                    "yLeft": 0,
+                                    "yRight": 0
+                                },
+                                "layers": [
+                                    {
+                                        "accessors": [
+                                            "bar_horizontal_0_y_0"
+                                        ],
+                                        "layerId": "bar_horizontal_0",
+                                        "layerType": "data",
+                                        "seriesType": "bar_horizontal",
+                                        "xAccessor": "bar_horizontal_0_x",
+                                        "yConfig": [
+                                            {
+                                                "axisMode": "left",
+                                                "forAccessor": "bar_horizontal_0_y_0"
+                                            }
+                                        ]
+                                    }
+                                ],
+                                "legend": {
+                                    "isVisible": true,
+                                    "layout": "list",
+                                    "position": "bottom"
+                                },
+                                "minBarHeight": 1,
+                                "preferredSeriesType": "bar_horizontal",
+                                "showCurrentTimeMarker": false,
+                                "tickLabelsVisibilitySettings": {
+                                    "x": true,
+                                    "yLeft": true,
+                                    "yRight": true
+                                },
+                                "valueLabels": "hide",
+                                "xExtent": {
+                                    "mode": "dataBounds",
+                                    "niceValues": false
+                                },
+                                "yLeftExtent": {
+                                    "mode": "full",
+                                    "niceValues": true
+                                },
+                                "yLeftScale": "linear"
+                            }
+                        },
+                        "title": "Top containers by size",
+                        "version": 3,
+                        "visualizationType": "lnsXY"
+                    },
+                    "description": "Top 10 containers ranked by their latest stored size.",
+                    "drilldowns": [],
+                    "title": "Top containers by size"
+                },
+                "gridData": {
+                    "h": 10,
+                    "i": "top-containers-size",
+                    "sectionId": "capacity-trends",
+                    "w": 24,
+                    "x": 24,
+                    "y": 10
+                },
+                "panelIndex": "top-containers-size",
+                "type": "vis"
+            },
+            {
+                "embeddableConfig": {
+                    "attributes": {
+                        "description": "Average object size = stored bytes / object count. Very small or very large values can indicate misuse (e.g. many tiny files or large backup blobs).",
+                        "references": [],
+                        "state": {
+                            "adHocDataViews": {
+                                "logs-ovh_object_storage.container-*-8114324d0c473c07406b32b3eecb0d325c15e9bbd48f9ac349cf3e452d28d7ee": {
+                                    "allowNoIndex": false,
+                                    "id": "logs-ovh_object_storage.container-*-8114324d0c473c07406b32b3eecb0d325c15e9bbd48f9ac349cf3e452d28d7ee",
+                                    "name": "logs-ovh_object_storage.container-*",
+                                    "sourceFilters": [],
+                                    "title": "logs-ovh_object_storage.container-*",
+                                    "type": "esql"
+                                }
+                            },
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "layer_0": {
+                                            "columns": [
+                                                {
+                                                    "columnId": "datatable_accessor_row_0",
+                                                    "customLabel": true,
+                                                    "fieldName": "Container Name",
+                                                    "label": "Container Name",
+                                                    "meta": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "datatable_accessor_metric_0",
+                                                    "customLabel": true,
+                                                    "fieldName": "latest_objects_count",
+                                                    "inMetricDimension": true,
+                                                    "label": "Latest objects count",
+                                                    "meta": {
+                                                        "type": "number"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "datatable_accessor_metric_1",
+                                                    "customLabel": true,
+                                                    "fieldName": "latest_objects_size_bytes",
+                                                    "inMetricDimension": true,
+                                                    "label": "Latest objects size",
+                                                    "meta": {
+                                                        "type": "number"
+                                                    },
+                                                    "params": {
+                                                        "format": {
+                                                            "id": "bytes",
+                                                            "params": {
+                                                                "decimals": 1
+                                                            }
+                                                        }
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "datatable_accessor_metric_2",
+                                                    "customLabel": true,
+                                                    "fieldName": "Average Object Size (Bytes)",
+                                                    "inMetricDimension": true,
+                                                    "label": "Average object size",
+                                                    "meta": {
+                                                        "type": "number"
+                                                    },
+                                                    "params": {
+                                                        "format": {
+                                                            "id": "bytes",
+                                                            "params": {
+                                                                "decimals": 1
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            ],
+                                            "ignoreGlobalFilters": false,
+                                            "index": "logs-ovh_object_storage.container-*-8114324d0c473c07406b32b3eecb0d325c15e9bbd48f9ac349cf3e452d28d7ee",
+                                            "query": {
+                                                "esql": "FROM logs-ovh_object_storage.container-*\n| STATS latest_objects_count = TOP(ovh_object_storage.container.objects_count, 1, \"desc\"), latest_objects_size_bytes = TOP(ovh_object_storage.container.objects_size_bytes, 1, \"desc\") BY `Container Name` = ovh_object_storage.container.name\n| EVAL `Average Object Size (Bytes)` = CASE(latest_objects_count \u003e 0, latest_objects_size_bytes / latest_objects_count, 0)\n| SORT `Average Object Size (Bytes)` DESC\n| KEEP `Container Name`, latest_objects_count, latest_objects_size_bytes, `Average Object Size (Bytes)`\n| LIMIT 15"
+                                            }
+                                        }
+                                    }
+                                }
+                            },
+                            "filters": [],
+                            "internalReferences": [
+                                {
+                                    "id": "logs-ovh_object_storage.container-*-8114324d0c473c07406b32b3eecb0d325c15e9bbd48f9ac349cf3e452d28d7ee",
+                                    "name": "indexpattern-datasource-layer-layer_0",
+                                    "type": "index-pattern"
+                                }
+                            ],
+                            "query": {
+                                "esql": "FROM logs-ovh_object_storage.container-*\n| STATS latest_objects_count = TOP(ovh_object_storage.container.objects_count, 1, \"desc\"), latest_objects_size_bytes = TOP(ovh_object_storage.container.objects_size_bytes, 1, \"desc\") BY `Container Name` = ovh_object_storage.container.name\n| EVAL `Average Object Size (Bytes)` = CASE(latest_objects_count \u003e 0, latest_objects_size_bytes / latest_objects_count, 0)\n| SORT `Average Object Size (Bytes)` DESC\n| KEEP `Container Name`, latest_objects_count, latest_objects_size_bytes, `Average Object Size (Bytes)`\n| LIMIT 15"
+                            },
+                            "visualization": {
+                                "columns": [
+                                    {
+                                        "alignment": "left",
+                                        "columnId": "datatable_accessor_row_0",
+                                        "hidden": false,
+                                        "isMetric": false,
+                                        "isTransposed": false,
+                                        "oneClickFilter": false
+                                    },
+                                    {
+                                        "alignment": "right",
+                                        "columnId": "datatable_accessor_metric_0",
+                                        "hidden": false,
+                                        "isMetric": true,
+                                        "isTransposed": false
+                                    },
+                                    {
+                                        "alignment": "right",
+                                        "columnId": "datatable_accessor_metric_1",
+                                        "hidden": false,
+                                        "isMetric": true,
+                                        "isTransposed": false
+                                    },
+                                    {
+                                        "alignment": "right",
+                                        "columnId": "datatable_accessor_metric_2",
+                                        "hidden": false,
+                                        "isMetric": true,
+                                        "isTransposed": false
+                                    }
+                                ],
+                                "layerId": "layer_0",
+                                "layerType": "data"
+                            }
+                        },
+                        "title": "Average object size per container",
+                        "version": 3,
+                        "visualizationType": "lnsDatatable"
+                    },
+                    "description": "Average object size = stored bytes / object count. Very small or very large values can indicate misuse (e.g. many tiny files or large backup blobs).",
+                    "drilldowns": [],
+                    "title": "Average object size per container"
+                },
+                "gridData": {
+                    "h": 12,
+                    "i": "avg-object-size",
+                    "sectionId": "capacity-trends",
+                    "w": 48,
+                    "x": 0,
+                    "y": 20
+                },
+                "panelIndex": "avg-object-size",
+                "type": "vis"
+            },
+            {
+                "embeddableConfig": {
+                    "attributes": {
+                        "description": "Share of containers by server-side encryption algorithm (plaintext = not encrypted).",
+                        "references": [],
+                        "state": {
+                            "adHocDataViews": {
+                                "logs-ovh_object_storage.container-*-07e82f41aaab4e3d1ebfcd6212fc0771b734984c1e85f8989a182c0d5d29c5be": {
+                                    "allowNoIndex": false,
+                                    "id": "logs-ovh_object_storage.container-*-07e82f41aaab4e3d1ebfcd6212fc0771b734984c1e85f8989a182c0d5d29c5be",
+                                    "name": "logs-ovh_object_storage.container-*",
+                                    "sourceFilters": [],
+                                    "title": "logs-ovh_object_storage.container-*",
+                                    "type": "esql"
+                                }
+                            },
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "layer_0": {
+                                            "columns": [
+                                                {
+                                                    "columnId": "partition_value_accessor_metric_0",
+                                                    "fieldName": "Distinct Containers",
+                                                    "meta": {
+                                                        "type": "number"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "partition_value_accessor_group_by_0",
+                                                    "fieldName": "Encryption Algorithm",
+                                                    "meta": {
+                                                        "type": "string"
+                                                    }
+                                                }
+                                            ],
+                                            "ignoreGlobalFilters": false,
+                                            "index": "logs-ovh_object_storage.container-*-07e82f41aaab4e3d1ebfcd6212fc0771b734984c1e85f8989a182c0d5d29c5be",
+                                            "query": {
+                                                "esql": "FROM logs-ovh_object_storage.container-*\n| STATS `Distinct Containers` = COUNT(*) BY `Encryption Algorithm` = ovh_object_storage.container.encryption_algorithm\n| SORT `Distinct Containers` DESC\n| LIMIT 10"
+                                            }
+                                        }
+                                    }
+                                }
+                            },
+                            "filters": [],
+                            "internalReferences": [
+                                {
+                                    "id": "logs-ovh_object_storage.container-*-07e82f41aaab4e3d1ebfcd6212fc0771b734984c1e85f8989a182c0d5d29c5be",
+                                    "name": "indexpattern-datasource-layer-layer_0",
+                                    "type": "index-pattern"
+                                }
+                            ],
+                            "query": {
+                                "esql": "FROM logs-ovh_object_storage.container-*\n| STATS `Distinct Containers` = COUNT(*) BY `Encryption Algorithm` = ovh_object_storage.container.encryption_algorithm\n| SORT `Distinct Containers` DESC\n| LIMIT 10"
+                            },
+                            "visualization": {
+                                "layers": [
+                                    {
+                                        "allowMultipleMetrics": false,
+                                        "categoryDisplay": "default",
+                                        "colorMapping": {
+                                            "assignments": [],
+                                            "colorMode": {
+                                                "type": "categorical"
+                                            },
+                                            "paletteId": "default",
+                                            "specialAssignments": [
+                                                {
+                                                    "color": {
+                                                        "type": "loop"
+                                                    },
+                                                    "rules": [
+                                                        {
+                                                            "type": "other"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        },
+                                        "emptySizeRatio": 0.54,
+                                        "layerId": "layer_0",
+                                        "layerType": "data",
+                                        "legendDisplay": "default",
+                                        "metrics": [
+                                            "partition_value_accessor_metric_0"
+                                        ],
+                                        "numberDisplay": "percent",
+                                        "primaryGroups": [
+                                            "partition_value_accessor_group_by_0"
+                                        ],
+                                        "truncateLegend": false
+                                    }
+                                ],
+                                "shape": "donut"
+                            }
+                        },
+                        "title": "Encryption algorithm",
+                        "version": 3,
+                        "visualizationType": "lnsPie"
+                    },
+                    "description": "Share of containers by server-side encryption algorithm (plaintext = not encrypted).",
+                    "drilldowns": [],
+                    "title": "Encryption algorithm"
+                },
+                "gridData": {
+                    "h": 10,
+                    "i": "encryption-breakdown",
+                    "sectionId": "security-posture",
+                    "w": 16,
+                    "x": 0,
+                    "y": 0
+                },
+                "panelIndex": "encryption-breakdown",
+                "type": "vis"
+            },
+            {
+                "embeddableConfig": {
+                    "attributes": {
+                        "description": "Share of containers with object versioning enabled vs disabled.",
+                        "references": [],
+                        "state": {
+                            "adHocDataViews": {
+                                "logs-ovh_object_storage.container-*-679d68b2a2c337119ad7c3d7c07b53ae6a89944719ee199c527370905e328129": {
+                                    "allowNoIndex": false,
+                                    "id": "logs-ovh_object_storage.container-*-679d68b2a2c337119ad7c3d7c07b53ae6a89944719ee199c527370905e328129",
+                                    "name": "logs-ovh_object_storage.container-*",
+                                    "sourceFilters": [],
+                                    "title": "logs-ovh_object_storage.container-*",
+                                    "type": "esql"
+                                }
+                            },
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "layer_0": {
+                                            "columns": [
+                                                {
+                                                    "columnId": "partition_value_accessor_metric_0",
+                                                    "fieldName": "Container Count",
+                                                    "meta": {
+                                                        "type": "number"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "partition_value_accessor_group_by_0",
+                                                    "fieldName": "Versioning Status",
+                                                    "meta": {
+                                                        "type": "string"
+                                                    }
+                                                }
+                                            ],
+                                            "ignoreGlobalFilters": false,
+                                            "index": "logs-ovh_object_storage.container-*-679d68b2a2c337119ad7c3d7c07b53ae6a89944719ee199c527370905e328129",
+                                            "query": {
+                                                "esql": "FROM logs-ovh_object_storage.container-*\n| STATS `Container Count` = COUNT_DISTINCT(ovh_object_storage.container.name) BY `Versioning Status` = ovh_object_storage.container.versioning_status\n| SORT `Container Count` DESC\n| LIMIT 10"
+                                            }
+                                        }
+                                    }
+                                }
+                            },
+                            "filters": [],
+                            "internalReferences": [
+                                {
+                                    "id": "logs-ovh_object_storage.container-*-679d68b2a2c337119ad7c3d7c07b53ae6a89944719ee199c527370905e328129",
+                                    "name": "indexpattern-datasource-layer-layer_0",
+                                    "type": "index-pattern"
+                                }
+                            ],
+                            "query": {
+                                "esql": "FROM logs-ovh_object_storage.container-*\n| STATS `Container Count` = COUNT_DISTINCT(ovh_object_storage.container.name) BY `Versioning Status` = ovh_object_storage.container.versioning_status\n| SORT `Container Count` DESC\n| LIMIT 10"
+                            },
+                            "visualization": {
+                                "layers": [
+                                    {
+                                        "allowMultipleMetrics": false,
+                                        "categoryDisplay": "default",
+                                        "colorMapping": {
+                                            "assignments": [],
+                                            "colorMode": {
+                                                "type": "categorical"
+                                            },
+                                            "paletteId": "default",
+                                            "specialAssignments": [
+                                                {
+                                                    "color": {
+                                                        "type": "loop"
+                                                    },
+                                                    "rules": [
+                                                        {
+                                                            "type": "other"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        },
+                                        "emptySizeRatio": 0.54,
+                                        "layerId": "layer_0",
+                                        "layerType": "data",
+                                        "legendDisplay": "default",
+                                        "metrics": [
+                                            "partition_value_accessor_metric_0"
+                                        ],
+                                        "numberDisplay": "percent",
+                                        "primaryGroups": [
+                                            "partition_value_accessor_group_by_0"
+                                        ],
+                                        "truncateLegend": false
+                                    }
+                                ],
+                                "shape": "donut"
+                            }
+                        },
+                        "title": "Versioning status",
+                        "version": 3,
+                        "visualizationType": "lnsPie"
+                    },
+                    "description": "Share of containers with object versioning enabled vs disabled.",
+                    "drilldowns": [],
+                    "title": "Versioning status"
+                },
+                "gridData": {
+                    "h": 10,
+                    "i": "versioning-breakdown",
+                    "sectionId": "security-posture",
+                    "w": 16,
+                    "x": 16,
+                    "y": 0
+                },
+                "panelIndex": "versioning-breakdown",
+                "type": "vis"
+            },
+            {
+                "embeddableConfig": {
+                    "attributes": {
+                        "description": "Share of containers with object lock (WORM / immutability) enabled vs disabled.",
+                        "references": [],
+                        "state": {
+                            "adHocDataViews": {
+                                "logs-ovh_object_storage.container-*-2e6c167feb42c6bcc0d65df16156c94d5699a4279f904e46df6be85196cb310d": {
+                                    "allowNoIndex": false,
+                                    "id": "logs-ovh_object_storage.container-*-2e6c167feb42c6bcc0d65df16156c94d5699a4279f904e46df6be85196cb310d",
+                                    "name": "logs-ovh_object_storage.container-*",
+                                    "sourceFilters": [],
+                                    "title": "logs-ovh_object_storage.container-*",
+                                    "type": "esql"
+                                }
+                            },
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "layer_0": {
+                                            "columns": [
+                                                {
+                                                    "columnId": "partition_value_accessor_metric_0",
+                                                    "fieldName": "Distinct Containers",
+                                                    "meta": {
+                                                        "type": "number"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "partition_value_accessor_group_by_0",
+                                                    "fieldName": "Object Lock Status",
+                                                    "meta": {
+                                                        "type": "string"
+                                                    }
+                                                }
+                                            ],
+                                            "ignoreGlobalFilters": false,
+                                            "index": "logs-ovh_object_storage.container-*-2e6c167feb42c6bcc0d65df16156c94d5699a4279f904e46df6be85196cb310d",
+                                            "query": {
+                                                "esql": "FROM logs-ovh_object_storage.container-*\n| STATS `Distinct Containers` = COUNT(*) BY `Object Lock Status` = ovh_object_storage.container.object_lock_status\n| SORT `Distinct Containers` DESC\n| LIMIT 10"
+                                            }
+                                        }
+                                    }
+                                }
+                            },
+                            "filters": [],
+                            "internalReferences": [
+                                {
+                                    "id": "logs-ovh_object_storage.container-*-2e6c167feb42c6bcc0d65df16156c94d5699a4279f904e46df6be85196cb310d",
+                                    "name": "indexpattern-datasource-layer-layer_0",
+                                    "type": "index-pattern"
+                                }
+                            ],
+                            "query": {
+                                "esql": "FROM logs-ovh_object_storage.container-*\n| STATS `Distinct Containers` = COUNT(*) BY `Object Lock Status` = ovh_object_storage.container.object_lock_status\n| SORT `Distinct Containers` DESC\n| LIMIT 10"
+                            },
+                            "visualization": {
+                                "layers": [
+                                    {
+                                        "allowMultipleMetrics": false,
+                                        "categoryDisplay": "default",
+                                        "colorMapping": {
+                                            "assignments": [],
+                                            "colorMode": {
+                                                "type": "categorical"
+                                            },
+                                            "paletteId": "default",
+                                            "specialAssignments": [
+                                                {
+                                                    "color": {
+                                                        "type": "loop"
+                                                    },
+                                                    "rules": [
+                                                        {
+                                                            "type": "other"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        },
+                                        "emptySizeRatio": 0.54,
+                                        "layerId": "layer_0",
+                                        "layerType": "data",
+                                        "legendDisplay": "default",
+                                        "metrics": [
+                                            "partition_value_accessor_metric_0"
+                                        ],
+                                        "numberDisplay": "percent",
+                                        "primaryGroups": [
+                                            "partition_value_accessor_group_by_0"
+                                        ],
+                                        "truncateLegend": false
+                                    }
+                                ],
+                                "shape": "donut"
+                            }
+                        },
+                        "title": "Object lock status",
+                        "version": 3,
+                        "visualizationType": "lnsPie"
+                    },
+                    "description": "Share of containers with object lock (WORM / immutability) enabled vs disabled.",
+                    "drilldowns": [],
+                    "title": "Object lock status"
+                },
+                "gridData": {
+                    "h": 10,
+                    "i": "object-lock-breakdown",
+                    "sectionId": "security-posture",
+                    "w": 16,
+                    "x": 32,
+                    "y": 0
+                },
+                "panelIndex": "object-lock-breakdown",
+                "type": "vis"
+            },
+            {
+                "embeddableConfig": {
+                    "attributes": {
+                        "description": "Work list of containers missing encryption, versioning or object lock, largest first. Lifecycle and replication rule presence is shown for context.",
+                        "references": [],
+                        "state": {
+                            "adHocDataViews": {
+                                "logs-ovh_object_storage.container-*-c69c8e5aa74057576cead4dcb07f30aa4d561c60e6e686946b716bf41affa8cb": {
+                                    "allowNoIndex": false,
+                                    "id": "logs-ovh_object_storage.container-*-c69c8e5aa74057576cead4dcb07f30aa4d561c60e6e686946b716bf41affa8cb",
+                                    "name": "logs-ovh_object_storage.container-*",
+                                    "sourceFilters": [],
+                                    "title": "logs-ovh_object_storage.container-*",
+                                    "type": "esql"
+                                }
+                            },
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "layer_0": {
+                                            "columns": [
+                                                {
+                                                    "columnId": "datatable_accessor_row_0",
+                                                    "customLabel": true,
+                                                    "fieldName": "ovh_object_storage.container.name",
+                                                    "label": "Container",
+                                                    "meta": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "datatable_accessor_metric_0",
+                                                    "fieldName": "Encryption Algorithm",
+                                                    "inMetricDimension": true,
+                                                    "meta": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "datatable_accessor_metric_1",
+                                                    "fieldName": "Versioning Status",
+                                                    "inMetricDimension": true,
+                                                    "meta": {
+                                                        "type": "number"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "datatable_accessor_metric_2",
+                                                    "fieldName": "Object Lock Status",
+                                                    "inMetricDimension": true,
+                                                    "meta": {
+                                                        "type": "number"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "datatable_accessor_metric_3",
+                                                    "fieldName": "Lifecycle Rules Present",
+                                                    "inMetricDimension": true,
+                                                    "meta": {
+                                                        "type": "number"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "datatable_accessor_metric_4",
+                                                    "fieldName": "Replication Rules Present",
+                                                    "inMetricDimension": true,
+                                                    "meta": {
+                                                        "type": "number"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "datatable_accessor_metric_5",
+                                                    "fieldName": "Size in Bytes",
+                                                    "inMetricDimension": true,
+                                                    "meta": {
+                                                        "type": "number"
+                                                    },
+                                                    "params": {
+                                                        "format": {
+                                                            "id": "bytes",
+                                                            "params": {
+                                                                "decimals": 1
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            ],
+                                            "ignoreGlobalFilters": false,
+                                            "index": "logs-ovh_object_storage.container-*-c69c8e5aa74057576cead4dcb07f30aa4d561c60e6e686946b716bf41affa8cb",
+                                            "query": {
+                                                "esql": "FROM logs-ovh_object_storage.container-*\n| STATS `Encryption Algorithm` = TOP(ovh_object_storage.container.encryption_algorithm, 1, \"desc\"), `Versioning Status` = TOP(ovh_object_storage.container.versioning_status, 1, \"desc\"), `Object Lock Status` = TOP(ovh_object_storage.container.object_lock_status, 1, \"desc\"), `Lifecycle Rules Present` = PRESENT(ovh_object_storage.container.lifecycle_rules), `Replication Rules Present` = PRESENT(ovh_object_storage.container.replication_rules), `Size in Bytes` = TOP(ovh_object_storage.container.objects_size_bytes, 1, \"desc\") BY ovh_object_storage.container.name\n| WHERE `Encryption Algorithm` == \"plaintext\" OR `Versioning Status` == \"disabled\" OR `Object Lock Status` == \"disabled\"\n| SORT `Size in Bytes` DESC\n| LIMIT 20"
+                                            }
+                                        }
+                                    }
+                                }
+                            },
+                            "filters": [],
+                            "internalReferences": [
+                                {
+                                    "id": "logs-ovh_object_storage.container-*-c69c8e5aa74057576cead4dcb07f30aa4d561c60e6e686946b716bf41affa8cb",
+                                    "name": "indexpattern-datasource-layer-layer_0",
+                                    "type": "index-pattern"
+                                }
+                            ],
+                            "query": {
+                                "esql": "FROM logs-ovh_object_storage.container-*\n| STATS `Encryption Algorithm` = TOP(ovh_object_storage.container.encryption_algorithm, 1, \"desc\"), `Versioning Status` = TOP(ovh_object_storage.container.versioning_status, 1, \"desc\"), `Object Lock Status` = TOP(ovh_object_storage.container.object_lock_status, 1, \"desc\"), `Lifecycle Rules Present` = PRESENT(ovh_object_storage.container.lifecycle_rules), `Replication Rules Present` = PRESENT(ovh_object_storage.container.replication_rules), `Size in Bytes` = TOP(ovh_object_storage.container.objects_size_bytes, 1, \"desc\") BY ovh_object_storage.container.name\n| WHERE `Encryption Algorithm` == \"plaintext\" OR `Versioning Status` == \"disabled\" OR `Object Lock Status` == \"disabled\"\n| SORT `Size in Bytes` DESC\n| LIMIT 20"
+                            },
+                            "visualization": {
+                                "columns": [
+                                    {
+                                        "alignment": "left",
+                                        "columnId": "datatable_accessor_row_0",
+                                        "hidden": false,
+                                        "isMetric": false,
+                                        "isTransposed": false,
+                                        "oneClickFilter": false
+                                    },
+                                    {
+                                        "alignment": "right",
+                                        "colorMapping": {
+                                            "assignments": [
+                                                {
+                                                    "color": {
+                                                        "colorCode": "#BD271E",
+                                                        "type": "colorCode"
+                                                    },
+                                                    "rules": [
+                                                        {
+                                                            "type": "raw",
+                                                            "value": "plaintext"
+                                                        }
+                                                    ]
+                                                }
+                                            ],
+                                            "colorMode": {
+                                                "type": "categorical"
+                                            },
+                                            "paletteId": "default",
+                                            "specialAssignments": [
+                                                {
+                                                    "color": {
+                                                        "colorCode": "#00815D",
+                                                        "type": "colorCode"
+                                                    },
+                                                    "rules": [
+                                                        {
+                                                            "type": "other"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        },
+                                        "colorMode": "badge",
+                                        "columnId": "datatable_accessor_metric_0",
+                                        "hidden": false,
+                                        "isMetric": true,
+                                        "isTransposed": false
+                                    },
+                                    {
+                                        "alignment": "right",
+                                        "columnId": "datatable_accessor_metric_1",
+                                        "hidden": false,
+                                        "isMetric": true,
+                                        "isTransposed": false
+                                    },
+                                    {
+                                        "alignment": "right",
+                                        "columnId": "datatable_accessor_metric_2",
+                                        "hidden": false,
+                                        "isMetric": true,
+                                        "isTransposed": false
+                                    },
+                                    {
+                                        "alignment": "right",
+                                        "columnId": "datatable_accessor_metric_3",
+                                        "hidden": false,
+                                        "isMetric": true,
+                                        "isTransposed": false
+                                    },
+                                    {
+                                        "alignment": "right",
+                                        "columnId": "datatable_accessor_metric_4",
+                                        "hidden": false,
+                                        "isMetric": true,
+                                        "isTransposed": false
+                                    },
+                                    {
+                                        "alignment": "right",
+                                        "columnId": "datatable_accessor_metric_5",
+                                        "hidden": false,
+                                        "isMetric": true,
+                                        "isTransposed": false
+                                    }
+                                ],
+                                "layerId": "layer_0",
+                                "layerType": "data",
+                                "paging": {
+                                    "enabled": true,
+                                    "size": 20
+                                }
+                            }
+                        },
+                        "title": "Containers with security / data-protection gaps",
+                        "version": 3,
+                        "visualizationType": "lnsDatatable"
+                    },
+                    "description": "Work list of containers missing encryption, versioning or object lock, largest first. Lifecycle and replication rule presence is shown for context.",
+                    "drilldowns": [],
+                    "title": "Containers with security / data-protection gaps"
+                },
+                "gridData": {
+                    "h": 12,
+                    "i": "remediation-table",
+                    "sectionId": "security-posture",
+                    "w": 48,
+                    "x": 0,
+                    "y": 10
+                },
+                "panelIndex": "remediation-table",
+                "type": "vis"
+            },
+            {
+                "embeddableConfig": {
+                    "attributes": {
+                        "description": "Inventory of containers with project, owner, region, virtual host, creation date and size. Newest containers first, useful for change detection.",
+                        "references": [],
+                        "state": {
+                            "adHocDataViews": {
+                                "logs-ovh_object_storage.container-*-258237ffe642189de39c84f31f35b39c868b9ba82b0a348ca36d5ae8d95623bb": {
+                                    "allowNoIndex": false,
+                                    "id": "logs-ovh_object_storage.container-*-258237ffe642189de39c84f31f35b39c868b9ba82b0a348ca36d5ae8d95623bb",
+                                    "name": "logs-ovh_object_storage.container-*",
+                                    "sourceFilters": [],
+                                    "title": "logs-ovh_object_storage.container-*",
+                                    "type": "esql"
+                                }
+                            },
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "layer_0": {
+                                            "columns": [
+                                                {
+                                                    "columnId": "datatable_accessor_row_0",
+                                                    "fieldName": "ovh_object_storage.container.name",
+                                                    "meta": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "datatable_accessor_row_1",
+                                                    "fieldName": "cloud.project.id",
+                                                    "meta": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "datatable_accessor_row_2",
+                                                    "fieldName": "ovh_object_storage.container.owner_id",
+                                                    "meta": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "datatable_accessor_row_3",
+                                                    "fieldName": "cloud.region",
+                                                    "meta": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "datatable_accessor_row_4",
+                                                    "fieldName": "ovh_object_storage.container.virtual_host",
+                                                    "meta": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "datatable_accessor_row_5",
+                                                    "fieldName": "ovh_object_storage.container.created_at",
+                                                    "meta": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "datatable_accessor_metric_0",
+                                                    "fieldName": "objects count",
+                                                    "inMetricDimension": true,
+                                                    "meta": {
+                                                        "type": "number"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "datatable_accessor_metric_1",
+                                                    "fieldName": "objects size bytes",
+                                                    "inMetricDimension": true,
+                                                    "meta": {
+                                                        "type": "number"
+                                                    },
+                                                    "params": {
+                                                        "format": {
+                                                            "id": "bytes",
+                                                            "params": {
+                                                                "decimals": 1
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            ],
+                                            "ignoreGlobalFilters": false,
+                                            "index": "logs-ovh_object_storage.container-*-258237ffe642189de39c84f31f35b39c868b9ba82b0a348ca36d5ae8d95623bb",
+                                            "query": {
+                                                "esql": "FROM logs-ovh_object_storage.container-*\n| STATS `objects count` = MAX(ovh_object_storage.container.objects_count), `objects size bytes` = MAX(ovh_object_storage.container.objects_size_bytes) BY ovh_object_storage.container.name, cloud.project.id, ovh_object_storage.container.owner_id, cloud.region, ovh_object_storage.container.virtual_host, ovh_object_storage.container.created_at\n| SORT ovh_object_storage.container.created_at DESC\n| LIMIT 50\n| KEEP ovh_object_storage.container.name, cloud.project.id, ovh_object_storage.container.owner_id, cloud.region, ovh_object_storage.container.virtual_host, ovh_object_storage.container.created_at, `objects count`, `objects size bytes`"
+                                            }
+                                        }
+                                    }
+                                }
+                            },
+                            "filters": [],
+                            "internalReferences": [
+                                {
+                                    "id": "logs-ovh_object_storage.container-*-258237ffe642189de39c84f31f35b39c868b9ba82b0a348ca36d5ae8d95623bb",
+                                    "name": "indexpattern-datasource-layer-layer_0",
+                                    "type": "index-pattern"
+                                }
+                            ],
+                            "query": {
+                                "esql": "FROM logs-ovh_object_storage.container-*\n| STATS `objects count` = MAX(ovh_object_storage.container.objects_count), `objects size bytes` = MAX(ovh_object_storage.container.objects_size_bytes) BY ovh_object_storage.container.name, cloud.project.id, ovh_object_storage.container.owner_id, cloud.region, ovh_object_storage.container.virtual_host, ovh_object_storage.container.created_at\n| SORT ovh_object_storage.container.created_at DESC\n| LIMIT 50\n| KEEP ovh_object_storage.container.name, cloud.project.id, ovh_object_storage.container.owner_id, cloud.region, ovh_object_storage.container.virtual_host, ovh_object_storage.container.created_at, `objects count`, `objects size bytes`"
+                            },
+                            "visualization": {
+                                "columns": [
+                                    {
+                                        "alignment": "left",
+                                        "columnId": "datatable_accessor_row_0",
+                                        "hidden": false,
+                                        "isMetric": false,
+                                        "isTransposed": false,
+                                        "oneClickFilter": false
+                                    },
+                                    {
+                                        "alignment": "left",
+                                        "columnId": "datatable_accessor_row_1",
+                                        "hidden": false,
+                                        "isMetric": false,
+                                        "isTransposed": false,
+                                        "oneClickFilter": false
+                                    },
+                                    {
+                                        "alignment": "left",
+                                        "columnId": "datatable_accessor_row_2",
+                                        "hidden": false,
+                                        "isMetric": false,
+                                        "isTransposed": false,
+                                        "oneClickFilter": false
+                                    },
+                                    {
+                                        "alignment": "left",
+                                        "columnId": "datatable_accessor_row_3",
+                                        "hidden": false,
+                                        "isMetric": false,
+                                        "isTransposed": false,
+                                        "oneClickFilter": false
+                                    },
+                                    {
+                                        "alignment": "left",
+                                        "columnId": "datatable_accessor_row_4",
+                                        "hidden": false,
+                                        "isMetric": false,
+                                        "isTransposed": false,
+                                        "oneClickFilter": false
+                                    },
+                                    {
+                                        "alignment": "left",
+                                        "columnId": "datatable_accessor_row_5",
+                                        "hidden": false,
+                                        "isMetric": false,
+                                        "isTransposed": false,
+                                        "oneClickFilter": false
+                                    },
+                                    {
+                                        "alignment": "right",
+                                        "columnId": "datatable_accessor_metric_0",
+                                        "hidden": false,
+                                        "isMetric": true,
+                                        "isTransposed": false
+                                    },
+                                    {
+                                        "alignment": "right",
+                                        "columnId": "datatable_accessor_metric_1",
+                                        "hidden": false,
+                                        "isMetric": true,
+                                        "isTransposed": false
+                                    }
+                                ],
+                                "layerId": "layer_0",
+                                "layerType": "data"
+                            }
+                        },
+                        "title": "Container inventory",
+                        "version": 3,
+                        "visualizationType": "lnsDatatable"
+                    },
+                    "description": "Inventory of containers with project, owner, region, virtual host, creation date and size. Newest containers first, useful for change detection.",
+                    "drilldowns": [],
+                    "title": "Container inventory"
+                },
+                "gridData": {
+                    "h": 12,
+                    "i": "inventory-table",
+                    "sectionId": "inventory",
+                    "w": 24,
+                    "x": 0,
+                    "y": 0
+                },
+                "panelIndex": "inventory-table",
+                "type": "vis"
+            },
+            {
+                "embeddableConfig": {
+                    "attributes": {
+                        "description": "Number of containers per OVH cloud project.",
+                        "references": [],
+                        "state": {
+                            "adHocDataViews": {
+                                "logs-ovh_object_storage.container-*-621a05947f4fc44b96ad35e06ff33ae024df4c6b06ca6a765e20a822c6d026c7": {
+                                    "allowNoIndex": false,
+                                    "id": "logs-ovh_object_storage.container-*-621a05947f4fc44b96ad35e06ff33ae024df4c6b06ca6a765e20a822c6d026c7",
+                                    "name": "logs-ovh_object_storage.container-*",
+                                    "sourceFilters": [],
+                                    "title": "logs-ovh_object_storage.container-*",
+                                    "type": "esql"
+                                }
+                            },
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "bar_0": {
+                                            "columns": [
+                                                {
+                                                    "columnId": "bar_0_x",
+                                                    "fieldName": "cloud.project.id",
+                                                    "meta": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "bar_0_y_0",
+                                                    "fieldName": "Distinct Container Count",
+                                                    "meta": {
+                                                        "type": "number"
+                                                    }
+                                                }
+                                            ],
+                                            "ignoreGlobalFilters": false,
+                                            "index": "logs-ovh_object_storage.container-*-621a05947f4fc44b96ad35e06ff33ae024df4c6b06ca6a765e20a822c6d026c7",
+                                            "query": {
+                                                "esql": "FROM logs-ovh_object_storage.container-*\n| STATS `Distinct Container Count` = COUNT_DISTINCT(ovh_object_storage.container.name), `Total Latest Stored Bytes` = SUM(ovh_object_storage.container.objects_size_bytes) BY `cloud.project.id` = cloud.project.id\n| SORT `Distinct Container Count` DESC\n| LIMIT 10"
+                                            }
+                                        }
+                                    }
+                                }
+                            },
+                            "filters": [],
+                            "internalReferences": [
+                                {
+                                    "id": "logs-ovh_object_storage.container-*-621a05947f4fc44b96ad35e06ff33ae024df4c6b06ca6a765e20a822c6d026c7",
+                                    "name": "indexpattern-datasource-layer-bar_0",
+                                    "type": "index-pattern"
+                                }
+                            ],
+                            "query": {
+                                "esql": "FROM logs-ovh_object_storage.container-*\n| STATS `Distinct Container Count` = COUNT_DISTINCT(ovh_object_storage.container.name), `Total Latest Stored Bytes` = SUM(ovh_object_storage.container.objects_size_bytes) BY `cloud.project.id` = cloud.project.id\n| SORT `Distinct Container Count` DESC\n| LIMIT 10"
+                            },
+                            "visualization": {
+                                "axisTitlesVisibilitySettings": {
+                                    "x": false,
+                                    "yLeft": false,
+                                    "yRight": true
+                                },
+                                "gridlinesVisibilitySettings": {
+                                    "x": true,
+                                    "yLeft": true,
+                                    "yRight": true
+                                },
+                                "hideEndzones": true,
+                                "labelsOrientation": {
+                                    "x": 0,
+                                    "yLeft": 0,
+                                    "yRight": 0
+                                },
+                                "layers": [
+                                    {
+                                        "accessors": [
+                                            "bar_0_y_0"
+                                        ],
+                                        "layerId": "bar_0",
+                                        "layerType": "data",
+                                        "seriesType": "bar",
+                                        "xAccessor": "bar_0_x",
+                                        "yConfig": [
+                                            {
+                                                "axisMode": "left",
+                                                "forAccessor": "bar_0_y_0"
+                                            }
+                                        ]
+                                    }
+                                ],
+                                "legend": {
+                                    "isVisible": true,
+                                    "layout": "list",
+                                    "position": "bottom"
+                                },
+                                "minBarHeight": 1,
+                                "preferredSeriesType": "bar",
+                                "showCurrentTimeMarker": false,
+                                "tickLabelsVisibilitySettings": {
+                                    "x": true,
+                                    "yLeft": true,
+                                    "yRight": true
+                                },
+                                "valueLabels": "hide",
+                                "xExtent": {
+                                    "mode": "dataBounds",
+                                    "niceValues": false
+                                },
+                                "yLeftExtent": {
+                                    "mode": "full",
+                                    "niceValues": true
+                                },
+                                "yLeftScale": "linear"
+                            }
+                        },
+                        "title": "Containers by project",
+                        "version": 3,
+                        "visualizationType": "lnsXY"
+                    },
+                    "description": "Number of containers per OVH cloud project.",
+                    "drilldowns": [],
+                    "title": "Containers by project"
+                },
+                "gridData": {
+                    "h": 10,
+                    "i": "containers-by-project",
+                    "sectionId": "inventory",
+                    "w": 24,
+                    "x": 0,
+                    "y": 12
+                },
+                "panelIndex": "containers-by-project",
+                "type": "vis"
+            },
+            {
+                "embeddableConfig": {
+                    "attributes": {
+                        "description": "Time since the last snapshot per container. Values well above the polling interval (~5 min) indicate a stalled integration or a deleted container.",
+                        "references": [],
+                        "state": {
+                            "adHocDataViews": {
+                                "logs-ovh_object_storage.container-*-c2ddb34a88469b478b61befe5da5e35b33f054d365665eb60c31238e763d2ab6": {
+                                    "allowNoIndex": false,
+                                    "id": "logs-ovh_object_storage.container-*-c2ddb34a88469b478b61befe5da5e35b33f054d365665eb60c31238e763d2ab6",
+                                    "name": "logs-ovh_object_storage.container-*",
+                                    "sourceFilters": [],
+                                    "title": "logs-ovh_object_storage.container-*",
+                                    "type": "esql"
+                                }
+                            },
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "layer_0": {
+                                            "columns": [
+                                                {
+                                                    "columnId": "datatable_accessor_row_0",
+                                                    "fieldName": "Container",
+                                                    "meta": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "datatable_accessor_metric_0",
+                                                    "fieldName": "Last Seen",
+                                                    "inMetricDimension": true,
+                                                    "meta": {
+                                                        "type": "number"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "datatable_accessor_metric_1",
+                                                    "fieldName": "Minutes Since Last Document",
+                                                    "inMetricDimension": true,
+                                                    "meta": {
+                                                        "type": "number"
+                                                    }
+                                                }
+                                            ],
+                                            "ignoreGlobalFilters": false,
+                                            "index": "logs-ovh_object_storage.container-*-c2ddb34a88469b478b61befe5da5e35b33f054d365665eb60c31238e763d2ab6",
+                                            "query": {
+                                                "esql": "FROM logs-ovh_object_storage.container-*\n| STATS `Last Seen` = MAX(@timestamp) BY `Container` = ovh_object_storage.container.name\n| EVAL `Minutes Since Last Document` = DATE_DIFF(\"minute\", `Last Seen`, NOW())\n| SORT `Minutes Since Last Document` DESC\n| LIMIT 20"
+                                            }
+                                        }
+                                    }
+                                }
+                            },
+                            "filters": [],
+                            "internalReferences": [
+                                {
+                                    "id": "logs-ovh_object_storage.container-*-c2ddb34a88469b478b61befe5da5e35b33f054d365665eb60c31238e763d2ab6",
+                                    "name": "indexpattern-datasource-layer-layer_0",
+                                    "type": "index-pattern"
+                                }
+                            ],
+                            "query": {
+                                "esql": "FROM logs-ovh_object_storage.container-*\n| STATS `Last Seen` = MAX(@timestamp) BY `Container` = ovh_object_storage.container.name\n| EVAL `Minutes Since Last Document` = DATE_DIFF(\"minute\", `Last Seen`, NOW())\n| SORT `Minutes Since Last Document` DESC\n| LIMIT 20"
+                            },
+                            "visualization": {
+                                "columns": [
+                                    {
+                                        "alignment": "left",
+                                        "columnId": "datatable_accessor_row_0",
+                                        "hidden": false,
+                                        "isMetric": false,
+                                        "isTransposed": false,
+                                        "oneClickFilter": false
+                                    },
+                                    {
+                                        "alignment": "right",
+                                        "columnId": "datatable_accessor_metric_0",
+                                        "hidden": false,
+                                        "isMetric": true,
+                                        "isTransposed": false
+                                    },
+                                    {
+                                        "alignment": "right",
+                                        "colorMode": "badge",
+                                        "columnId": "datatable_accessor_metric_1",
+                                        "hidden": false,
+                                        "isMetric": true,
+                                        "isTransposed": false
+                                    }
+                                ],
+                                "layerId": "layer_0",
+                                "layerType": "data"
+                            }
+                        },
+                        "title": "Data freshness per container",
+                        "version": 3,
+                        "visualizationType": "lnsDatatable"
+                    },
+                    "description": "Time since the last snapshot per container. Values well above the polling interval (~5 min) indicate a stalled integration or a deleted container.",
+                    "drilldowns": [],
+                    "title": "Data freshness per container"
+                },
+                "gridData": {
+                    "h": 12,
+                    "i": "freshness-table",
+                    "sectionId": "inventory",
+                    "w": 24,
+                    "x": 24,
+                    "y": 0
+                },
+                "panelIndex": "freshness-table",
+                "type": "vis"
+            },
+            {
+                "embeddableConfig": {
+                    "attributes": {
+                        "description": "Documents ingested per hour from the OVH Object Storage integration. A drop indicates a polling or ingestion problem.",
+                        "references": [],
+                        "state": {
+                            "adHocDataViews": {
+                                "logs-ovh_object_storage.container-*-@timestamp": {
+                                    "allowNoIndex": false,
+                                    "id": "logs-ovh_object_storage.container-*-@timestamp",
+                                    "name": "logs-ovh_object_storage.container-*",
+                                    "sourceFilters": [],
+                                    "timeFieldName": "@timestamp",
+                                    "title": "logs-ovh_object_storage.container-*",
+                                    "type": "esql"
+                                }
+                            },
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "bar_0": {
+                                            "columns": [
+                                                {
+                                                    "columnId": "bar_0_x",
+                                                    "fieldName": "Documents per hour",
+                                                    "meta": {
+                                                        "type": "date"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "bar_0_y_0",
+                                                    "fieldName": "Collection volume",
+                                                    "meta": {
+                                                        "type": "number"
+                                                    }
+                                                }
+                                            ],
+                                            "ignoreGlobalFilters": false,
+                                            "index": "logs-ovh_object_storage.container-*-@timestamp",
+                                            "query": {
+                                                "esql": "FROM logs-ovh_object_storage.container-*\n| STATS `Collection volume` = COUNT(*) BY `Documents per hour` = TBUCKET(100, ?_tstart, ?_tend)"
+                                            },
+                                            "timeField": "@timestamp"
+                                        }
+                                    }
+                                }
+                            },
+                            "filters": [],
+                            "internalReferences": [
+                                {
+                                    "id": "logs-ovh_object_storage.container-*-@timestamp",
+                                    "name": "indexpattern-datasource-layer-bar_0",
+                                    "type": "index-pattern"
+                                }
+                            ],
+                            "query": {
+                                "esql": "FROM logs-ovh_object_storage.container-*\n| STATS `Collection volume` = COUNT(*) BY `Documents per hour` = TBUCKET(100, ?_tstart, ?_tend)"
+                            },
+                            "visualization": {
+                                "axisTitlesVisibilitySettings": {
+                                    "x": false,
+                                    "yLeft": false,
+                                    "yRight": true
+                                },
+                                "gridlinesVisibilitySettings": {
+                                    "x": true,
+                                    "yLeft": true,
+                                    "yRight": true
+                                },
+                                "hideEndzones": true,
+                                "labelsOrientation": {
+                                    "x": 0,
+                                    "yLeft": 0,
+                                    "yRight": 0
+                                },
+                                "layers": [
+                                    {
+                                        "accessors": [
+                                            "bar_0_y_0"
+                                        ],
+                                        "layerId": "bar_0",
+                                        "layerType": "data",
+                                        "seriesType": "bar",
+                                        "xAccessor": "bar_0_x",
+                                        "yConfig": [
+                                            {
+                                                "axisMode": "left",
+                                                "forAccessor": "bar_0_y_0"
+                                            }
+                                        ]
+                                    }
+                                ],
+                                "legend": {
+                                    "isVisible": true,
+                                    "layout": "list",
+                                    "position": "bottom"
+                                },
+                                "minBarHeight": 1,
+                                "preferredSeriesType": "bar",
+                                "showCurrentTimeMarker": false,
+                                "tickLabelsVisibilitySettings": {
+                                    "x": true,
+                                    "yLeft": true,
+                                    "yRight": true
+                                },
+                                "valueLabels": "hide",
+                                "xExtent": {
+                                    "mode": "dataBounds",
+                                    "niceValues": false
+                                },
+                                "yLeftExtent": {
+                                    "mode": "full",
+                                    "niceValues": true
+                                },
+                                "yLeftScale": "linear"
+                            }
+                        },
+                        "title": "Collection volume (documents per hour)",
+                        "version": 3,
+                        "visualizationType": "lnsXY"
+                    },
+                    "description": "Documents ingested per hour from the OVH Object Storage integration. A drop indicates a polling or ingestion problem.",
+                    "drilldowns": [],
+                    "title": "Collection volume (documents per hour)"
+                },
+                "gridData": {
+                    "h": 10,
+                    "i": "docs-per-hour",
+                    "sectionId": "inventory",
+                    "w": 24,
+                    "x": 24,
+                    "y": 12
+                },
+                "panelIndex": "docs-per-hour",
+                "type": "vis"
+            }
+        ],
+        "pinned_panels": {
+            "panels": {
+                "container-control": {
+                    "config": {
+                        "esql_query": "FROM logs-ovh_object_storage.container-* | STATS BY `ovh_object_storage.container.name`",
+                        "exclude": false,
+                        "exists_selected": false,
+                        "ignore_validations": false,
+                        "run_past_timeout": false,
+                        "search_technique": "wildcard",
+                        "selected_options": [],
+                        "single_select": false,
+                        "sort": {
+                            "by": "_count",
+                            "direction": "desc"
+                        },
+                        "title": "Container",
+                        "use_global_filters": true,
+                        "values_source": "esql"
+                    },
+                    "grow": true,
+                    "order": 1,
+                    "type": "options_list_control",
+                    "width": "medium"
+                },
+                "encryption-control": {
+                    "config": {
+                        "esql_query": "FROM logs-ovh_object_storage.container-* | STATS BY `ovh_object_storage.container.encryption_algorithm`",
+                        "exclude": false,
+                        "exists_selected": false,
+                        "ignore_validations": false,
+                        "run_past_timeout": false,
+                        "search_technique": "wildcard",
+                        "selected_options": [],
+                        "single_select": false,
+                        "sort": {
+                            "by": "_count",
+                            "direction": "desc"
+                        },
+                        "title": "Encryption",
+                        "use_global_filters": true,
+                        "values_source": "esql"
+                    },
+                    "grow": true,
+                    "order": 2,
+                    "type": "options_list_control",
+                    "width": "medium"
+                },
+                "project-control": {
+                    "config": {
+                        "esql_query": "FROM logs-ovh_object_storage.container-* | STATS BY `cloud.project.id`",
+                        "exclude": false,
+                        "exists_selected": false,
+                        "ignore_validations": false,
+                        "run_past_timeout": false,
+                        "search_technique": "wildcard",
+                        "selected_options": [],
+                        "single_select": false,
+                        "sort": {
+                            "by": "_count",
+                            "direction": "desc"
+                        },
+                        "title": "Project",
+                        "use_global_filters": true,
+                        "values_source": "esql"
+                    },
+                    "grow": true,
+                    "order": 0,
+                    "type": "options_list_control",
+                    "width": "medium"
+                },
+                "versioning-control": {
+                    "config": {
+                        "esql_query": "FROM logs-ovh_object_storage.container-* | STATS BY `ovh_object_storage.container.versioning_status`",
+                        "exclude": false,
+                        "exists_selected": false,
+                        "ignore_validations": false,
+                        "run_past_timeout": false,
+                        "search_technique": "wildcard",
+                        "selected_options": [],
+                        "single_select": false,
+                        "sort": {
+                            "by": "_count",
+                            "direction": "desc"
+                        },
+                        "title": "Versioning",
+                        "use_global_filters": true,
+                        "values_source": "esql"
+                    },
+                    "grow": true,
+                    "order": 3,
+                    "type": "options_list_control",
+                    "width": "medium"
+                }
+            }
+        },
+        "refreshInterval": {
+            "pause": true,
+            "value": 0
+        },
+        "sections": [
+            {
+                "collapsed": false,
+                "gridData": {
+                    "i": "key-metrics",
+                    "y": 0
+                },
+                "title": "Key metrics"
+            },
+            {
+                "collapsed": false,
+                "gridData": {
+                    "i": "capacity-trends",
+                    "y": 1
+                },
+                "title": "Capacity and growth"
+            },
+            {
+                "collapsed": false,
+                "gridData": {
+                    "i": "security-posture",
+                    "y": 2
+                },
+                "title": "Security and data-protection posture"
+            },
+            {
+                "collapsed": false,
+                "gridData": {
+                    "i": "inventory",
+                    "y": 3
+                },
+                "title": "Inventory and data freshness"
+            }
+        ],
+        "timeFrom": "now-24h",
+        "timeRestore": true,
+        "timeTo": "now",
+        "title": "[OVH] Object Storage – SRE Overview"
+    },
+    "coreMigrationVersion": "8.8.0",
+    "created_at": "2026-11-03T10:04:08.737Z",
+    "created_by": "u_ns-iZ98BUGs0TCCAcTtsKYrKVLCPcMXGOcSxvEeLfxM_0",
+    "id": "ovh_object_storage-6047a806-d396-4d1c-90f7-a58c7b8e7764",
+    "references": [],
+    "type": "dashboard",
+    "typeMigrationVersion": "10.3.0",
+    "updated_by": "u_ns-iZ98BUGs0TCCAcTtsKYrKVLCPcMXGOcSxvEeLfxM_0"
+}
