@@ -1,9 +1,9 @@
 format_version: "3.4.2"
 name: ovh_dbaas
 title: "OVHcloud Managed Databases"
-version: 0.1.0
+version: 1.0.0
 source:
-  license: "Elastic-2.0"
+  license: "Apache-2.0"
 description: "Collect cluster state, backup records, and maintenance windows from OVHcloud Managed Databases (DBaaS) via the OVH Public Cloud REST API."
 type: integration
 categories:
@@ -11,7 +11,7 @@ categories:
   - database_security
 conditions:
   kibana:
-    version: "^8.19.0 || ^9.1.0"
+    version: "^9.5.0"
   elastic:
     subscription: "basic"
 screenshots:
@@ -20,8 +20,8 @@ screenshots:
     size: 600x600
     type: image/png
 icons:
-  - src: /img/sample-logo.svg
-    title: Sample logo
+  - src: /img/ovh-logo.svg
+    title: OVHcloud logo
     size: 32x32
     type: image/svg+xml
 policy_templates:
@@ -31,30 +31,65 @@ policy_templates:
     inputs:
       - type: cel
         title: Collect OVHcloud Managed Database events via REST API
-        description: Collecting OVHcloud Managed Database events via REST API
+        description: Collecting OVHcloud Managed Database events via REST API (OAuth2 service account or legacy application key)
         vars:
+          - name: auth_method
+            type: select
+            title: Authentication method
+            description: >-
+              `oauth2` (recommended) authenticates with an IAM service account and uses Client ID, Client Secret and Token URL. `legacy` signs every request with an OVHcloud application key and uses Application Key, Application Secret and Consumer Key.
+            options:
+              - value: oauth2
+                text: OAuth2 – IAM service account (recommended)
+              - value: legacy
+                text: Legacy – application key (signed requests)
+            default: oauth2
+            show_user: true
+            required: true
           - name: client_id
             type: text
-            title: Client ID
+            title: OAuth2 – Client ID
             description: >-
-              OVH IAM service account client ID. Create in OVHcloud Control Panel → IAM → Service Accounts.
-            required: true
+              OAuth2 mode only. OVH IAM service account client ID. Create in OVHcloud Control Panel → IAM → Service Accounts. Used only when the authentication method is `oauth2`.
+            required: false
             show_user: true
           - name: client_secret
             type: password
-            title: Client Secret
-            description: OVH IAM service account client secret.
-            required: true
+            title: OAuth2 – Client Secret
+            description: OAuth2 mode only. OVH IAM service account client secret. Used only when the authentication method is `oauth2`.
+            required: false
             show_user: true
             secret: true
           - name: token_url
             type: url
-            title: Token URL
+            title: OAuth2 – Token URL
             description: >-
-              OAuth2 token endpoint. Change only for non-EU deployments. CA: https://ca.ovh.com/auth/oauth2/token US: https://us.ovhcloud.com/auth/oauth2/token
-            required: true
+              OAuth2 mode only. OAuth2 token endpoint. Used only when the authentication method is `oauth2`. Change only for non-EU deployments. CA: https://ca.ovh.com/auth/oauth2/token US: https://us.ovhcloud.com/auth/oauth2/token
+            required: false
             show_user: true
             default: "https://www.ovh.com/auth/oauth2/token"
+          - name: application_key
+            type: text
+            title: Legacy – Application Key
+            description: >-
+              Legacy mode only. OVHcloud application key (AK). Used only when the authentication method is `legacy`. Create the application at https://eu.api.ovh.com/createApp/ (use the regional equivalent for CA/US).
+            required: false
+            show_user: true
+          - name: application_secret
+            type: password
+            title: Legacy – Application Secret
+            description: Legacy mode only. OVHcloud application secret (AS). Used only when the authentication method is `legacy`.
+            required: false
+            show_user: true
+            secret: true
+          - name: consumer_key
+            type: password
+            title: Legacy – Consumer Key
+            description: >-
+              Legacy mode only. OVHcloud consumer key (CK). Used only when the authentication method is `legacy`. Create it for a dedicated technical user with the minimum rules (`GET /cloud/project/*/database*`, plus `GET /cloud/project` when the project ID is left empty for project discovery) and a short validity; the key stops working when it expires and must then be replaced.
+            required: false
+            show_user: true
+            secret: true
           - name: api_url
             type: url
             title: API Base URL
@@ -65,11 +100,18 @@ policy_templates:
             default: "https://eu.api.ovh.com/v1"
           - name: service_name
             type: text
-            title: Cloud Project ID
+            title: OVHcloud Project ID(s)
             description: >-
-              OVH Public Cloud project UUID (serviceName). Found in OVHcloud Control Panel → Public Cloud → Project Settings.
-            required: true
-            show_user: true
+              Public Cloud project ID(s) (serviceName) to collect. Leave empty to collect all the projects of the account (the projects are discovered with `GET /1.0/cloud/project` at every collection cycle). Set one ID, or a comma-separated list of IDs (for example `id1,id2`), to collect only those projects, in which case no project discovery request is made.
+            show_user: false
+            required: false
+          - name: excluded_service_names
+            type: text
+            title: Excluded OVHcloud Project ID(s)
+            description: >-
+              Optional comma-separated list of Public Cloud project IDs (serviceName) to skip. It is applied both to the discovered projects and to the projects listed in the OVHcloud Project ID(s) variable.
+            show_user: false
+            required: false
           - name: engines
             type: text
             title: Database Engines
@@ -104,5 +146,5 @@ policy_templates:
             show_user: false
             required: false
 owner:
-  github: elastic/integrations
-  type: elastic
+  github: fred-maussion/community_elastic-custom-integrations
+  type: community

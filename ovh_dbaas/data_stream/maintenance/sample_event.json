@@ -7,6 +7,11 @@
         "type": "filebeat",
         "version": "9.4.4"
     },
+    "cloud": {
+        "project": {
+            "id": "test-project-id"
+        }
+    },
     "data_stream": {
         "dataset": "ovh_dbaas.maintenance",
         "namespace": "50686",
@@ -28,7 +33,7 @@
         "ingested": "2026-08-31T18:17:16Z",
         "kind": "state",
         "module": "ovh_dbaas",
-        "original": "{\"appliedAt\":\"2024-01-20T22:15:30.000Z\",\"clusterId\":\"880e8400-e29b-41d4-a716-446655440001\",\"description\":\"Security patch update\",\"engine\":\"postgresql\",\"id\":\"990e8400-e29b-41d4-a716-446655440002\",\"scheduledAt\":\"2024-01-20T22:00:00.000Z\",\"status\":\"APPLIED\"}",
+        "original": "{\"appliedAt\":\"2024-01-20T22:15:30.000Z\",\"clusterId\":\"880e8400-e29b-41d4-a716-446655440001\",\"description\":\"Security patch update\",\"engine\":\"postgresql\",\"id\":\"990e8400-e29b-41d4-a716-446655440002\",\"scheduledAt\":\"2024-01-20T22:00:00.000Z\",\"serviceName\":\"test-project-id\",\"status\":\"APPLIED\"}",
         "type": [
             "info"
         ]

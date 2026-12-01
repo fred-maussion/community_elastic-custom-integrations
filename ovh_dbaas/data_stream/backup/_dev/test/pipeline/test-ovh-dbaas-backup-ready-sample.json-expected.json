@@ -2,6 +2,11 @@
     "expected": [
         {
             "@timestamp": "2024-01-22T01:05:00.000Z",
+            "cloud": {
+                "project": {
+                    "id": "test-project-id"
+                }
+            },
             "ecs": {
                 "version": "9.3.0"
             },
@@ -10,7 +15,7 @@
                     "configuration"
                 ],
                 "kind": "state",
-                "original": "{\"id\":\"660e8400-e29b-41d4-a716-446655440001\",\"createdAt\":\"2024-01-22T01:05:00.000Z\",\"description\":\"Automatic backup\",\"status\":\"READY\",\"type\":\"automatic\",\"size\":{\"value\":1024,\"unit\":\"MB\"},\"regions\":[{\"name\":\"GRA\"}],\"engine\":\"postgresql\",\"clusterId\":\"550e8400-e29b-41d4-a716-446655440001\"}",
+                "original": "{\"id\":\"660e8400-e29b-41d4-a716-446655440001\",\"createdAt\":\"2024-01-22T01:05:00.000Z\",\"description\":\"Automatic backup\",\"status\":\"READY\",\"type\":\"automatic\",\"size\":{\"value\":1024,\"unit\":\"MB\"},\"regions\":[{\"name\":\"GRA\"}],\"engine\":\"postgresql\",\"clusterId\":\"550e8400-e29b-41d4-a716-446655440001\",\"serviceName\":\"test-project-id\"}",
                 "type": [
                     "info"
                 ]

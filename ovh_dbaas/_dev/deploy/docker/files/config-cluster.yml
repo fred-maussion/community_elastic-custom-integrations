@@ -8,6 +8,8 @@ rules:
           Content-Type:
             - application/json
         body: '{"access_token":"test-token","token_type":"Bearer","expires_in":3600}'
+  # Only the first request serves the cluster list ({{ .req_num }} counts this rule's requests); later polling rounds get an
+  # empty list (no further requests, no event), so the system test sees a fixed number of documents however many rounds run.
   # Engine list — postgresql: returns two cluster UUIDs
   - path: /v1/cloud/project/test-project-id/database/postgresql
     methods: [GET]
@@ -16,7 +18,7 @@ rules:
         headers:
           Content-Type:
             - application/json
-        body: '["550e8400-e29b-41d4-a716-446655440001","550e8400-e29b-41d4-a716-446655440002"]'
+        body: '{{ if eq .req_num 1 }}["550e8400-e29b-41d4-a716-446655440001","550e8400-e29b-41d4-a716-446655440002"]{{ else }}[]{{ end }}'
   # Cluster 1 detail — postgresql
   - path: /v1/cloud/project/test-project-id/database/postgresql/550e8400-e29b-41d4-a716-446655440001
     methods: [GET]
@@ -37,3 +39,31 @@ rules:
             - application/json
         body: >-
           {"id":"550e8400-e29b-41d4-a716-446655440002","engine":"postgresql","version":"15","plan":"essential","flavor":"db1-7","status":"READY","createdAt":"2024-02-10T14:00:00.000Z","description":"Staging PostgreSQL cluster","category":"operational","maintenanceTime":"03:00:00","networkType":"public","networkId":null,"openstackRegion":"SBG","nodeNumber":1,"nodes":[{"id":"550e8400-e29b-41d4-a716-446655440021","name":"node-1","status":"READY","createdAt":"2024-02-10T14:05:00.000Z","region":"SBG","flavor":"db1-7","port":20185,"role":"STANDARD"}],"endpoints":[{"component":"postgresql","domain":"cluster-2.postgresql.db.cloud.example.com","port":20185,"scheme":"postgresql","ssl":true,"sslMode":"require","uri":"postgresql://user@cluster-2.postgresql.db.cloud.example.com:20185/defaultdb?sslmode=require"}],"ipRestrictions":[],"backups":{"time":"02:00:00","regions":["SBG"],"retentionDays":3,"pitr":null},"storage":{"size":{"value":80,"unit":"GB"},"type":"ceph"},"deletionProtection":false,"enablePrometheus":false}
+  # ── Auto-discovery (service_name empty): two projects ─────────────────────────────────────────────
+  # Project discovery (host-only /1.0 path). Only the first request returns the projects ({{ .req_num }} counts this rule's requests); later polling rounds get an empty list, so the number of documents is the same on every run.
+  - path: /1.0/cloud/project
+    methods: [GET]
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - application/json
+        body: '{{ if eq .req_num 1 }}["test-project-id","test-project-id-2"]{{ else }}[]{{ end }}'
+  # Project 2, engine list postgresql: one cluster (bounded like the project 1 list).
+  - path: /v1/cloud/project/test-project-id-2/database/postgresql
+    methods: [GET]
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - application/json
+        body: '{{ if eq .req_num 1 }}["550e8400-e29b-41d4-a716-446655440003"]{{ else }}[]{{ end }}'
+  # Project 2, cluster detail.
+  - path: /v1/cloud/project/test-project-id-2/database/postgresql/550e8400-e29b-41d4-a716-446655440003
+    methods: [GET]
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - application/json
+        body: '{"id":"550e8400-e29b-41d4-a716-446655440003","engine":"postgresql","version":"16","plan":"essential","flavor":"db1-7","status":"READY","createdAt":"2024-03-05T08:00:00.000Z","description":"Analytics PostgreSQL cluster","category":"operational","maintenanceTime":"04:00:00","networkType":"public","networkId":null,"openstackRegion":"GRA","nodeNumber":1,"nodes":[{"id":"550e8400-e29b-41d4-a716-446655440031","name":"node-1","status":"READY","createdAt":"2024-03-05T08:05:00.000Z","region":"GRA","flavor":"db1-7","port":20186,"role":"STANDARD"}],"endpoints":[{"component":"postgresql","domain":"cluster-3.postgresql.db.cloud.example.com","port":20186,"scheme":"postgresql","ssl":true,"sslMode":"require","uri":"postgresql://user@cluster-3.postgresql.db.cloud.example.com:20186/defaultdb?sslmode=require"}],"ipRestrictions":[],"backups":{"time":"02:00:00","regions":["GRA"],"retentionDays":3,"pitr":null},"storage":{"size":{"value":80,"unit":"GB"},"type":"ceph"},"deletionProtection":false,"enablePrometheus":false}'

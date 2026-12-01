@@ -42,6 +42,14 @@ processors:
       target_field: json
       tag: parse_json
       if: ctx.event?.original != null
+  - rename:
+      field: json.serviceName
+      target_field: cloud.project.id
+      tag: rename_cloud_project_id
+      ignore_missing: true
+      description: >-
+        Project (serviceName) the document was collected from, added by the CEL program
+        (also to the error documents) so that the projects of a multi-project policy can be told apart.
   - set:
       field: error.message
       tag: extract_cel_error_message

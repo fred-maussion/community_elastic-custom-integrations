@@ -8,6 +8,8 @@ rules:
           Content-Type:
             - application/json
         body: '{"access_token":"test-token","token_type":"Bearer","expires_in":3600}'
+  # Only the first request serves the cluster list ({{ .req_num }} counts this rule's requests); later polling rounds get an
+  # empty list (no further requests, no event), so the system test sees a fixed number of documents however many rounds run.
   # Engine list — postgresql: returns one cluster UUID
   - path: /v1/cloud/project/test-project-id/database/postgresql
     methods: [GET]
@@ -16,7 +18,7 @@ rules:
         headers:
           Content-Type:
             - application/json
-        body: '["660e8400-e29b-41d4-a716-446655440001"]'
+        body: '{{ if eq .req_num 1 }}["660e8400-e29b-41d4-a716-446655440001"]{{ else }}[]{{ end }}'
   # Cluster detail — needed by test-api.py validation only (not called by backup CEL program)
   - path: /v1/cloud/project/test-project-id/database/postgresql/660e8400-e29b-41d4-a716-446655440001
     methods: [GET]
@@ -74,3 +76,40 @@ rules:
           Content-Type:
             - application/json
         body: '[]'
+  # ── Auto-discovery (service_name empty): two projects ─────────────────────────────────────────────
+  # Project discovery (host-only /1.0 path). Only the first request returns the projects ({{ .req_num }} counts this rule's requests); later polling rounds get an empty list, so the number of documents is the same on every run.
+  - path: /1.0/cloud/project
+    methods: [GET]
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - application/json
+        body: '{{ if eq .req_num 1 }}["test-project-id","test-project-id-2"]{{ else }}[]{{ end }}'
+  # Project 2, engine list postgresql: one cluster (bounded like the project 1 list).
+  - path: /v1/cloud/project/test-project-id-2/database/postgresql
+    methods: [GET]
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - application/json
+        body: '{{ if eq .req_num 1 }}["660e8400-e29b-41d4-a716-446655440002"]{{ else }}[]{{ end }}'
+  # Project 2, backup list of the cluster: one backup.
+  - path: /v1/cloud/project/test-project-id-2/database/postgresql/660e8400-e29b-41d4-a716-446655440002/backup
+    methods: [GET]
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - application/json
+        body: '["770e8400-e29b-41d4-a716-446655440003"]'
+  # Project 2, backup detail.
+  - path: /v1/cloud/project/test-project-id-2/database/postgresql/660e8400-e29b-41d4-a716-446655440002/backup/770e8400-e29b-41d4-a716-446655440003
+    methods: [GET]
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - application/json
+        body: '{"id":"770e8400-e29b-41d4-a716-446655440003","createdAt":"2024-01-23T01:05:00.000Z","description":"Automatic backup","status":"READY","type":"automatic","size":{"value":512,"unit":"MB"},"regions":[{"name":"GRA"}]}'
