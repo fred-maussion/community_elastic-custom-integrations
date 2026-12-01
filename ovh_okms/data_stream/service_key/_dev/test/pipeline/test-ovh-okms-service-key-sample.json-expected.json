@@ -1,0 +1,297 @@
+{
+    "expected": [
+        {
+            "cloud": {
+                "instance": {
+                    "id": "11111111-2222-4333-8444-000000000001"
+                },
+                "provider": "ovh"
+            },
+            "ecs": {
+                "version": "9.3.0"
+            },
+            "event": {
+                "category": [
+                    "configuration",
+                    "iam"
+                ],
+                "kind": "state",
+                "original": "{\"id\":\"77f0a3f6-c2ef-4e76-9d0a-000000000001\",\"name\":\"app-data-key\",\"type\":\"oct\",\"class\":\"SECRET_KEY\",\"size\":256,\"operations\":[\"encrypt\",\"decrypt\"],\"protectionLevel\":\"HSM\",\"state\":\"ACTIVE\",\"extractable\":false,\"neverExtractable\":true,\"alwaysSensitive\":true,\"sensitive\":true,\"createdAt\":\"2026-11-01T09:30:12.123Z\",\"consumerCount\":1,\"consumers\":[{\"type\":\"BlockStorageVolume\",\"urn\":\"urn:v1:eu:resource:publicCloudVolume:vol-example\",\"createdAt\":\"2026-11-02T10:00:00Z\",\"additionalInfo\":\"LUKS\"}],\"iam\":{\"id\":\"77f0a3f6-c2ef-4e76-9d0a-000000000001\",\"urn\":\"urn:v1:eu:resource:okms:11111111-2222-4333-8444-000000000001/serviceKey/77f0a3f6-c2ef-4e76-9d0a-000000000001\",\"displayName\":\"app-data-key\",\"state\":\"OK\",\"tags\":{}},\"okms_id\":\"11111111-2222-4333-8444-000000000001\"}",
+                "type": [
+                    "info"
+                ]
+            },
+            "ovh_okms": {
+                "service": {
+                    "id": "11111111-2222-4333-8444-000000000001"
+                },
+                "service_key": {
+                    "always_sensitive": true,
+                    "class": "SECRET_KEY",
+                    "consumer_count": 1,
+                    "consumers": [
+                        {
+                            "additionalInfo": "LUKS",
+                            "createdAt": "2026-11-02T10:00:00Z",
+                            "type": "BlockStorageVolume",
+                            "urn": "urn:v1:eu:resource:publicCloudVolume:vol-example"
+                        }
+                    ],
+                    "created_at": "2026-11-01T09:30:12.123Z",
+                    "extractable": false,
+                    "iam_state": "OK",
+                    "id": "77f0a3f6-c2ef-4e76-9d0a-000000000001",
+                    "name": "app-data-key",
+                    "never_extractable": true,
+                    "operations": [
+                        "encrypt",
+                        "decrypt"
+                    ],
+                    "protection_level": "HSM",
+                    "sensitive": true,
+                    "size": 256,
+                    "state": "ACTIVE",
+                    "tags": {},
+                    "type": "oct",
+                    "urn": "urn:v1:eu:resource:okms:11111111-2222-4333-8444-000000000001/serviceKey/77f0a3f6-c2ef-4e76-9d0a-000000000001"
+                }
+            },
+            "tags": [
+                "preserve_original_event"
+            ]
+        },
+        {
+            "cloud": {
+                "instance": {
+                    "id": "11111111-2222-4333-8444-000000000001"
+                },
+                "provider": "ovh"
+            },
+            "ecs": {
+                "version": "9.3.0"
+            },
+            "event": {
+                "category": [
+                    "configuration",
+                    "iam"
+                ],
+                "kind": "state",
+                "original": "{\"id\":\"77f0a3f6-c2ef-4e76-9d0a-000000000002\",\"name\":\"signing-key\",\"type\":\"EC\",\"class\":\"KEY_PAIR\",\"curve\":\"P-256\",\"operations\":[\"sign\",\"verify\"],\"protectionLevel\":\"SOFTWARE\",\"state\":\"DEACTIVATED\",\"extractable\":false,\"neverExtractable\":true,\"alwaysSensitive\":true,\"sensitive\":true,\"createdAt\":\"2026-06-01T08:00:00Z\",\"consumerCount\":0,\"iam\":{\"id\":\"77f0a3f6-c2ef-4e76-9d0a-000000000002\",\"urn\":\"urn:v1:eu:resource:okms:11111111-2222-4333-8444-000000000001/serviceKey/77f0a3f6-c2ef-4e76-9d0a-000000000002\",\"displayName\":\"signing-key\",\"state\":\"OK\",\"tags\":{}},\"okms_id\":\"11111111-2222-4333-8444-000000000001\"}",
+                "type": [
+                    "info"
+                ]
+            },
+            "ovh_okms": {
+                "service": {
+                    "id": "11111111-2222-4333-8444-000000000001"
+                },
+                "service_key": {
+                    "always_sensitive": true,
+                    "class": "KEY_PAIR",
+                    "consumer_count": 0,
+                    "created_at": "2026-06-01T08:00:00.000Z",
+                    "curve": "P-256",
+                    "extractable": false,
+                    "iam_state": "OK",
+                    "id": "77f0a3f6-c2ef-4e76-9d0a-000000000002",
+                    "name": "signing-key",
+                    "never_extractable": true,
+                    "operations": [
+                        "sign",
+                        "verify"
+                    ],
+                    "protection_level": "SOFTWARE",
+                    "sensitive": true,
+                    "state": "DEACTIVATED",
+                    "tags": {},
+                    "type": "EC",
+                    "urn": "urn:v1:eu:resource:okms:11111111-2222-4333-8444-000000000001/serviceKey/77f0a3f6-c2ef-4e76-9d0a-000000000002"
+                }
+            },
+            "tags": [
+                "preserve_original_event"
+            ]
+        },
+        {
+            "cloud": {
+                "instance": {
+                    "id": "11111111-2222-4333-8444-000000000001"
+                },
+                "provider": "ovh"
+            },
+            "ecs": {
+                "version": "9.3.0"
+            },
+            "event": {
+                "category": [
+                    "configuration",
+                    "iam"
+                ],
+                "kind": "state",
+                "original": "{\"id\":\"77f0a3f6-c2ef-4e76-9d0a-000000000003\",\"name\":\"tls-rsa-key\",\"type\":\"RSA\",\"class\":\"KEY_PAIR\",\"size\":4096,\"operations\":[\"sign\",\"verify\",\"wrapKey\",\"unwrapKey\"],\"protectionLevel\":\"SOFTWARE\",\"state\":\"ACTIVE\",\"extractable\":false,\"neverExtractable\":true,\"alwaysSensitive\":true,\"sensitive\":true,\"createdAt\":\"2026-10-15T14:05:00Z\",\"consumerCount\":0,\"iam\":{\"id\":\"77f0a3f6-c2ef-4e76-9d0a-000000000003\",\"urn\":\"urn:v1:eu:resource:okms:11111111-2222-4333-8444-000000000001/serviceKey/77f0a3f6-c2ef-4e76-9d0a-000000000003\",\"displayName\":\"tls-rsa-key\",\"state\":\"OK\",\"tags\":{}},\"okms_id\":\"11111111-2222-4333-8444-000000000001\"}",
+                "type": [
+                    "info"
+                ]
+            },
+            "ovh_okms": {
+                "service": {
+                    "id": "11111111-2222-4333-8444-000000000001"
+                },
+                "service_key": {
+                    "always_sensitive": true,
+                    "class": "KEY_PAIR",
+                    "consumer_count": 0,
+                    "created_at": "2026-10-15T14:05:00.000Z",
+                    "extractable": false,
+                    "iam_state": "OK",
+                    "id": "77f0a3f6-c2ef-4e76-9d0a-000000000003",
+                    "name": "tls-rsa-key",
+                    "never_extractable": true,
+                    "operations": [
+                        "sign",
+                        "verify",
+                        "wrapKey",
+                        "unwrapKey"
+                    ],
+                    "protection_level": "SOFTWARE",
+                    "sensitive": true,
+                    "size": 4096,
+                    "state": "ACTIVE",
+                    "tags": {},
+                    "type": "RSA",
+                    "urn": "urn:v1:eu:resource:okms:11111111-2222-4333-8444-000000000001/serviceKey/77f0a3f6-c2ef-4e76-9d0a-000000000003"
+                }
+            },
+            "tags": [
+                "preserve_original_event"
+            ]
+        },
+        {
+            "cloud": {
+                "instance": {
+                    "id": "11111111-2222-4333-8444-000000000001"
+                },
+                "provider": "ovh"
+            },
+            "ecs": {
+                "version": "9.3.0"
+            },
+            "event": {
+                "category": [
+                    "configuration",
+                    "iam"
+                ],
+                "kind": "state",
+                "type": [
+                    "info"
+                ]
+            },
+            "ovh_okms": {
+                "service": {
+                    "id": "11111111-2222-4333-8444-000000000001"
+                },
+                "service_key": {
+                    "always_sensitive": true,
+                    "class": "SECRET_KEY",
+                    "consumer_count": 1,
+                    "consumers": [
+                        {
+                            "additionalInfo": "LUKS",
+                            "createdAt": "2026-11-02T10:00:00Z",
+                            "type": "BlockStorageVolume",
+                            "urn": "urn:v1:eu:resource:publicCloudVolume:vol-example"
+                        }
+                    ],
+                    "created_at": "2026-11-01T09:30:12.123Z",
+                    "extractable": false,
+                    "iam_state": "OK",
+                    "id": "77f0a3f6-c2ef-4e76-9d0a-000000000004",
+                    "name": "leaky-key",
+                    "never_extractable": true,
+                    "operations": [
+                        "encrypt",
+                        "decrypt"
+                    ],
+                    "protection_level": "HSM",
+                    "sensitive": true,
+                    "size": 256,
+                    "state": "ACTIVE",
+                    "tags": {},
+                    "type": "oct",
+                    "urn": "urn:v1:eu:resource:okms:11111111-2222-4333-8444-000000000001/serviceKey/77f0a3f6-c2ef-4e76-9d0a-000000000004"
+                }
+            },
+            "tags": [
+                "preserve_original_event"
+            ]
+        },
+        {
+            "cloud": {
+                "instance": {
+                    "id": "11111111-2222-4333-8444-000000000002"
+                },
+                "provider": "ovh"
+            },
+            "ecs": {
+                "version": "9.3.0"
+            },
+            "event": {
+                "category": [
+                    "configuration",
+                    "iam"
+                ],
+                "kind": "state",
+                "original": "{\"id\":\"77f0a3f6-c2ef-4e76-9d0a-000000000005\",\"name\":\"old-wrap-key\",\"type\":\"RSA\",\"class\":\"KEY_PAIR\",\"size\":2048,\"operations\":[\"wrapKey\",\"unwrapKey\"],\"protectionLevel\":\"SOFTWARE\",\"state\":\"COMPROMISED\",\"extractable\":true,\"neverExtractable\":false,\"alwaysSensitive\":true,\"sensitive\":true,\"createdAt\":\"2025-03-20T07:15:00Z\",\"consumerCount\":2,\"consumers\":[{\"type\":\"BlockStorageVolume\",\"urn\":\"urn:v1:eu:resource:publicCloudVolume:vol-example\",\"createdAt\":\"2025-03-21T10:00:00Z\"},{\"type\":\"ManagedKubernetes\",\"urn\":\"urn:v1:eu:resource:publicCloudProject:example/kube/cluster-example\",\"createdAt\":\"2025-04-01T10:00:00Z\",\"additionalInfo\":\"etcd\"}],\"context\":\"example-context\",\"iam\":{\"id\":\"77f0a3f6-c2ef-4e76-9d0a-000000000005\",\"urn\":\"urn:v1:eu:resource:okms:11111111-2222-4333-8444-000000000002/serviceKey/77f0a3f6-c2ef-4e76-9d0a-000000000005\",\"displayName\":\"old-wrap-key\",\"state\":\"OK\",\"tags\":{\"team\":\"payments\"}},\"okms_id\":\"11111111-2222-4333-8444-000000000002\"}",
+                "type": [
+                    "info"
+                ]
+            },
+            "ovh_okms": {
+                "service": {
+                    "id": "11111111-2222-4333-8444-000000000002"
+                },
+                "service_key": {
+                    "always_sensitive": true,
+                    "class": "KEY_PAIR",
+                    "consumer_count": 2,
+                    "consumers": [
+                        {
+                            "createdAt": "2025-03-21T10:00:00Z",
+                            "type": "BlockStorageVolume",
+                            "urn": "urn:v1:eu:resource:publicCloudVolume:vol-example"
+                        },
+                        {
+                            "additionalInfo": "etcd",
+                            "createdAt": "2025-04-01T10:00:00Z",
+                            "type": "ManagedKubernetes",
+                            "urn": "urn:v1:eu:resource:publicCloudProject:example/kube/cluster-example"
+                        }
+                    ],
+                    "context": "example-context",
+                    "created_at": "2025-03-20T07:15:00.000Z",
+                    "extractable": true,
+                    "iam_state": "OK",
+                    "id": "77f0a3f6-c2ef-4e76-9d0a-000000000005",
+                    "name": "old-wrap-key",
+                    "never_extractable": false,
+                    "operations": [
+                        "wrapKey",
+                        "unwrapKey"
+                    ],
+                    "protection_level": "SOFTWARE",
+                    "sensitive": true,
+                    "size": 2048,
+                    "state": "COMPROMISED",
+                    "tags": {
+                        "team": "payments"
+                    },
+                    "type": "RSA",
+                    "urn": "urn:v1:eu:resource:okms:11111111-2222-4333-8444-000000000002/serviceKey/77f0a3f6-c2ef-4e76-9d0a-000000000005"
+                }
+            },
+            "tags": [
+                "preserve_original_event"
+            ]
+        }
+    ]
+}

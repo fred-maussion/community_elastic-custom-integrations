@@ -1,0 +1,83 @@
+{
+    "@timestamp": "2026-11-20T09:59:29.404Z",
+    "agent": {
+        "ephemeral_id": "c642eb4b-15a7-42bd-974b-98d8fdb7e716",
+        "id": "855df138-8fdd-45cb-94f7-90aa8a615a07",
+        "name": "elastic-agent-55866",
+        "type": "filebeat",
+        "version": "9.5.3"
+    },
+    "cloud": {
+        "instance": {
+            "id": "11111111-2222-4333-8444-000000000001"
+        },
+        "provider": "ovh"
+    },
+    "data_stream": {
+        "dataset": "ovh_okms.service_key",
+        "namespace": "87232",
+        "type": "logs"
+    },
+    "ecs": {
+        "version": "9.3.0"
+    },
+    "elastic_agent": {
+        "id": "855df138-8fdd-45cb-94f7-90aa8a615a07",
+        "snapshot": false,
+        "version": "9.5.3"
+    },
+    "event": {
+        "category": [
+            "configuration",
+            "iam"
+        ],
+        "dataset": "ovh_okms.service_key",
+        "ingested": "2026-11-20T09:59:42Z",
+        "kind": "state",
+        "module": "ovh_okms",
+        "original": "{\"alwaysSensitive\":true,\"class\":\"SECRET_KEY\",\"consumerCount\":1,\"consumers\":[{\"additionalInfo\":\"LUKS\",\"createdAt\":\"2026-11-02T10:00:00Z\",\"type\":\"BlockStorageVolume\",\"urn\":\"urn:v1:eu:resource:publicCloudVolume:vol-example\"}],\"createdAt\":\"2026-11-01T09:30:12.123Z\",\"extractable\":false,\"iam\":{\"displayName\":\"app-data-key\",\"id\":\"77f0a3f6-c2ef-4e76-9d0a-000000000001\",\"state\":\"OK\",\"tags\":{},\"urn\":\"urn:v1:eu:resource:okms:11111111-2222-4333-8444-000000000001/serviceKey/77f0a3f6-c2ef-4e76-9d0a-000000000001\"},\"id\":\"77f0a3f6-c2ef-4e76-9d0a-000000000001\",\"name\":\"app-data-key\",\"neverExtractable\":true,\"okms_id\":\"11111111-2222-4333-8444-000000000001\",\"operations\":[\"encrypt\",\"decrypt\"],\"protectionLevel\":\"HSM\",\"sensitive\":true,\"size\":256,\"state\":\"ACTIVE\",\"type\":\"oct\"}",
+        "type": [
+            "info"
+        ]
+    },
+    "input": {
+        "type": "cel"
+    },
+    "ovh_okms": {
+        "service": {
+            "id": "11111111-2222-4333-8444-000000000001"
+        },
+        "service_key": {
+            "always_sensitive": true,
+            "class": "SECRET_KEY",
+            "consumer_count": 1,
+            "consumers": {
+                "additionalInfo": "LUKS",
+                "createdAt": "2026-11-02T10:00:00Z",
+                "type": "BlockStorageVolume",
+                "urn": "urn:v1:eu:resource:publicCloudVolume:vol-example"
+            },
+            "created_at": "2026-11-01T09:30:12.123Z",
+            "extractable": false,
+            "iam_state": "OK",
+            "id": "77f0a3f6-c2ef-4e76-9d0a-000000000001",
+            "name": "app-data-key",
+            "never_extractable": true,
+            "operations": [
+                "encrypt",
+                "decrypt"
+            ],
+            "protection_level": "HSM",
+            "sensitive": true,
+            "size": 256,
+            "state": "ACTIVE",
+            "type": "oct",
+            "urn": "urn:v1:eu:resource:okms:11111111-2222-4333-8444-000000000001/serviceKey/77f0a3f6-c2ef-4e76-9d0a-000000000001"
+        }
+    },
+    "tags": [
+        "preserve_original_event",
+        "forwarded",
+        "ovh_okms-service_key"
+    ]
+}

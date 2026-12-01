@@ -1,0 +1,62 @@
+# Mock for the OAuth2 (IAM service account) authentication mode.
+rules:
+  # OAuth2 token endpoint
+  - path: /auth/oauth2/token
+    methods: [POST]
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - application/json
+        body: '{"access_token":"test-token","token_type":"Bearer","expires_in":3600}'
+  # GET /v2/okms/resource, page 3 (terminal: no X-Pagination-Cursor-Next)
+  - path: /v2/okms/resource
+    methods: [GET]
+    request_headers:
+      Authorization:
+        - "Bearer test-token"
+      X-Pagination-Size:
+        - "100"
+      X-Pagination-Cursor:
+        - "cursor-page-3"
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - application/json
+        body: '[{"id":"11111111-2222-4333-8444-000000000005","region":"eu-west-lim","restEndpoint":"https://eu-west-lim.okms.example.com","kmipEndpoint":"eu-west-lim.okms.example.com:5696","kmipRsaEndpoint":"eu-west-lim-rsa.okms.example.com:5696","swaggerEndpoint":"https://eu-west-lim.okms.example.com/api/swagger","pciDssEnabled":false,"kmipObjectCount":2,"secretCount":6,"secretVersionCount":14,"serviceKeyCount":3,"serviceKeyCountDetails":{"hsm":1,"software":2},"iam":{"id":"11111111-2222-4333-8444-000000000005","urn":"urn:v1:eu:resource:okms:11111111-2222-4333-8444-000000000005","displayName":"archive-kms","state":"OK","tags":{"ovh:region":"eu-west-lim"}}}]'
+  # GET /v2/okms/resource, page 2 (more pages)
+  - path: /v2/okms/resource
+    methods: [GET]
+    request_headers:
+      Authorization:
+        - "Bearer test-token"
+      X-Pagination-Size:
+        - "100"
+      X-Pagination-Cursor:
+        - "cursor-page-2"
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - application/json
+          X-Pagination-Cursor-Next:
+            - cursor-page-3
+        body: '[{"id":"11111111-2222-4333-8444-000000000003","region":"eu-west-gra","restEndpoint":"https://eu-west-gra.okms.example.com","kmipEndpoint":"eu-west-gra.okms.example.com:5696","kmipRsaEndpoint":"eu-west-gra-rsa.okms.example.com:5696","swaggerEndpoint":"https://eu-west-gra.okms.example.com/api/swagger","pciDssEnabled":false,"kmipObjectCount":1,"secretCount":0,"secretVersionCount":0,"serviceKeyCount":1,"serviceKeyCountDetails":{"hsm":0,"software":1},"iam":{"id":"11111111-2222-4333-8444-000000000003","urn":"urn:v1:eu:resource:okms:11111111-2222-4333-8444-000000000003","displayName":"staging-kms","state":"IN_CREATION","tags":{"ovh:region":"eu-west-gra"}}},{"id":"11111111-2222-4333-8444-000000000004","region":"eu-west-sbg","restEndpoint":"https://eu-west-sbg.okms.example.com","kmipEndpoint":"eu-west-sbg.okms.example.com:5696","kmipRsaEndpoint":"eu-west-sbg-rsa.okms.example.com:5696","swaggerEndpoint":"https://eu-west-sbg.okms.example.com/api/swagger","pciDssEnabled":false,"kmipObjectCount":7,"secretCount":25,"secretVersionCount":60,"serviceKeyCount":8,"serviceKeyCountDetails":{"hsm":0,"software":8},"iam":{"id":"11111111-2222-4333-8444-000000000004","urn":"urn:v1:eu:resource:okms:11111111-2222-4333-8444-000000000004","displayName":"dev-kms","state":"SUSPENDED","tags":{"ovh:region":"eu-west-sbg"}}}]'
+  # GET /v2/okms/resource, page 1 (no X-Pagination-Cursor). Only the first request of the test serves services ({{ .req_num }}
+  # counts this rule's requests); later poll rounds get an empty list, so the system test sees a fixed number of documents.
+  - path: /v2/okms/resource
+    methods: [GET]
+    request_headers:
+      Authorization:
+        - "Bearer test-token"
+      X-Pagination-Size:
+        - "100"
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - application/json
+          X-Pagination-Cursor-Next:
+            - '{{ if eq .req_num 1 }}cursor-page-2{{ end }}'
+        body: '{{ if eq .req_num 1 }}[{"id":"11111111-2222-4333-8444-000000000001","region":"eu-west-par","restEndpoint":"https://eu-west-par.okms.example.com","kmipEndpoint":"eu-west-par.okms.example.com:5696","kmipRsaEndpoint":"eu-west-par-rsa.okms.example.com:5696","swaggerEndpoint":"https://eu-west-par.okms.example.com/api/swagger","pciDssEnabled":false,"kmipObjectCount":3,"secretCount":12,"secretVersionCount":31,"serviceKeyCount":5,"serviceKeyCountDetails":{"hsm":1,"software":4},"iam":{"id":"11111111-2222-4333-8444-000000000001","urn":"urn:v1:eu:resource:okms:11111111-2222-4333-8444-000000000001","displayName":"prod-kms","state":"OK","tags":{"ovh:region":"eu-west-par"}}},{"id":"11111111-2222-4333-8444-000000000002","region":"eu-west-rbx","restEndpoint":"https://eu-west-rbx.okms.example.com","kmipEndpoint":"eu-west-rbx.okms.example.com:5696","kmipRsaEndpoint":"eu-west-rbx-rsa.okms.example.com:5696","swaggerEndpoint":"https://eu-west-rbx.okms.example.com/api/swagger","pciDssEnabled":true,"pciDssEnabledAt":"2026-03-01T10:00:00.000Z","kmipObjectCount":0,"secretCount":4,"secretVersionCount":9,"serviceKeyCount":2,"serviceKeyCountDetails":{"hsm":2,"software":0},"iam":{"id":"11111111-2222-4333-8444-000000000002","urn":"urn:v1:eu:resource:okms:11111111-2222-4333-8444-000000000002","displayName":"pci-kms","state":"OK","tags":{"ovh:region":"eu-west-rbx"}}}]{{ else }}[]{{ end }}'

@@ -1,0 +1,24 @@
+- name: ovh_okms
+  type: group
+  fields:
+    - name: service.id
+      type: keyword
+      description: UUID of the parent OKMS service (KMS domain) the secret version belongs to.
+    - name: secret.path
+      type: keyword
+      description: Path of the parent secret inside the KMS domain (may contain `/`).
+    - name: secret_version
+      type: group
+      fields:
+        - name: id
+          type: long
+          description: Version number of the secret version (starts at 1 for each secret).
+        - name: state
+          type: keyword
+          description: State of the secret version (ACTIVE, DEACTIVATED or DELETED).
+        - name: created_at
+          type: date
+          description: Date at which the secret version was created.
+        - name: deactivated_at
+          type: date
+          description: Date at which the secret version was deactivated, when applicable.

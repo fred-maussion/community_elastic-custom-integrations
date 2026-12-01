@@ -1,0 +1,210 @@
+---
+description: Pipeline for processing OVHcloud KMS (OKMS) service inventory events.
+processors:
+  - set:
+      field: ecs.version
+      tag: set_ecs_version
+      value: '9.3.0'
+  - remove:
+      field:
+        - organization
+        - division
+        - team
+      ignore_missing: true
+      if: ctx.organization instanceof String && ctx.division instanceof String && ctx.team instanceof String
+      tag: remove_agentless_tags
+      description: >-
+        Removes the fields added by Agentless as metadata,
+        as they can collide with ECS fields.
+  - terminate:
+      tag: data_collection_error
+      if: ctx.error?.message != null && ctx.message == null && ctx.event?.original == null
+      description: error message set and no data to process.
+  - rename:
+      field: message
+      tag: rename_message_to_event_original
+      target_field: event.original
+      ignore_missing: true
+      description: Renames the original `message` field to `event.original` to store a copy of the original message. The `event.original` field is not touched if the document already has one; it may happen when Logstash sends the document.
+      if: ctx.event?.original == null
+  - remove:
+      field: message
+      tag: remove_message
+      ignore_missing: true
+      description: The `message` field is no longer required if the document has an `event.original` field.
+      if: ctx.event?.original != null
+  - json:
+      field: event.original
+      target_field: json
+      tag: parse_json
+      if: ctx.event?.original != null
+      on_failure:
+        - append:
+            field: error.message
+            value: 'parse_json: {{{ _ingest.on_failure_message }}}'
+
+  # Service identity (UUID of the KMS domain) and region
+  - rename:
+      field: json.id
+      target_field: ovh_okms.service.id
+      tag: rename_id
+      ignore_missing: true
+  - set:
+      field: cloud.instance.id
+      tag: set_cloud_instance_id
+      copy_from: ovh_okms.service.id
+      ignore_empty_value: true
+  - rename:
+      field: json.region
+      target_field: cloud.region
+      tag: rename_region
+      ignore_missing: true
+
+  # IAM metadata
+  - rename:
+      field: json.iam.urn
+      target_field: ovh_okms.service.urn
+      tag: rename_iam_urn
+      ignore_missing: true
+  - rename:
+      field: json.iam.displayName
+      target_field: ovh_okms.service.name
+      tag: rename_iam_display_name
+      ignore_missing: true
+  - rename:
+      field: json.iam.state
+      target_field: ovh_okms.service.state
+      tag: rename_iam_state
+      ignore_missing: true
+  - rename:
+      field: json.iam.tags
+      target_field: ovh_okms.service.tags
+      tag: rename_iam_tags
+      ignore_missing: true
+
+  # Endpoints
+  - rename:
+      field: json.restEndpoint
+      target_field: ovh_okms.service.rest_endpoint
+      tag: rename_rest_endpoint
+      ignore_missing: true
+  - rename:
+      field: json.kmipEndpoint
+      target_field: ovh_okms.service.kmip_endpoint
+      tag: rename_kmip_endpoint
+      ignore_missing: true
+  - rename:
+      field: json.kmipRsaEndpoint
+      target_field: ovh_okms.service.kmip_rsa_endpoint
+      tag: rename_kmip_rsa_endpoint
+      ignore_missing: true
+  - rename:
+      field: json.swaggerEndpoint
+      target_field: ovh_okms.service.swagger_endpoint
+      tag: rename_swagger_endpoint
+      ignore_missing: true
+
+  # Counters
+  - rename:
+      field: json.secretCount
+      target_field: ovh_okms.service.secret_count
+      tag: rename_secret_count
+      ignore_missing: true
+  - rename:
+      field: json.secretVersionCount
+      target_field: ovh_okms.service.secret_version_count
+      tag: rename_secret_version_count
+      ignore_missing: true
+  - rename:
+      field: json.serviceKeyCount
+      target_field: ovh_okms.service.service_key_count
+      tag: rename_service_key_count
+      ignore_missing: true
+  - rename:
+      field: json.kmipObjectCount
+      target_field: ovh_okms.service.kmip_object_count
+      tag: rename_kmip_object_count
+      ignore_missing: true
+  - rename:
+      field: json.serviceKeyCountDetails.hsm
+      target_field: ovh_okms.service.service_key_count_details.hsm
+      tag: rename_service_key_count_hsm
+      ignore_missing: true
+  - rename:
+      field: json.serviceKeyCountDetails.software
+      target_field: ovh_okms.service.service_key_count_details.software
+      tag: rename_service_key_count_software
+      ignore_missing: true
+
+  # PCI DSS
+  - rename:
+      field: json.pciDssEnabled
+      target_field: ovh_okms.service.pci_dss_enabled
+      tag: rename_pci_dss_enabled
+      ignore_missing: true
+  - date:
+      field: json.pciDssEnabledAt
+      target_field: ovh_okms.service.pci_dss_enabled_at
+      formats:
+        - ISO8601
+      tag: parse_pci_dss_enabled_at
+      if: ctx.json?.pciDssEnabledAt != null
+      on_failure:
+        - append:
+            field: error.message
+            value: 'parse_pci_dss_enabled_at: {{{ _ingest.on_failure_message }}}'
+
+  # Static cloud fields
+  - set:
+      field: cloud.provider
+      tag: set_cloud_provider
+      value: ovh
+
+  # ECS event categorization (snapshot of configuration state)
+  - set:
+      field: event.kind
+      tag: set_event_kind
+      value: state
+  - append:
+      field: event.category
+      tag: append_event_category
+      value:
+        - configuration
+        - iam
+      allow_duplicates: false
+  - append:
+      field: event.type
+      tag: append_event_type_info
+      value: info
+      allow_duplicates: false
+
+  # Cleanup
+  - remove:
+      field: json
+      tag: remove_json
+      ignore_missing: true
+
+  - append:
+      field: tags
+      tag: append_preserve_original_event_on_error
+      value: preserve_original_event
+      allow_duplicates: false
+      if: ctx.error?.message != null
+
+on_failure:
+  - append:
+      field: error.message
+      tag: on_failure_append_error_message
+      value: >-
+        Processor '{{{ _ingest.on_failure_processor_type }}}'
+        {{{#_ingest.on_failure_processor_tag}}}with tag '{{{ _ingest.on_failure_processor_tag }}}'
+        {{{/_ingest.on_failure_processor_tag}}}failed with message '{{{ _ingest.on_failure_message }}}'
+  - set:
+      field: event.kind
+      tag: set_pipeline_error_to_event_kind
+      value: pipeline_error
+  - append:
+      field: tags
+      tag: on_failure_append_preserve_original_event
+      value: preserve_original_event
+      allow_duplicates: false
