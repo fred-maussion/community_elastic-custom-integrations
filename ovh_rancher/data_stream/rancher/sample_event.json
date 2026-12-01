@@ -8,6 +8,9 @@
         "version": "9.4.4"
     },
     "cloud": {
+        "project": {
+            "id": "test-project-id"
+        },
         "provider": "ovhcloud",
         "region": "EU_WEST_GRA",
         "service": {
@@ -35,7 +38,7 @@
         "ingested": "2026-08-31T22:05:07Z",
         "kind": "state",
         "module": "ovh_rancher",
-        "original": "{\"createdAt\":\"2025-03-15T10:00:00.000Z\",\"currentState\":{\"iamAuthEnabled\":false,\"ipRestrictions\":[{\"cidrBlock\":\"198.51.100.0/24\",\"description\":\"Office network\"}],\"name\":\"my-rancher-prod\",\"networking\":{\"egressCidrBlocks\":[\"192.0.2.0/28\"]},\"plan\":\"STANDARD\",\"region\":\"EU_WEST_GRA\",\"url\":\"https://a1b2c3d4-e5f6-7890-abcd-ef1234567890.rancher.ovh.net\",\"usage\":{\"datetime\":\"2025-08-24T10:00:00.000Z\",\"orchestratedVcpus\":32},\"version\":\"2.8.5\"},\"currentTasks\":[],\"id\":\"a1b2c3d4-e5f6-7890-abcd-ef1234567890\",\"resourceStatus\":\"READY\",\"targetSpec\":{\"iamAuthEnabled\":false,\"ipRestrictions\":[{\"cidrBlock\":\"198.51.100.0/24\",\"description\":\"Office network\"}],\"name\":\"my-rancher-prod\",\"plan\":\"STANDARD\",\"version\":\"2.8.5\"},\"updatedAt\":\"2025-08-24T10:00:00.000Z\"}",
+        "original": "{\"createdAt\":\"2025-03-15T10:00:00.000Z\",\"currentState\":{\"iamAuthEnabled\":false,\"ipRestrictions\":[{\"cidrBlock\":\"198.51.100.0/24\",\"description\":\"Office network\"}],\"name\":\"my-rancher-prod\",\"networking\":{\"egressCidrBlocks\":[\"192.0.2.0/28\"]},\"plan\":\"STANDARD\",\"region\":\"EU_WEST_GRA\",\"url\":\"https://a1b2c3d4-e5f6-7890-abcd-ef1234567890.rancher.ovh.net\",\"usage\":{\"datetime\":\"2025-08-24T10:00:00.000Z\",\"orchestratedVcpus\":32},\"version\":\"2.8.5\"},\"currentTasks\":[],\"id\":\"a1b2c3d4-e5f6-7890-abcd-ef1234567890\",\"resourceStatus\":\"READY\",\"serviceName\":\"test-project-id\",\"targetSpec\":{\"iamAuthEnabled\":false,\"ipRestrictions\":[{\"cidrBlock\":\"198.51.100.0/24\",\"description\":\"Office network\"}],\"name\":\"my-rancher-prod\",\"plan\":\"STANDARD\",\"version\":\"2.8.5\"},\"updatedAt\":\"2025-08-24T10:00:00.000Z\"}",
         "start": "2025-03-15T10:00:00.000Z",
         "type": [
             "info"

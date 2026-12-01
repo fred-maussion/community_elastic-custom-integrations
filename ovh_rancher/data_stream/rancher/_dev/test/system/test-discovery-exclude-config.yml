@@ -1,0 +1,17 @@
+# service_name is empty and project 2 is excluded: only the two services of project 1 are collected.
+# Expected documents: first service 2 + second service 1 = 3. The mock serves the discovered data only once (the 2s rounds that follow add no document).
+wait_for_data_timeout: 1m
+input: cel
+service: ovh-rancher-mock
+vars:
+  url: http://{{Hostname}}:{{Port}}
+  excluded_service_names: test-project-id-2
+  client_id: xxxx
+  client_secret: xxxx
+  token_url: http://{{Hostname}}:{{Port}}/auth/oauth2/token
+data_stream:
+  vars:
+    interval: 2s
+    preserve_original_event: true
+assert:
+  hit_count: 3
