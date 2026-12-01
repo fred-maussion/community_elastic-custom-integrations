@@ -74,6 +74,14 @@ processors:
       tag: set_cloud_region
       copy_from: ovh_rancher.rancher.current_state.region
       if: ctx.ovh_rancher?.rancher?.current_state?.region != null
+  - rename:
+      field: json.serviceName
+      target_field: cloud.project.id
+      tag: rename_cloud_project_id
+      ignore_missing: true
+      description: >-
+        Project (serviceName) the document was collected from, added by the CEL program
+        so that the projects of a multi-project policy can be told apart.
   - set:
       field: cloud.provider
       tag: set_cloud_provider

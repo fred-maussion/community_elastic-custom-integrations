@@ -1,4 +1,48 @@
 # newer versions go on top
+- version: "1.0.0"
+  changes:
+    - description: 'Promote to v1.0.0. The integration is generally available: dual authentication (OAuth2 service account and legacy application key), automatic discovery of projects and Rancher services, and the "[OVH] Managed Rancher – SRE Overview" dashboard.'
+      type: enhancement
+      link: https://github.com/fred-maussion/community_elastic-custom-integrations/pull/122
+    - description: Raise the minimum Kibana version to 9.5.0 (`^9.5.0`), the bundled dashboards need it.
+      type: enhancement
+      link: https://github.com/fred-maussion/community_elastic-custom-integrations/pull/122
+    - description: Add the "[OVH] Managed Rancher – SRE Overview" dashboard (fleet inventory and health, version drift, capacity, security posture and task reliability).
+      type: enhancement
+      link: https://github.com/fred-maussion/community_elastic-custom-integrations/pull/122
+    - description: Move the OVHcloud Project ID(s), Excluded OVHcloud Project ID(s) and Rancher Service ID(s) variables to the advanced options, the default is to discover all the projects and all their Rancher services.
+      type: enhancement
+      link: https://github.com/fred-maussion/community_elastic-custom-integrations/pull/122
+    - description: Add the `cloud.project.id` ECS field to the rancher, event and task documents (the project they were collected from), set by the CEL program and mapped by the ingest pipelines. The task documents also gain the `ovh_rancher.task.rancher_id` field (the Rancher service they belong to); the CEL program adds the `rancherId` to the event and task documents so every document carries the project and the service.
+      type: enhancement
+      link: https://github.com/fred-maussion/community_elastic-custom-integrations/pull/122
+    - description: Add the optional `excluded_service_names` variable, a comma-separated list of project IDs to skip, applied to the discovered projects and to the explicit list.
+      type: enhancement
+      link: https://github.com/fred-maussion/community_elastic-custom-integrations/pull/122
+    - description: Add Rancher service auto-discovery. The `rancher_id` variable is now optional; when empty all the Rancher services of each selected project are discovered (`GET /v2/publicCloud/project/{projectId}/rancher`, once per project and cycle), and it accepts one UUID or a comma-separated list of UUIDs, in which case no listing request is made. A failing project or service produces an error event with its ID and does not stop the others. The event and task incremental cursors are now kept per project and Rancher service, so the history of one service never hides the events or tasks of another. Existing policies with an explicit project and Rancher service ID behave as before.
+      type: enhancement
+      link: https://github.com/fred-maussion/community_elastic-custom-integrations/pull/122
+    - description: Add project auto-discovery. The `service_name` variable is now optional; when empty all the projects of the account are discovered (`GET /1.0/cloud/project`, once per cycle) and collected in one policy, and it accepts one project ID or a comma-separated list of project IDs.
+      type: enhancement
+      link: https://github.com/fred-maussion/community_elastic-custom-integrations/pull/122
+    - description: Declare the package as a community package, Apache-2.0 license and community owner, like the other OVHcloud integrations.
+      type: enhancement
+      link: https://github.com/fred-maussion/community_elastic-custom-integrations/pull/122
+    - description: Replace the package logo with the current OVHcloud brand icon (SVG).
+      type: enhancement
+      link: https://github.com/fred-maussion/community_elastic-custom-integrations/pull/122
+    - description: When the authentication method is `oauth2` but the OAuth2 variables are missing while an application key is set, the configuration error now tells the user to switch the authentication method to `legacy`.
+      type: enhancement
+      link: https://github.com/fred-maussion/community_elastic-custom-integrations/pull/122
+    - description: Make the two authentication methods explicit in the policy form, the variables are titled "OAuth2 – ..." and "Legacy – ..." and their descriptions say which method they belong to.
+      type: enhancement
+      link: https://github.com/fred-maussion/community_elastic-custom-integrations/pull/122
+    - description: Add the legacy authentication mode (OVHcloud application key, application secret and consumer key, signed requests) next to the OAuth2 service account mode. OAuth2 remains the default.
+      type: enhancement
+      link: https://github.com/fred-maussion/community_elastic-custom-integrations/pull/122
+    - description: Fix the event and task data streams requesting the non-existent plural `/events` and `/tasks` endpoints (HTTP 404); they now use the singular `/event` and `/task` endpoints. Unexpected non-list response bodies now produce an error event instead of a CEL evaluation error.
+      type: bugfix
+      link: https://github.com/fred-maussion/community_elastic-custom-integrations/pull/122
 - version: "0.1.0"
   changes:
     - description: Initial release of OVHcloud Managed Rancher Service integration with rancher, event, and task data streams.

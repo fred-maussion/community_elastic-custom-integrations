@@ -1,0 +1,17 @@
+# service_name and rancher_id are empty: the projects are discovered (GET /1.0/cloud/project) and the Rancher services of each project are listed.
+# Services: project 1 has two (a1b2c3d4-e5f6-7890-abcd-ef1234567890, b2c3d4e5-f6a7-8901-bcde-f12345678901), project 2 has one (c3d4e5f6-a7b8-9012-cdef-123456789012).
+# Expected documents: first service 4 (3 in round 1, 1 in round 2, as in the default test) + second service 2 + third service 1 = 7. The mock serves the discovered data only once (the 2s rounds that follow add no document).
+wait_for_data_timeout: 1m
+input: cel
+service: ovh-rancher-mock
+vars:
+  url: http://{{Hostname}}:{{Port}}
+  client_id: xxxx
+  client_secret: xxxx
+  token_url: http://{{Hostname}}:{{Port}}/auth/oauth2/token
+data_stream:
+  vars:
+    interval: 2s
+    preserve_original_event: true
+assert:
+  hit_count: 7

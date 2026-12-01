@@ -71,6 +71,14 @@ processors:
       if: ctx.json?.finishedAt != null
 
   # --- ECS cloud fields ---
+  - rename:
+      field: json.serviceName
+      target_field: cloud.project.id
+      tag: rename_cloud_project_id
+      ignore_missing: true
+      description: >-
+        Project (serviceName) the document was collected from, added by the CEL program
+        so that the projects of a multi-project policy can be told apart.
   - set:
       field: cloud.provider
       tag: set_cloud_provider
@@ -136,6 +144,12 @@ processors:
       target_field: ovh_rancher.task.id
       tag: rename_task_id
       ignore_missing: true
+  - rename:
+      field: json.rancherId
+      target_field: ovh_rancher.task.rancher_id
+      tag: rename_rancher_id
+      ignore_missing: true
+      description: Rancher service the task belongs to, added by the CEL program (the task API body does not carry it).
   - date:
       field: json.createdAt
       target_field: ovh_rancher.task.created_at

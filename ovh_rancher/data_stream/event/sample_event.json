@@ -8,6 +8,9 @@
         "version": "9.4.4"
     },
     "cloud": {
+        "project": {
+            "id": "test-project-id"
+        },
         "provider": "ovhcloud",
         "service": {
             "name": "managed-rancher-service"
@@ -35,7 +38,7 @@
         "ingested": "2026-09-01T00:03:17Z",
         "kind": "event",
         "module": "ovh_rancher",
-        "original": "{\"createdAt\":\"2025-08-25T10:00:00.000Z\",\"id\":\"evt-00000001\",\"message\":\"Cluster my-rancher-prod was created\",\"rancherId\":\"a1b2c3d4-e5f6-7890-abcd-ef1234567890\",\"type\":\"RANCHER_CLUSTER_CREATED\"}",
+        "original": "{\"createdAt\":\"2025-08-25T10:00:00.000Z\",\"id\":\"evt-00000001\",\"message\":\"Cluster my-rancher-prod was created\",\"rancherId\":\"a1b2c3d4-e5f6-7890-abcd-ef1234567890\",\"serviceName\":\"test-project-id\",\"type\":\"RANCHER_CLUSTER_CREATED\"}",
         "type": [
             "creation"
         ]
