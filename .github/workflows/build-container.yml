@@ -3,7 +3,9 @@ name: Building and Push Elastic-Package Container
 on:
   push:
     paths:
-      - Dockerfile  # Trigger only on changes to the Dockerfile
+      - Dockerfile  # Trigger on changes to the Dockerfile
+  schedule:
+    - cron: "0 3 1 * *"  # Monthly, 03:00 UTC on the 1st, to pick up the latest elastic-package
   workflow_dispatch: # Allow manual triggering
 
 jobs:
@@ -24,11 +26,20 @@ jobs:
       - name: Build and Tag Docker Image
         run: |
           IMAGE_PATH=ghcr.io/${{ github.repository_owner }}/custom-integrations/elastic-package
-          docker build -t $IMAGE_PATH:latest .
-          echo "Built image: $IMAGE_PATH:latest"
+          MONTH_TAG=$(date -u +%Y-%m)
+          # --no-cache --pull: make sure 'go install ...@latest' and the base image are really refreshed
+          docker build --no-cache --pull -t $IMAGE_PATH:latest -t $IMAGE_PATH:$MONTH_TAG .
+          echo "Built image: $IMAGE_PATH:latest and $IMAGE_PATH:$MONTH_TAG"
+
+      - name: Show elastic-package version
+        run: |
+          IMAGE_PATH=ghcr.io/${{ github.repository_owner }}/custom-integrations/elastic-package
+          docker run --rm $IMAGE_PATH:latest elastic-package version
 
       - name: Push Docker Image
         run: |
           IMAGE_PATH=ghcr.io/${{ github.repository_owner }}/custom-integrations/elastic-package
+          MONTH_TAG=$(date -u +%Y-%m)
           docker push $IMAGE_PATH:latest
-          echo "Pushed image: $IMAGE_PATH:latest"
+          docker push $IMAGE_PATH:$MONTH_TAG
+          echo "Pushed image: $IMAGE_PATH:latest and $IMAGE_PATH:$MONTH_TAG"
