@@ -2,6 +2,9 @@
     "expected": [
         {
             "cloud": {
+                "project": {
+                    "id": "example-project-123"
+                },
                 "region": "gra"
             },
             "ecs": {
@@ -12,7 +15,7 @@
                     "configuration"
                 ],
                 "kind": "state",
-                "original": "{\"name\":\"example-bucket-logs\",\"region\":\"gra\",\"createdAt\":\"2024-06-15T09:00:00Z\",\"virtualHost\":\"example-bucket-logs.s3.gra.io.cloud.ovh.net\",\"objectsCount\":12050,\"objectsSize\":52428800,\"ownerId\":98765432,\"tags\":{\"environment\":\"production\",\"purpose\":\"logging\"},\"versioning\":{\"status\":\"disabled\"},\"encryption\":{\"sseAlgorithm\":\"AES256\"},\"objectLock\":{\"status\":\"disabled\"},\"replication\":{\"rules\":[]}}",
+                "original": "{\"name\":\"example-bucket-logs\",\"region\":\"gra\",\"createdAt\":\"2024-06-15T09:00:00Z\",\"virtualHost\":\"example-bucket-logs.s3.gra.io.cloud.ovh.net\",\"objectsCount\":12050,\"objectsSize\":52428800,\"ownerId\":98765432,\"tags\":{\"environment\":\"production\",\"purpose\":\"logging\"},\"versioning\":{\"status\":\"disabled\"},\"encryption\":{\"sseAlgorithm\":\"AES256\"},\"objectLock\":{\"status\":\"disabled\"},\"replication\":{\"rules\":[]},\"serviceName\":\"example-project-123\"}",
                 "type": [
                     "info"
                 ]
@@ -20,7 +23,7 @@
             "tags": [
                 "preserve_original_event"
             ],
-            "message": "{\"name\":\"example-bucket-logs\",\"region\":\"gra\",\"createdAt\":\"2024-06-15T09:00:00Z\",\"virtualHost\":\"example-bucket-logs.s3.gra.io.cloud.ovh.net\",\"objectsCount\":12050,\"objectsSize\":52428800,\"ownerId\":98765432,\"tags\":{\"environment\":\"production\",\"purpose\":\"logging\"},\"versioning\":{\"status\":\"disabled\"},\"encryption\":{\"sseAlgorithm\":\"AES256\"},\"objectLock\":{\"status\":\"disabled\"},\"replication\":{\"rules\":[]}}",
+            "message": "{\"name\":\"example-bucket-logs\",\"region\":\"gra\",\"createdAt\":\"2024-06-15T09:00:00Z\",\"virtualHost\":\"example-bucket-logs.s3.gra.io.cloud.ovh.net\",\"objectsCount\":12050,\"objectsSize\":52428800,\"ownerId\":98765432,\"tags\":{\"environment\":\"production\",\"purpose\":\"logging\"},\"versioning\":{\"status\":\"disabled\"},\"encryption\":{\"sseAlgorithm\":\"AES256\"},\"objectLock\":{\"status\":\"disabled\"},\"replication\":{\"rules\":[]},\"serviceName\":\"example-project-123\"}",
             "labels": {
                 "environment": "production",
                 "purpose": "logging"

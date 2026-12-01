@@ -12,71 +12,347 @@ resource.ssl: {{ssl}}
 {{#if http_client_timeout}}
 resource.timeout: {{http_client_timeout}}
 {{/if}}
+{{#contains "oauth2" auth_method}}
+{{#if client_id}}
+{{#if client_secret}}
+{{#if token_url}}
 auth.oauth2:
   client.id: {{client_id}}
   client.secret: {{client_secret}}
   token_url: {{token_url}}
   scopes:
     - all
+{{/if}}
+{{/if}}
+{{/if}}
+{{/contains}}
 resource.url: {{url}}
 state:
-  service_name: {{service_name}}
-  region_name: {{region_name}}
+{{#if service_name}}
+  service_name: "{{service_name}}"
+{{/if}}
+{{#if excluded_service_names}}
+  excluded_service_names: "{{excluded_service_names}}"
+{{/if}}
+{{#if region_name}}
+  region_name: "{{region_name}}"
+{{/if}}
+{{#contains "legacy" auth_method}}
+  auth_method: legacy
+{{#if application_key}}
+  application_key: {{application_key}}
+{{/if}}
+{{#if application_secret}}
+  application_secret: {{application_secret}}
+{{/if}}
+{{#if consumer_key}}
+  consumer_key: {{consumer_key}}
+{{/if}}
+{{/contains}}
+{{#contains "oauth2" auth_method}}
+{{#if client_id}}
+{{#if client_secret}}
+{{#if token_url}}
+  oauth2_configured: true
+{{/if}}
+{{/if}}
+{{/if}}
+{{#if application_key}}
+  legacy_key_set: true
+{{/if}}
+{{/contains}}
 redact:
+{{#contains "legacy" auth_method}}
+  fields:
+    - application_secret
+    - consumer_key
+{{/contains}}
+{{#contains "oauth2" auth_method}}
   fields: ~
-program: |
-  state.with(
-    request("GET", state.url.trim_right("/") + "/cloud/project/" + state.service_name + "/storage?" + {
-      "regionName": [state.region_name],
-    }.format_query()).do_request().as(resp,
-      resp.StatusCode == 200 ?
-        {
-          "events": resp.Body.decode_json().map(c,
-            request("GET", state.url.trim_right("/") + "/cloud/project/" + state.service_name + "/storage/" + c.name + "?" + {
-              "regionName": [state.region_name],
-              "noObjects": ["true"],
-            }.format_query()).do_request().as(detailResp,
-              request("GET", state.url.trim_right("/") + "/cloud/project/" + state.service_name + "/storage/" + c.name + "/lifecycle?" + {
-                "regionName": [state.region_name],
-              }.format_query()).do_request().as(lcResp,
-                detailResp.StatusCode == 200 ?
-                  {
-                    "message": (lcResp.StatusCode == 200 ?
-                      detailResp.Body.decode_json().with({"lifecycle": lcResp.Body.decode_json()})
-                    :
-                      detailResp.Body.decode_json()
-                    ).encode_json(),
-                  }
-                :
-                  {
-                    "message": {
-                      "error": {
-                        "code": string(detailResp.StatusCode),
-                        "id": string(detailResp.Status),
-                        "message": "GET /cloud/project/" + state.service_name + "/storage/" + c.name + ": " + (
-                          size(detailResp.Body) != 0 ? string(detailResp.Body) : string(detailResp.Status)
-                        ),
-                      },
-                    }.encode_json(),
-                  }
-              )
-            )
-          ),
-          "want_more": false,
-        }
+{{/contains}}
+program: |-
+  {
+    "legacy": state.?auth_method.orValue("oauth2") == "legacy",
+    "queue": state.?cursor.queue.orValue([]),
+    "base": string(state.url).trim_right("/"),
+    "host": string(state.url).parse_url().as(u, u.Scheme + "://" + u.Host),
+    "include": string(state.?service_name.orValue("")).split(",").map(s, s.trim_space()).filter(s, s != ""),
+    "exclude": string(state.?excluded_service_names.orValue("")).split(",").map(s, s.trim_space()).filter(s, s != ""),
+    "regions": string(state.?region_name.orValue("")).split(",").map(s, s.trim_space()).filter(s, s != ""),
+    "config_error": (state.?auth_method.orValue("oauth2") == "legacy") ?
+      (
+        (
+          state.?application_key.orValue("") == "" || state.?application_secret.orValue("") == "" ||
+          state.?consumer_key.orValue("") == ""
+        ) ?
+          "auth_method is legacy but application_key, application_secret and consumer_key are not all set"
+        :
+          ""
+      )
+    : state.?oauth2_configured.orValue(false) ? "" : ("auth_method is oauth2 but client_id, client_secret and token_url are not all set" + (state.?legacy_key_set.orValue(false) ? ". An application key is set: to use the legacy method, change Authentication method to Legacy in the integration settings." : "")),
+  }.as(c,
+    c.with(
+      (c.legacy && c.config_error == "") ?
+        request("GET", c.host + "/1.0/auth/time").do_request().as(tr,
+          (tr.StatusCode == 200) ?
+            {"ts": string(int(tr.Body.decode_json())), "time_error": {}}
+          :
+            {
+              "ts": "",
+              "time_error": {
+                "code": string(tr.StatusCode),
+                "id": string(tr.Status),
+                "message": "GET /1.0/auth/time: " + ((size(tr.Body) != 0) ? string(tr.Body) : string(tr.Status)),
+              },
+            }
+        )
       :
+        {"ts": "", "time_error": {}}
+    )
+  ).as(c,
+    c.with(
+      (c.config_error != "" || size(c.time_error) != 0) ?
+        {"items": [], "list_error": {}}
+      : (size(c.queue) > 0) ?
+        {"items": c.queue, "list_error": {}}
+      : (size(c.include) > 0) ?
+        {"items": c.include.filter(p, !(p in c.exclude)), "list_error": {}}
+      :
+        request("GET", c.host + "/1.0/cloud/project").with(
+          {
+            "Header": c.legacy ?
+              {
+                "X-Ovh-Application": [string(state.application_key)],
+                "X-Ovh-Consumer": [string(state.consumer_key)],
+                "X-Ovh-Timestamp": [c.ts],
+                "X-Ovh-Signature": [
+                  "$1$" + bytes([string(state.application_secret), string(state.consumer_key), "GET", c.host + "/1.0/cloud/project", "", c.ts].join("+")).sha1().hex(),
+                ],
+              }
+            :
+              {},
+          }
+        ).do_request().as(dr,
+          (dr.StatusCode == 200) ?
+            {"items": dr.Body.decode_json().map(p, string(p)).filter(p, !(p in c.exclude)), "list_error": {}}
+          :
+            {
+              "items": [],
+              "list_error": {
+                "code": string(dr.StatusCode),
+                "id": string(dr.Status),
+                "message": "GET /1.0/cloud/project: " + ((string(dr.Body) != "") ? string(dr.Body) : string(dr.Status)),
+              },
+            }
+        )
+    )
+  ).as(c,
+    c.with(
+      {
+        "items": (size(c.queue) == 0 && size(c.regions) > 0) ?
+          c.items.map(p, c.regions.map(r, p + "|" + r)).flatten()
+        :
+          c.items,
+      }
+    )
+  ).as(ctx,
+    ctx.with(
+      {
+        "p": (size(ctx.items) > 0) ? (ctx.items[0].split("|")[0]) : "",
+        "r": (size(ctx.items) > 0 && ctx.items[0].contains("|")) ? (ctx.items[0].split("|")[1]) : "",
+        "rest": (size(ctx.items) > 0) ? ctx.items.filter(x, x != ctx.items[0]) : [],
+      }
+    )
+  ).as(ctx,
+    state.with(
+      (ctx.config_error != "") ?
         {
           "events": {
             "error": {
-              "code": string(resp.StatusCode),
-              "id": string(resp.Status),
-              "message": "GET /cloud/project/" + state.service_name + "/storage: " + (
-                size(resp.Body) != 0 ? string(resp.Body) : string(resp.Status)
-              ),
+              "code": "configuration",
+              "id": "invalid_authentication_configuration",
+              "message": ctx.config_error,
             },
           },
           "want_more": false,
         }
+      : (size(ctx.time_error) != 0) ?
+        {"events": {"error": ctx.time_error}, "want_more": false}
+      : (size(ctx.list_error) != 0) ?
+        {"events": {"error": ctx.list_error}, "want_more": false}
+      : (size(ctx.items) == 0) ?
+        {"events": [], "want_more": false}
+      : (ctx.r == "") ?
+        request("GET", ctx.base + "/cloud/project/" + ctx.p + "/region").with(
+          {
+            "Header": ctx.legacy ?
+              {
+                "X-Ovh-Application": [string(state.application_key)],
+                "X-Ovh-Consumer": [string(state.consumer_key)],
+                "X-Ovh-Timestamp": [ctx.ts],
+                "X-Ovh-Signature": [
+                  "$1$" + bytes([string(state.application_secret), string(state.consumer_key), "GET", ctx.base + "/cloud/project/" + ctx.p + "/region", "", ctx.ts].join("+")).sha1().hex(),
+                ],
+              }
+            :
+              {},
+          }
+        ).do_request().as(resp,
+          (resp.StatusCode == 200) ?
+            ((size(resp.Body) != 0) ? resp.Body.decode_json() : []).map(r,
+              (ctx.base + "/cloud/project/" + ctx.p + "/region/" + string(r)).as(u,
+                request("GET", u).with(
+                  {
+                    "Header": ctx.legacy ?
+                      {
+                        "X-Ovh-Application": [string(state.application_key)],
+                        "X-Ovh-Consumer": [string(state.consumer_key)],
+                        "X-Ovh-Timestamp": [ctx.ts],
+                        "X-Ovh-Signature": [
+                          "$1$" + bytes([string(state.application_secret), string(state.consumer_key), "GET", u, "", ctx.ts].join("+")).sha1().hex(),
+                        ],
+                      }
+                    :
+                      {},
+                  }
+                ).do_request().as(d,
+                  {
+                    "region": string(r),
+                    "storage": d.StatusCode == 200 && size(d.Body) != 0 && d.Body.decode_json().?services.orValue([]).exists(s, s.?name.orValue("") == "storage"),
+                    "error": (d.StatusCode == 200) ?
+                      {}
+                    :
+                      {
+                        "code": string(d.StatusCode),
+                        "id": string(d.Status),
+                        "message": "GET /cloud/project/" + ctx.p + "/region/" + string(r) + ": " + ((size(d.Body) != 0) ? string(d.Body) : string(d.Status)),
+                      },
+                  }
+                )
+              )
+            ).as(rs,
+              {
+                "queue": rs.filter(x, x.storage).map(x, ctx.p + "|" + x.region) + ctx.rest,
+                "events": dyn(rs.filter(x, size(x.error) != 0).map(x, {"error": x.error})) + [{"retry": true}],
+              }
+            ).as(o,
+              {
+                "events": o.events,
+                "cursor": {"queue": o.queue},
+                "want_more": size(o.queue) > 0,
+              }
+            )
+          :
+            {
+              "events": [
+                {
+                  "error": {
+                    "code": string(resp.StatusCode),
+                    "id": string(resp.Status),
+                    "message": "GET /cloud/project/" + ctx.p + "/region: " + ((string(resp.Body) != "") ? string(resp.Body) : string(resp.Status)),
+                  },
+                },
+              ],
+              "cursor": {"queue": ctx.rest},
+              "want_more": size(ctx.rest) > 0,
+            }
+        )
+      :
+        request("GET", ctx.base + "/cloud/project/" + ctx.p + "/region/" + ctx.r + "/storage").with(
+          {
+            "Header": ctx.legacy ?
+              {
+                "X-Ovh-Application": [string(state.application_key)],
+                "X-Ovh-Consumer": [string(state.consumer_key)],
+                "X-Ovh-Timestamp": [ctx.ts],
+                "X-Ovh-Signature": [
+                  "$1$" + bytes([string(state.application_secret), string(state.consumer_key), "GET", ctx.base + "/cloud/project/" + ctx.p + "/region/" + ctx.r + "/storage", "", ctx.ts].join("+")).sha1().hex(),
+                ],
+              }
+            :
+              {},
+          }
+        ).do_request().as(resp,
+          (resp.StatusCode == 200) ?
+            {
+              "events": dyn(
+                ((size(resp.Body) != 0) ? resp.Body.decode_json() : []).map(c,
+                  {
+                    "detail_url": ctx.base + "/cloud/project/" + ctx.p + "/region/" + ctx.r + "/storage/" + c.name + "?" + {
+                      "noObjects": ["true"],
+                    }.format_query(),
+                    "lifecycle_url": ctx.base + "/cloud/project/" + ctx.p + "/region/" + ctx.r + "/storage/" + c.name + "/lifecycle",
+                  }.as(u,
+                    request("GET", u.detail_url).with(
+                      {
+                        "Header": ctx.legacy ?
+                          {
+                            "X-Ovh-Application": [string(state.application_key)],
+                            "X-Ovh-Consumer": [string(state.consumer_key)],
+                            "X-Ovh-Timestamp": [ctx.ts],
+                            "X-Ovh-Signature": [
+                              "$1$" + bytes([string(state.application_secret), string(state.consumer_key), "GET", u.detail_url, "", ctx.ts].join("+")).sha1().hex(),
+                            ],
+                          }
+                        :
+                          {},
+                      }
+                    ).do_request().as(detailResp,
+                      request("GET", u.lifecycle_url).with(
+                        {
+                          "Header": ctx.legacy ?
+                            {
+                              "X-Ovh-Application": [string(state.application_key)],
+                              "X-Ovh-Consumer": [string(state.consumer_key)],
+                              "X-Ovh-Timestamp": [ctx.ts],
+                              "X-Ovh-Signature": [
+                                "$1$" + bytes([string(state.application_secret), string(state.consumer_key), "GET", u.lifecycle_url, "", ctx.ts].join("+")).sha1().hex(),
+                              ],
+                            }
+                          :
+                            {},
+                        }
+                      ).do_request().as(lcResp,
+                        (detailResp.StatusCode == 200) ?
+                          {
+                            "message": (
+                              (lcResp.StatusCode == 200) ?
+                                detailResp.Body.decode_json().with({"lifecycle": lcResp.Body.decode_json()})
+                              :
+                                detailResp.Body.decode_json()
+                            ).with({"serviceName": ctx.p}).encode_json(),
+                          }
+                        :
+                          {
+                            "message": {
+                              "error": {
+                                "code": string(detailResp.StatusCode),
+                                "id": string(detailResp.Status),
+                                "message": "GET /cloud/project/" + ctx.p + "/region/" + ctx.r + "/storage/" + c.name + ": " + ((size(detailResp.Body) != 0) ? string(detailResp.Body) : string(detailResp.Status)),
+                              },
+                            }.encode_json(),
+                          }
+                      )
+                    )
+                  )
+                )
+              ) + ((size(ctx.rest) > 0) ? dyn([{"retry": true}]) : dyn([])),
+              "cursor": {"queue": ctx.rest},
+              "want_more": size(ctx.rest) > 0,
+            }
+          :
+            {
+              "events": {
+                "error": {
+                  "code": string(resp.StatusCode),
+                  "id": string(resp.Status),
+                  "message": "GET /cloud/project/" + ctx.p + "/region/" + ctx.r + "/storage: " + ((size(resp.Body) != 0) ? string(resp.Body) : string(resp.Status)),
+                },
+              },
+              "cursor": {"queue": ctx.rest},
+              "want_more": size(ctx.rest) > 0,
+            }
+        )
     )
   )
 tags:
@@ -89,7 +365,8 @@ tags:
 {{#contains "forwarded" tags}}
 publisher_pipeline.disable_host: true
 {{/contains}}
-{{#if processors}}
 processors:
+- drop_event.when.equals.retry: true
+{{#if processors}}
 {{processors}}
 {{/if}}

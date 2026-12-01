@@ -1,0 +1,17 @@
+wait_for_data_timeout: 1m
+input: cel
+service: ovh_object_storage_container_legacy
+vars:
+  url: http://{{Hostname}}:{{Port}}
+  auth_method: legacy
+  application_key: test-app-key
+  application_secret: xxxx
+  consumer_key: test-consumer-key
+  service_name: example-project-123
+  region_name: gra
+data_stream:
+  vars:
+    interval: 2s
+    enable_request_tracer: false
+assert:
+  hit_count: 2
