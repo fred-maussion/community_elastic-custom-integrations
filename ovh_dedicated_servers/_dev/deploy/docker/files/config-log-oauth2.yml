@@ -1,0 +1,74 @@
+# Mock for the OAuth2 (IAM service account, client credentials) authentication mode.
+# The data endpoints only answer requests carrying the bearer token returned by the token endpoint;
+# everything else ends in the 401 catch-all, so a program that forgets the token fails the test.
+rules:
+  # OAuth2 token endpoint -- returns a test access token
+  - path: /auth/oauth2/token
+    methods: ['POST']
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - 'application/json'
+        body: '{"access_token":"test-token","token_type":"Bearer","expires_in":3600,"scope":"all"}'
+  # Page 2 of the account-wide provisioning/activity log -- full page (5 of 5), more pages follow. Round 1 only.
+  - path: /dedicated/server/log
+    methods: ['GET']
+    query_params:
+      page: '2'
+      limit: '5'
+    request_headers:
+      Authorization:
+        - 'Bearer test-token'
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - 'application/json'
+        body: |-
+          {"cacheDate":"2026-07-10T15:00:00+02:00","count":13,"data":[{"datetime":"2026-07-08T11:30:00+02:00","resume":"Server ns-example2.ip-192-0-2.example has rebooted","server":"ns-example2.ip-192-0-2.example"},{"datetime":"2026-07-08T12:00:00+02:00","resume":"Access codes sent","server":"ns-example1.ip-192-0-2.example"},{"datetime":"2026-07-08T12:30:00+02:00","resume":"Server ns-example1.ip-192-0-2.example has been reinstalled","server":"ns-example1.ip-192-0-2.example"},{"datetime":"2026-07-08T13:00:00+02:00","resume":"Access codes sent","server":"ns-example2.ip-192-0-2.example"},{"datetime":"2026-07-08T13:30:00+02:00","resume":"Server ns-example2.ip-192-0-2.example has rebooted","server":"ns-example2.ip-192-0-2.example"}]}
+  # Page 3 -- terminal page (3 < limit 5). Round 1 only.
+  - path: /dedicated/server/log
+    methods: ['GET']
+    query_params:
+      page: '3'
+      limit: '5'
+    request_headers:
+      Authorization:
+        - 'Bearer test-token'
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - 'application/json'
+        body: |-
+          {"cacheDate":"2026-07-10T15:00:00+02:00","count":13,"data":[{"datetime":"2026-07-08T14:00:00+02:00","resume":"Access codes sent","server":"ns-example1.ip-192-0-2.example"},{"datetime":"2026-07-08T14:15:00+02:00","resume":"Server ns-example1.ip-192-0-2.example has rebooted","server":"ns-example1.ip-192-0-2.example"},{"datetime":"2026-07-08T14:30:00+02:00","resume":"Access codes sent","server":"ns-example2.ip-192-0-2.example"}]}
+  # Page 1 -- every polling tick starts a sweep here ({{ .req_num }} counts this rule's requests).
+  # Request 1 (round 1): full page (5 of 5), more pages follow.
+  # Request 2 (round 2, interval-driven): short page (2 < limit), the sweep ends at once.
+  # Any later request: genuinely empty terminal page, so the number of documents is the same
+  # however many 2s rounds the system test runs.
+  - path: /dedicated/server/log
+    methods: ['GET']
+    query_params:
+      page: '1'
+      limit: '5'
+    request_headers:
+      Authorization:
+        - 'Bearer test-token'
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - 'application/json'
+        body: |-
+          {{ if eq .req_num 1 }}{"cacheDate":"2026-07-10T15:00:00+02:00","count":13,"data":[{"datetime":"2026-07-08T09:00:00+02:00","resume":"Access codes sent","server":"ns-example1.ip-192-0-2.example"},{"datetime":"2026-07-08T09:05:00+02:00","resume":"Server ns-example1.ip-192-0-2.example has rebooted","server":"ns-example1.ip-192-0-2.example"},{"datetime":"2026-07-08T10:00:00+02:00","resume":"Access codes sent","server":"ns-example2.ip-192-0-2.example"},{"datetime":"2026-07-08T10:15:00+02:00","resume":"Server ns-example2.ip-192-0-2.example has been reinstalled","server":"ns-example2.ip-192-0-2.example"},{"datetime":"2026-07-08T11:00:00+02:00","resume":"Access codes sent","server":"ns-example1.ip-192-0-2.example"}]}{{ else if eq .req_num 2 }}{"cacheDate":"2026-07-10T15:10:00+02:00","count":2,"data":[{"datetime":"2026-07-10T14:00:00+02:00","resume":"Access codes sent","server":"ns-example1.ip-192-0-2.example"},{"datetime":"2026-07-10T14:05:00+02:00","resume":"Server ns-example2.ip-192-0-2.example has rebooted","server":"ns-example2.ip-192-0-2.example"}]}{{ else }}{"cacheDate":"2026-07-10T15:20:00+02:00","count":0,"data":[]}{{ end }}
+  # Anything else (missing or wrong bearer token, unexpected path): 401, as the real API
+  - path: /{any:.*}
+    methods: ['GET']
+    responses:
+      - status_code: 401
+        headers:
+          Content-Type:
+            - 'application/json'
+        body: '{"class":"Client::Unauthorized","message":"This call has not been signed"}'

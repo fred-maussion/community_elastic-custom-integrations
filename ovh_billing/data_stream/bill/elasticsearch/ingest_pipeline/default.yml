@@ -84,6 +84,13 @@ processors:
       tag: rename_bill_id
       ignore_missing: true
 
+  # Account identifier (NIC handle), added by the collection program from GET /me; absent when GET /me failed
+  - rename:
+      field: json.nichandle
+      target_field: user.name
+      tag: rename_nichandle_to_user_name
+      ignore_missing: true
+
   # Service description and project
   - rename:
       field: json.description

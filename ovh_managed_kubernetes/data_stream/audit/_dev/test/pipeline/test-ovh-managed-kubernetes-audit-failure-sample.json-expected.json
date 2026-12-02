@@ -3,6 +3,9 @@
         {
             "@timestamp": "2026-01-15T10:31:00.200Z",
             "cloud": {
+                "project": {
+                    "id": "test-project-id"
+                },
                 "provider": "ovh",
                 "service": {
                     "name": "Managed Kubernetes"
@@ -18,7 +21,7 @@
                 ],
                 "id": "ffffffff-5555-6666-7777-aaaaaaaaaaaa",
                 "kind": "event",
-                "original": "{\"_id\":\"dddddddd-4444-5555-6666-eeeeeeeeeeee\",\"timestamp\":\"2026-01-15T10:31:00.200Z\",\"level\":6,\"message\":\"get deny 403  /api/v1/namespaces/kube-system/secrets/admin-token  RBAC: allowed by ClusterRoleBinding \\\"cluster-admin\\\" of ClusterRole \\\"cluster-admin\\\" to User \\\"readonly-user\\\" kubectl/v1.31.0 (linux/amd64) kubernetes/abc1234 ffffffff-5555-6666-7777-aaaaaaaaaaaa\"}",
+                "original": "{\"_id\":\"dddddddd-4444-5555-6666-eeeeeeeeeeee\",\"timestamp\":\"2026-01-15T10:31:00.200Z\",\"level\":6,\"message\":\"get deny 403  /api/v1/namespaces/kube-system/secrets/admin-token  RBAC: allowed by ClusterRoleBinding \\\"cluster-admin\\\" of ClusterRole \\\"cluster-admin\\\" to User \\\"readonly-user\\\" kubectl/v1.31.0 (linux/amd64) kubernetes/abc1234 ffffffff-5555-6666-7777-aaaaaaaaaaaa\",\"serviceName\":\"test-project-id\",\"cluster_id\":\"a1b2c3d4-e5f6-7890-abcd-ef1234567890\"}",
                 "outcome": "failure",
                 "type": [
                     "access"
@@ -30,6 +33,9 @@
                 }
             },
             "orchestrator": {
+                "cluster": {
+                    "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+                },
                 "type": "kubernetes"
             },
             "ovh": {

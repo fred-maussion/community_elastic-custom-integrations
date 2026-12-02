@@ -1,4 +1,12 @@
 # newer versions go on top
+- version: "1.1.0"
+  changes:
+    - description: Raise the minimum Kibana version to 9.5.0 (`^9.5.0`), the bundled dashboards need it.
+      type: enhancement
+      link: https://github.com/fred-maussion/community_elastic-custom-integrations/pull/131
+    - description: Replace the package logo with the current OVHcloud brand icon (SVG).
+      type: enhancement
+      link: https://github.com/fred-maussion/community_elastic-custom-integrations/pull/131
 - version: "1.0.0"
   changes:
     - description: Promote to v1.0.0. Add AI Deploy & Training overview Kibana dashboard and screenshots. Fix updatedAfter cursor to use Unix seconds (not milliseconds) for OVH job API. Require AI Operator role for token (AI Reader insufficient).

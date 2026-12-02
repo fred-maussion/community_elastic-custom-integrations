@@ -1,7 +1,7 @@
 format_version: "3.4.2"
 name: ovh_load_balancer
 title: "OVHcloud Load Balancer"
-version: 0.1.0
+version: 0.1.1
 source:
   license: "Apache-2.0"
 description: "Monitor OVHcloud Public Cloud Load Balancer access logs via Logs Data Platform (LDP)."

@@ -8,6 +8,8 @@ rules:
           Content-Type:
             - application/json
         body: '{"access_token":"test-token","token_type":"Bearer","expires_in":3600}'
+  # Only the first request serves the cluster list ({{ .req_num }} counts this rule's requests); later polling rounds get an
+  # empty list (no further requests, no event), so the system test sees a fixed number of documents however many rounds run.
   # Cluster list — returns two synthetic cluster IDs
   - path: /cloud/project/test-project-id/kube
     methods: [GET]
@@ -16,7 +18,7 @@ rules:
         headers:
           Content-Type:
             - application/json
-        body: '["a1b2c3d4-e5f6-7890-abcd-ef1234567890","b2c3d4e5-f6a7-8901-bcde-f12345678901"]'
+        body: '{{ if eq .req_num 1 }}["a1b2c3d4-e5f6-7890-abcd-ef1234567890","b2c3d4e5-f6a7-8901-bcde-f12345678901"]{{ else }}[]{{ end }}'
   # Cluster 1 detail
   - path: /cloud/project/test-project-id/kube/a1b2c3d4-e5f6-7890-abcd-ef1234567890
     methods: [GET]
@@ -37,3 +39,32 @@ rules:
             - application/json
         body: >-
           {"id":"b2c3d4e5-f6a7-8901-bcde-f12345678901","region":"SBG5","name":"test-cluster-2","url":"def456.c1.sbg5.k8s.ovh.net","nodesUrl":"def456.nodes.c1.sbg5.k8s.ovh.net","version":"1.31.0-1","plan":"free","nextUpgradeVersions":["1.32","1.33"],"kubeProxyMode":"iptables","customization":{"apiServer":{"admissionPlugins":{"enabled":["NodeRestriction","AlwaysPullImages"],"disabled":[]}},"kubeProxy":{"iptables":{},"ipvs":{}}},"status":"READY","updatePolicy":"ALWAYS_UPDATE","isUpToDate":false,"controlPlaneIsUpToDate":true,"privateNetworkId":null,"nodesSubnetId":null,"ipAllocationPolicy":{"podsIpv4Cidr":"10.2.0.0/16","servicesIpv4Cidr":"10.3.0.0/16"},"createdAt":"2026-01-10T08:00:00Z","updatedAt":"2026-01-14T09:00:00Z","auditLogsSubscribed":true}
+  # ── Discovery rules (service_name empty or a list) ─────────────────────────────────────────────
+  # Project discovery (API v1 path, host only, used when service_name is empty): two projects.
+  - path: /1.0/cloud/project
+    methods: [GET]
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - application/json
+        body: '["test-project-id","test-project-id-2"]'
+  # Second project: one cluster. Only the first request serves it ({{ .req_num }} counts this rule's requests), so the number of documents is fixed however many 2s rounds run.
+  - path: /cloud/project/test-project-id-2/kube
+    methods: [GET]
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - application/json
+        body: '{{ if eq .req_num 1 }}["c3d4e5f6-a7b8-9012-cdef-123456789012"]{{ else }}[]{{ end }}'
+  # Cluster 3 detail (second project)
+  - path: /cloud/project/test-project-id-2/kube/c3d4e5f6-a7b8-9012-cdef-123456789012
+    methods: [GET]
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - application/json
+        body: >-
+          {"id":"c3d4e5f6-a7b8-9012-cdef-123456789012","region":"BHS5","name":"test-cluster-3","url":"ghi789.c1.bhs5.k8s.ovh.net","nodesUrl":"ghi789.nodes.c1.bhs5.k8s.ovh.net","version":"1.32.0-1","plan":"free","nextUpgradeVersions":["1.33","1.34"],"kubeProxyMode":"iptables","customization":{"apiServer":{"admissionPlugins":{"enabled":["NodeRestriction"],"disabled":[]}},"kubeProxy":{"iptables":{},"ipvs":{}}},"status":"READY","updatePolicy":"ALWAYS_UPDATE","isUpToDate":true,"controlPlaneIsUpToDate":true,"privateNetworkId":null,"nodesSubnetId":null,"ipAllocationPolicy":{"podsIpv4Cidr":"10.2.0.0/16","servicesIpv4Cidr":"10.3.0.0/16"},"createdAt":"2026-01-12T09:00:00Z","updatedAt":"2026-01-15T08:00:00Z","auditLogsSubscribed":false}

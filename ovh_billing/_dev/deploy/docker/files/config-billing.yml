@@ -9,6 +9,8 @@ rules:
             - application/json
         body: '{"access_token":"test-token","token_type":"Bearer","expires_in":3600}'
   # GET /me — account profile
+  # Only the first request of the test serves the profile ({{ .req_num }} counts this rule's requests); later rounds get an
+  # empty body (no event), so the system test sees a fixed number of documents however many rounds run.
   - path: /me
     methods: [GET]
     responses:
@@ -16,8 +18,10 @@ rules:
         headers:
           Content-Type:
             - application/json
-        body: '{"nichandle":"example-acct-ovh","firstname":"Example","name":"Account","email":"example-account@example.com","phone":"+33100000000","country":"FR","currency":{"code":"EUR","symbol":"€"},"language":"fr_FR","legalform":"individual","state":"complete","ovhSubsidiary":"FR","phoneCountry":"FR"}'
+        body: |-
+          {{ if eq .req_num 1 }}{"nichandle":"example-acct-ovh","firstname":"Example","name":"Account","email":"example-account@example.com","phone":"+33100000000","country":"FR","currency":{"code":"EUR","symbol":"€"},"language":"fr_FR","legalform":"individual","state":"complete","ovhSubsidiary":"FR","phoneCountry":"FR"}{{ end }}
   # GET /me/bill — list of bill IDs (2 bills to keep test fast)
+  # Only the first request serves the bills ({{ .req_num }} counts this rule's requests); later rounds get an empty list.
   - path: /me/bill
     methods: [GET]
     responses:
@@ -25,7 +29,7 @@ rules:
         headers:
           Content-Type:
             - application/json
-        body: '["LF20000001","LF20000002"]'
+        body: '{{ if eq .req_num 1 }}["LF20000001","LF20000002"]{{ else }}[]{{ end }}'
   # GET /me/bill/LF20000001/details — line item IDs
   - path: /me/bill/LF20000001/details
     methods: [GET]

@@ -1,0 +1,87 @@
+# Mock for the OAuth2 (IAM service account, client credentials) authentication mode.
+# The data endpoints only answer requests carrying the bearer token returned by the token endpoint;
+# everything else ends in the 401 catch-all, so a program that forgets the token fails the test.
+rules:
+  # OAuth2 token endpoint -- returns a test access token
+  - path: /auth/oauth2/token
+    methods: ['POST']
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - 'application/json'
+        body: '{"access_token":"test-token","token_type":"Bearer","expires_in":3600,"scope":"all"}'
+  # List owned dedicated servers -- no pagination, no query params. Only the first request ({{ .req_num }}
+  # counts this rule's requests) returns servers: the stream is a current-state snapshot without dedup, so
+  # later sweeps must be empty for the number of documents to be the same however many rounds run.
+  - path: /dedicated/server
+    methods: ['GET']
+    request_headers:
+      Authorization:
+        - 'Bearer test-token'
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - 'application/json'
+        body: '{{ if eq .req_num 1 }}["ns-example1.ip-192-0-2.example","ns-example2.ip-192-0-2.example"]{{ else }}[]{{ end }}'
+  # Backup-FTP ACL block list for server 1 -- feature activated, two ACL entries.
+  # Static across ticks: this is a current-state snapshot, so the full sweep
+  # re-runs identically every interval (no cursor-driven change expected).
+  - path: /dedicated/server/ns-example1.ip-192-0-2.example/features/backupFTP/access
+    methods: ['GET']
+    request_headers:
+      Authorization:
+        - 'Bearer test-token'
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - 'application/json'
+        body: |-
+          ["203.0.113.0/24","198.51.100.42/32"]
+  # Backup-FTP ACL block list for server 2 -- feature never ordered/activated.
+  # Must be treated as zero ACL entries, not an error.
+  - path: /dedicated/server/ns-example2.ip-192-0-2.example/features/backupFTP/access
+    methods: ['GET']
+    request_headers:
+      Authorization:
+        - 'Bearer test-token'
+    responses:
+      - status_code: 404
+        headers:
+          Content-Type:
+            - 'application/json'
+        body: |-
+          {"class":"Client::NotFound","message":"This service does not exist"}
+  # ACL detail: server 1 -- the CEL program URL-encodes the CIDR slash as
+  # %2F, but the mock's underlying router (gorilla/mux) decodes %2F back to
+  # a literal "/" before matching, and a plain {ipBlock} placeholder only
+  # captures a single path segment (it would not span the embedded slash).
+  # {ipBlock:.*} is required here so the capture spans the decoded slash and
+  # matches regardless of whether the incoming path segment was encoded.
+  - path: /dedicated/server/ns-example1.ip-192-0-2.example/features/backupFTP/access/{ipBlock:.*}
+    methods: ['GET']
+    request_headers:
+      Authorization:
+        - 'Bearer test-token'
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - 'application/json'
+        body: |-
+          {{ if eq .request.vars.ipBlock "203.0.113.0/24" }}
+          {"ipBlock":"203.0.113.0/24","cifs":false,"ftp":true,"nfs":false,"isApplied":true,"lastUpdate":"2026-06-15T11:02:33+02:00"}
+          {{ else }}
+          {"ipBlock":"198.51.100.42/32","cifs":true,"ftp":false,"nfs":true,"isApplied":false,"lastUpdate":"2026-07-01T08:45:00+02:00"}
+          {{ end }}
+  # Anything else (missing or wrong bearer token, unexpected path): 401, as the real API
+  - path: /{any:.*}
+    methods: ['GET']
+    responses:
+      - status_code: 401
+        headers:
+          Content-Type:
+            - 'application/json'
+        body: '{"class":"Client::Unauthorized","message":"This call has not been signed"}'

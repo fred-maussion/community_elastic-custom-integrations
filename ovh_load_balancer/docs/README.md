@@ -275,6 +275,4 @@ To collect logs via API endpoint, configure the following parameters:
 - [Securing LDP APIs with tokens](https://support.us.ovhcloud.com/hc/en-us/articles/29230043669395)
 
 
-### Data streams using ILM policies
-
 

@@ -1,0 +1,15 @@
+wait_for_data_timeout: 1m
+input: cel
+service: task_oauth2
+vars:
+  url: http://{{Hostname}}:{{Port}}
+  auth_method: oauth2
+  client_id: xxxx
+  client_secret: xxxx
+  token_url: http://{{Hostname}}:{{Port}}/auth/oauth2/token
+data_stream:
+  vars:
+    interval: 2s
+    preserve_original_event: true
+assert:
+  hit_count: 4

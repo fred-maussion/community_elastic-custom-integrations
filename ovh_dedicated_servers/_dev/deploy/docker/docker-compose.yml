@@ -51,3 +51,55 @@ services:
       - http-server
       - --addr=:8090
       - --config=/files/config-backup_acl.yml
+  task_oauth2:
+    image: docker.elastic.co/observability/stream:v0.22.0
+    hostname: task_oauth2
+    ports:
+      - 8090
+    volumes:
+      - ./files:/files:ro
+    environment:
+      PORT: '8090'
+    command:
+      - http-server
+      - --addr=:8090
+      - --config=/files/config-task-oauth2.yml
+  intervention_oauth2:
+    image: docker.elastic.co/observability/stream:v0.22.0
+    hostname: intervention_oauth2
+    ports:
+      - 8090
+    volumes:
+      - ./files:/files:ro
+    environment:
+      PORT: '8090'
+    command:
+      - http-server
+      - --addr=:8090
+      - --config=/files/config-intervention-oauth2.yml
+  log_oauth2:
+    image: docker.elastic.co/observability/stream:v0.22.0
+    hostname: log_oauth2
+    ports:
+      - 8090
+    volumes:
+      - ./files:/files:ro
+    environment:
+      PORT: '8090'
+    command:
+      - http-server
+      - --addr=:8090
+      - --config=/files/config-log-oauth2.yml
+  backup_acl_oauth2:
+    image: docker.elastic.co/observability/stream:v0.22.0
+    hostname: backup_acl_oauth2
+    ports:
+      - 8090
+    volumes:
+      - ./files:/files:ro
+    environment:
+      PORT: '8090'
+    command:
+      - http-server
+      - --addr=:8090
+      - --config=/files/config-backup_acl-oauth2.yml

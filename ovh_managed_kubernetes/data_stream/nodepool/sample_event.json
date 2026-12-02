@@ -11,6 +11,9 @@
         "machine": {
             "type": "b3-16"
         },
+        "project": {
+            "id": "test-project-id"
+        },
         "provider": "ovh",
         "service": {
             "name": "Managed Kubernetes"
@@ -39,7 +42,7 @@
         "ingested": "2026-08-30T21:54:56Z",
         "kind": "state",
         "module": "ovh_managed_kubernetes",
-        "original": "{\"antiAffinity\":false,\"autoscale\":true,\"autoscaling\":{\"scaleDownUnneededTimeSeconds\":600,\"scaleDownUnreadyTimeSeconds\":1200,\"scaleDownUtilizationThreshold\":0.5},\"availableNodes\":2,\"cluster_id\":\"b2c3d4e5-f6a7-8901-bcde-f12345678901\",\"createdAt\":\"2026-06-15T09:30:00Z\",\"currentNodes\":2,\"desiredNodes\":2,\"flavor\":\"b3-16\",\"id\":\"e5f6a7b8-c9d0-1234-efab-234567890bcd\",\"maxNodes\":5,\"minNodes\":1,\"monthlyBilled\":false,\"name\":\"test-workers-2\",\"projectId\":\"test-project-id\",\"sizeStatus\":\"CAPACITY_OK\",\"status\":\"READY\",\"upToDateNodes\":2,\"updatedAt\":\"2026-06-15T09:35:00Z\"}",
+        "original": "{\"antiAffinity\":false,\"autoscale\":true,\"autoscaling\":{\"scaleDownUnneededTimeSeconds\":600,\"scaleDownUnreadyTimeSeconds\":1200,\"scaleDownUtilizationThreshold\":0.5},\"availableNodes\":2,\"cluster_id\":\"b2c3d4e5-f6a7-8901-bcde-f12345678901\",\"createdAt\":\"2026-06-15T09:30:00Z\",\"currentNodes\":2,\"desiredNodes\":2,\"flavor\":\"b3-16\",\"id\":\"e5f6a7b8-c9d0-1234-efab-234567890bcd\",\"maxNodes\":5,\"minNodes\":1,\"monthlyBilled\":false,\"name\":\"test-workers-2\",\"projectId\":\"test-project-id\",\"serviceName\":\"test-project-id\",\"sizeStatus\":\"CAPACITY_OK\",\"status\":\"READY\",\"upToDateNodes\":2,\"updatedAt\":\"2026-06-15T09:35:00Z\"}",
         "type": [
             "info"
         ]

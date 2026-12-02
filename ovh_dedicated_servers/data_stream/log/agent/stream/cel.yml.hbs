@@ -12,12 +12,61 @@ resource.ssl: {{ssl}}
 {{#if http_client_timeout}}
 resource.timeout: {{http_client_timeout}}
 {{/if}}
+{{#contains "oauth2" auth_method}}
+{{#if client_id}}
+{{#if client_secret}}
+{{#if token_url}}
+auth.oauth2:
+  client.id: {{client_id}}
+  client.secret: {{client_secret}}
+  token_url: {{token_url}}
+  scopes:
+    - all
+{{/if}}
+{{/if}}
+{{/if}}
+{{/contains}}
 resource.url: {{url}}
 state:
-  application_key: {{application_key}}
-  application_secret: {{application_secret}}
-  consumer_key: {{consumer_key}}
   batch_size: {{batch_size}}
+{{#contains "oauth2" auth_method}}
+  auth_method: oauth2
+{{#if client_id}}
+{{#if client_secret}}
+{{#if token_url}}
+  oauth2_configured: true
+{{/if}}
+{{/if}}
+{{/if}}
+{{#if application_key}}
+  legacy_key_set: true
+{{/if}}
+{{/contains}}
+{{#contains "legacy" auth_method}}
+  auth_method: legacy
+{{#if application_key}}
+  application_key: {{application_key}}
+{{/if}}
+{{#if application_secret}}
+  application_secret: {{application_secret}}
+{{/if}}
+{{#if consumer_key}}
+  consumer_key: {{consumer_key}}
+{{/if}}
+{{/contains}}
+{{#unless auth_method}}
+  # Policies created before 1.1.0 have no auth_method value: they keep running as legacy.
+  auth_method: legacy
+{{#if application_key}}
+  application_key: {{application_key}}
+{{/if}}
+{{#if application_secret}}
+  application_secret: {{application_secret}}
+{{/if}}
+{{#if consumer_key}}
+  consumer_key: {{consumer_key}}
+{{/if}}
+{{/unless}}
 redact:
   fields:
     - application_secret
@@ -25,38 +74,80 @@ redact:
     - cursor.creds.application_secret
     - cursor.creds.consumer_key
 program: |-
-  // Phase A: calibrate the clock offset against OVH server time (once, cached in cursor.offset)
-  // and persist the credentials into cursor.creds -- state.application_key/application_secret/
-  // consumer_key are only seeded from config on the very first evaluation; cursor is the only
-  // state the framework carries forward across periodic ticks, so credentials must live there.
-  !has(state.?cursor.offset) ?
+  (state.?auth_method.orValue("") == "oauth2" && !state.?oauth2_configured.orValue(false)) ?
     state.with(
-      request("GET", state.url.trim_right("/") + "/auth/time").do_request().as(resp,
-        (resp.StatusCode == 200) ?
+      {
+        "events": {
+          "error": {
+            "code": "configuration",
+            "id": "invalid_authentication_configuration",
+            "message": "auth_method is oauth2 but client_id, client_secret and token_url are not all set" + (state.?legacy_key_set.orValue(false) ? ". An application key is set: to use the legacy method, change Authentication method to Legacy in the integration settings." : ""),
+          },
+        },
+        "want_more": false,
+      }
+    )
+  : (
+    state.?auth_method.orValue("") == "legacy" && (state.?application_key.orValue("") == "" ||
+    state.?application_secret.orValue("") == "" || state.?consumer_key.orValue("") == "")
+  ) ?
+    state.with(
+      {
+        "events": {
+          "error": {
+            "code": "configuration",
+            "id": "invalid_authentication_configuration",
+            "message": "auth_method is legacy but application_key, application_secret and consumer_key are not all set",
+          },
+        },
+        "want_more": false,
+      }
+    )
+  : (
+    (state.?auth_method.orValue("") == "oauth2") ?
+      (has(state.?cursor.creds) || !has(state.?cursor.offset))
+    :
+      !has(state.?cursor.offset) || state.?auth_method.orValue("") == "legacy" &&
+      !has(state.?cursor.creds)
+  ) ?
+    (
+      (state.?auth_method.orValue("") == "oauth2") ?
+        state.with(
           {
             "events": [{"retry": true}],
-            "cursor": {
-              "offset": int(resp.Body.decode_json()) - int(now),
-              "creds": {
-                "application_key": state.application_key,
-                "application_secret": state.application_secret,
-                "consumer_key": state.consumer_key,
-              },
-            },
+            "cursor": {"offset": 0},
             "want_more": true,
           }
-        :
-          {
-            "events": {
-              "error": {
-                "code": string(resp.StatusCode),
-                "id": string(resp.Status),
-                "message": "GET /auth/time: " + ((size(resp.Body) != 0) ? string(resp.Body) : string(resp.Status)),
-              },
-            },
-            "want_more": false,
-          }
-      )
+        )
+      :
+        state.with(
+          request("GET", state.url.trim_right("/") + "/auth/time").do_request().as(resp,
+            (resp.StatusCode == 200) ?
+              {
+                "events": [{"retry": true}],
+                "cursor": {
+                  "offset": int(resp.Body.decode_json()) - int(now),
+                  "creds": {
+                    "application_key": state.application_key,
+                    "application_secret": state.application_secret,
+                    "consumer_key": state.consumer_key,
+                  },
+                },
+                "want_more": true,
+              }
+            :
+              {
+                "events": {
+                  "error": {
+                    "code": string(resp.StatusCode),
+                    "id": string(resp.Status),
+                    "message": "GET /auth/time: " + ((size(resp.Body) != 0) ? string(resp.Body) : string(resp.Status)),
+                  },
+                },
+                "want_more": false,
+              }
+          )
+        )
     )
   :
     // Phase B: fetch one page of the account-wide provisioning/activity log. Pagination
@@ -64,8 +155,10 @@ program: |-
     // no per-server fan-out, no time-range filter. Each polling tick starts a fresh sweep
     // from page 1; cursor.page tracks progress only within a sweep and is dropped once the
     // terminal (short) page is reached, so the next tick starts over at page 1 again.
+    // Requests are signed only in legacy mode (cursor.creds present); in OAuth2 mode the
+    // bearer token is added by auth.oauth2.
     {
-      "creds": state.cursor.creds,
+      "creds": state.cursor.?creds.orValue({}),
       "page": int(state.cursor.?page.orValue(1)),
       "ts": int(now) + int(state.cursor.offset),
     }.as(ctx,
@@ -78,24 +171,28 @@ program: |-
         state.with(
           request("GET", reqUrl).with(
             {
-              "Header": {
-                "X-Ovh-Application": [ctx.creds.application_key],
-                "X-Ovh-Consumer": [ctx.creds.consumer_key],
-                "X-Ovh-Timestamp": [string(ctx.ts)],
-                "X-Ovh-Signature": [
-                  "$1$" + bytes(
-                    [
-                      ctx.creds.application_secret,
-                      ctx.creds.consumer_key,
-                      "GET",
-                      reqUrl,
-                      "",
-                      string(ctx.ts),
-                    ].join("+")
-                  ).sha1().hex(),
-                ],
-                "Accept": ["application/json"],
-              },
+              "Header": {"Accept": ["application/json"]}.with(
+                (size(ctx.creds) > 0) ?
+                  {
+                    "X-Ovh-Application": [ctx.creds.application_key],
+                    "X-Ovh-Consumer": [ctx.creds.consumer_key],
+                    "X-Ovh-Timestamp": [string(ctx.ts)],
+                    "X-Ovh-Signature": [
+                      "$1$" + bytes(
+                        [
+                          ctx.creds.application_secret,
+                          ctx.creds.consumer_key,
+                          "GET",
+                          reqUrl,
+                          "",
+                          string(ctx.ts),
+                        ].join("+")
+                      ).sha1().hex(),
+                    ],
+                  }
+                :
+                  {}
+              ),
             }
           ).do_request().as(resp,
             (resp.StatusCode == 200) ?

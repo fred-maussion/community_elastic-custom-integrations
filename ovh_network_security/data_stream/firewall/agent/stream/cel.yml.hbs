@@ -12,65 +12,156 @@ resource.ssl: {{ssl}}
 {{#if http_client_timeout}}
 resource.timeout: {{http_client_timeout}}
 {{/if}}
+{{#contains "oauth2" auth_method}}
+{{#if client_id}}
+{{#if client_secret}}
+{{#if token_url}}
 auth.oauth2:
   client.id: {{client_id}}
   client.secret: {{client_secret}}
   token_url: {{token_url}}
   scopes:
     - all
+{{/if}}
+{{/if}}
+{{/if}}
+{{/contains}}
 resource.url: {{url}}
+state:
+{{#contains "legacy" auth_method}}
+  auth_method: legacy
+{{#if application_key}}
+  application_key: {{application_key}}
+{{/if}}
+{{#if application_secret}}
+  application_secret: {{application_secret}}
+{{/if}}
+{{#if consumer_key}}
+  consumer_key: {{consumer_key}}
+{{/if}}
+{{/contains}}
+{{#contains "oauth2" auth_method}}
+{{#if client_id}}
+{{#if client_secret}}
+{{#if token_url}}
+  oauth2_configured: true
+{{/if}}
+{{/if}}
+{{/if}}
+{{#if application_key}}
+  legacy_key_set: true
+{{/if}}
+{{/contains}}
 redact:
+{{#contains "legacy" auth_method}}
+  fields:
+    - application_secret
+    - consumer_key
+{{/contains}}
+{{#contains "oauth2" auth_method}}
   fields: ~
+{{/contains}}
 program: |-
-  state.with(
-    request("GET", state.url.trim_right("/") + "/ip").do_request().as(resp,
-      (resp.StatusCode == 200) ?
-        {
-          "events": resp.Body.decode_json().map(ip_block,
-            string(ip_block).split("/").join("%2F").as(ip_enc,
-              request("GET", state.url.trim_right("/") + "/ip/" + ip_enc + "/firewall").do_request().as(fw,
-                (fw.StatusCode == 200) ?
-                  fw.Body.decode_json().map(ip_on_firewall,
-                    request("GET", state.url.trim_right("/") + "/ip/" + ip_enc + "/firewall/" + string(ip_on_firewall) + "/rule").do_request().as(rl,
-                      (rl.StatusCode == 200) ?
-                        rl.Body.decode_json().map(seq,
-                          request("GET", state.url.trim_right("/") + "/ip/" + ip_enc + "/firewall/" + string(ip_on_firewall) + "/rule/" + string(int(seq))).do_request().as(d,
-                            (d.StatusCode == 200) ?
-                              {"message": d.Body.decode_json().with({"ip_block": string(ip_block), "ip_on_firewall": string(ip_on_firewall)}).encode_json()}
-                            :
-                              {
-                                "message": {
-                                  "error": {
-                                    "code": string(d.StatusCode),
-                                    "id": string(d.Status),
-                                    "message": "GET /ip/.../firewall/.../rule/" + string(int(seq)) + ": " + ((size(d.Body) != 0) ? string(d.Body) : string(d.Status)),
-                                  },
-                                }.encode_json(),
-                              }
-                          )
-                        )
-                      :
-                        []
-                    )
-                  ).flatten()
-                :
-                  []
-              )
-            )
-          ).flatten(),
-          "want_more": false,
-        }
-      :
+  {
+    "legacy": state.?auth_method.orValue("oauth2") == "legacy",
+    "config_error": (state.?auth_method.orValue("oauth2") == "legacy") ?
+      (
+        (
+          state.?application_key.orValue("") == "" || state.?application_secret.orValue("") == "" ||
+          state.?consumer_key.orValue("") == ""
+        ) ?
+          "auth_method is legacy but application_key, application_secret and consumer_key are not all set"
+        :
+          ""
+      )
+    : state.?oauth2_configured.orValue(false) ? "" : ("auth_method is oauth2 but client_id, client_secret and token_url are not all set" + (state.?legacy_key_set.orValue(false) ? ". An application key is set: to use the legacy method, change Authentication method to Legacy in the integration settings." : "")),
+    "base": string(state.url).trim_right("/"),
+  }.with(
+    (state.?auth_method.orValue("oauth2") == "legacy") ?
+      request("GET", string(state.url).parse_url().as(u, u.Scheme + "://" + u.Host) + "/1.0/auth/time").do_request().as(tr,
+        (tr.StatusCode == 200) ?
+          {"ts": string(int(tr.Body.decode_json())), "time_error": {}}
+        :
+          {
+            "ts": "",
+            "time_error": {
+              "code": string(tr.StatusCode),
+              "id": string(tr.Status),
+              "message": "GET /1.0/auth/time: " + ((size(tr.Body) != 0) ? string(tr.Body) : string(tr.Status)),
+            },
+          }
+      )
+    :
+      {"ts": "", "time_error": {}}
+  ).as(ctx,
+    state.with(
+      (ctx.config_error != "") ?
         {
           "events": {
             "error": {
-              "code": string(resp.StatusCode),
-              "id": string(resp.Status),
-              "message": "GET /ip: " + ((size(resp.Body) != 0) ? string(resp.Body) : string(resp.Status)),
+              "code": "configuration",
+              "id": "invalid_authentication_configuration",
+              "message": ctx.config_error,
             },
           },
           "want_more": false,
         }
+      : (size(ctx.time_error) != 0) ?
+        {"events": {"error": ctx.time_error}, "want_more": false}
+      :
+        request("GET", ctx.base + "/ip").with({"Header": ctx.legacy ? {"X-Ovh-Application": [string(state.application_key)], "X-Ovh-Consumer": [string(state.consumer_key)], "X-Ovh-Timestamp": [ctx.ts], "X-Ovh-Signature": ["$1$" + bytes([string(state.application_secret), string(state.consumer_key), "GET", ctx.base + "/ip", "", ctx.ts].join("+")).sha1().hex()]} : {}}).do_request().as(resp,
+          (resp.StatusCode == 200) ?
+            {
+              "events": ((size(resp.Body) != 0) ? resp.Body.decode_json() : []).map(ip_block,
+                {"ip_block": ip_block, "url": ctx.base + "/ip/" + string(ip_block).split("/").join("%2F") + "/firewall"}
+              ).map(b,
+                {"ip_block": b.ip_block, "url": b.url, "resp": request("GET", b.url).with({"Header": ctx.legacy ? {"X-Ovh-Application": [string(state.application_key)], "X-Ovh-Consumer": [string(state.consumer_key)], "X-Ovh-Timestamp": [ctx.ts], "X-Ovh-Signature": ["$1$" + bytes([string(state.application_secret), string(state.consumer_key), "GET", b.url, "", ctx.ts].join("+")).sha1().hex()]} : {}}).do_request()}
+              ).map(b,
+                (b.resp.StatusCode == 200) ?
+                  ((size(b.resp.Body) != 0) ? b.resp.Body.decode_json() : []).map(ip_on_firewall,
+                    {"ip_block": b.ip_block, "ip_on_firewall": ip_on_firewall, "url": b.url + "/" + string(ip_on_firewall) + "/rule"}
+                  )
+                :
+                  []
+              ).flatten().map(f,
+                {"ip_block": f.ip_block, "ip_on_firewall": f.ip_on_firewall, "url": f.url, "resp": request("GET", f.url).with({"Header": ctx.legacy ? {"X-Ovh-Application": [string(state.application_key)], "X-Ovh-Consumer": [string(state.consumer_key)], "X-Ovh-Timestamp": [ctx.ts], "X-Ovh-Signature": ["$1$" + bytes([string(state.application_secret), string(state.consumer_key), "GET", f.url, "", ctx.ts].join("+")).sha1().hex()]} : {}}).do_request()}
+              ).map(f,
+                (f.resp.StatusCode == 200) ?
+                  ((size(f.resp.Body) != 0) ? f.resp.Body.decode_json() : []).map(seq,
+                    {"ip_block": f.ip_block, "ip_on_firewall": f.ip_on_firewall, "seq": seq, "url": f.url + "/" + string(int(seq))}
+                  )
+                :
+                  []
+              ).flatten().map(d,
+                {"ip_block": d.ip_block, "ip_on_firewall": d.ip_on_firewall, "seq": d.seq, "url": d.url, "resp": request("GET", d.url).with({"Header": ctx.legacy ? {"X-Ovh-Application": [string(state.application_key)], "X-Ovh-Consumer": [string(state.consumer_key)], "X-Ovh-Timestamp": [ctx.ts], "X-Ovh-Signature": ["$1$" + bytes([string(state.application_secret), string(state.consumer_key), "GET", d.url, "", ctx.ts].join("+")).sha1().hex()]} : {}}).do_request()}
+              ).map(d,
+                (d.resp.StatusCode == 200) ?
+                  {"message": ((size(d.resp.Body) != 0) ? d.resp.Body.decode_json() : {}).with({"ip_block": string(d.ip_block), "ip_on_firewall": string(d.ip_on_firewall)}).encode_json()}
+                :
+                  {
+                    "message": {
+                      "error": {
+                        "code": string(d.resp.StatusCode),
+                        "id": string(d.resp.Status),
+                        "message": "GET /ip/.../firewall/.../rule/" + string(int(d.seq)) + ": " + ((size(d.resp.Body) != 0) ? string(d.resp.Body) : string(d.resp.Status)),
+                      },
+                    }.encode_json(),
+                  }
+              ),
+              "want_more": false,
+            }
+          :
+            {
+              "events": {
+                "error": {
+                  "code": string(resp.StatusCode),
+                  "id": string(resp.Status),
+                  "message": "GET /ip: " + ((size(resp.Body) != 0) ? string(resp.Body) : string(resp.Status)),
+                },
+              },
+              "want_more": false,
+            }
+        )
     )
   )
 tags:
