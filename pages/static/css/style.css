@@ -1312,3 +1312,8 @@ body.lightbox-open { overflow: hidden; }
     letter-spacing: 0;
 }
 
+/* Prerequisites taken from the README, in the Installation tab */
+.install-vendor { margin: 1rem 0; padding: 0.25rem 1rem 0.75rem; border: 1px solid var(--border-color); border-left: 3px solid var(--brand-accent); border-radius: 8px; background-color: var(--card-bg); }
+.install-vendor h4 { margin: 0.75rem 0 0.5rem; font-size: 1.05rem; }
+.install-vendor-body > :first-child { margin-top: 0; }
+.install-vendor-body > :last-child { margin-bottom: 0; }

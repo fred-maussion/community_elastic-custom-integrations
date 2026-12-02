@@ -1,7 +1,7 @@
 // README post-processing: make the generated "fields" and "sample event" sections collapsible.
 // Closed by default. Works on the HTML produced by `marked`, two README conventions are handled.
 
-// Turns the Markdown of a README into safe HTML.
+// Turns Markdown into a safe DocumentFragment (or null when the sanitizer is not available).
 // `marked` does not filter anything: a README can contain <script>, onerror="..." handlers, javascript: links, <iframe>...
 // DOMPurify removes all of that and keeps the normal content (headings, tables, code, images, links, <details>).
 // DOMPurify keeps forms, inputs, <style> and inline SVG by default. A README has no use for them and they allow a fake login form or a
@@ -11,6 +11,15 @@ const SANITIZE_OPTIONS = {
     FORBID_ATTR: ['style']
 };
 
+export function markdownToFragment(markdown) {
+    if (typeof DOMPurify === 'undefined' || typeof marked === 'undefined') return null;
+    const wrapper = document.createElement('div');
+    wrapper.innerHTML = DOMPurify.sanitize(marked.parse(markdown), SANITIZE_OPTIONS);
+    const fragment = document.createDocumentFragment();
+    fragment.append(...wrapper.childNodes);
+    return fragment;
+}
+
 // Fail closed: if the sanitizer is not available the README is shown as plain text, never as unfiltered HTML.
 export function renderReadme(root, markdown) {
     root.replaceChildren();
@@ -18,7 +27,8 @@ export function renderReadme(root, markdown) {
     title.textContent = 'README';
     root.append(title);
 
-    if (typeof DOMPurify === 'undefined' || typeof marked === 'undefined') {
+    const fragment = markdownToFragment(markdown);
+    if (!fragment) {
         const note = document.createElement('p');
         note.className = 'install-muted';
         note.textContent = 'The README is shown as plain text because the page could not load the tool that cleans it.';
@@ -27,10 +37,49 @@ export function renderReadme(root, markdown) {
         root.append(note, pre);
         return false;
     }
-    const wrapper = document.createElement('div');
-    wrapper.innerHTML = DOMPurify.sanitize(marked.parse(markdown), SANITIZE_OPTIONS);
-    root.append(...wrapper.childNodes);
+    root.append(fragment);
     return true;
+}
+
+// ---------- prerequisites section of a README ----------
+// The READMEs written with the Elastic template have a section "What do I need to use this integration?", often with a
+// "Vendor prerequisites" sub-section; older or hand-written ones call it "Requirements" or "Prerequisites". Checked on 10 READMEs
+// (2026-12-02): found in 9. The most precise match wins.
+const PREREQUISITE_TITLES = [
+    /^vendor prerequisites$/i,
+    /what do i need/i,
+    /^(requirements|prerequisites)$/i
+];
+
+// Headings of a Markdown text, ignoring the lines inside fenced code blocks
+function markdownHeadings(lines) {
+    const headings = [];
+    let fenced = false;
+    lines.forEach((line, index) => {
+        if (/^\s*(```|~~~)/.test(line)) { fenced = !fenced; return; }
+        if (fenced) return;
+        const match = /^(#{1,6})\s+(.*?)\s*#*\s*$/.exec(line);
+        if (match) headings.push({ index, level: match[1].length, text: match[2] });
+    });
+    return headings;
+}
+
+/**
+ * @returns {{ title: string, markdown: string } | null} the section of the README that lists the prerequisites,
+ *          without its heading, up to the next heading of the same or a higher level.
+ */
+export function findPrerequisites(markdown) {
+    const lines = String(markdown || '').split('\n');
+    const headings = markdownHeadings(lines);
+    for (const pattern of PREREQUISITE_TITLES) {
+        const at = headings.findIndex(h => pattern.test(h.text));
+        if (at === -1) continue;
+        const start = headings[at];
+        const next = headings.slice(at + 1).find(h => h.level <= start.level);
+        const body = lines.slice(start.index + 1, next ? next.index : lines.length).join('\n').trim();
+        if (body) return { title: start.text, markdown: body };
+    }
+    return null;
 }
 
 // Headings such as "log fields", "instance fields", "log sample event", "node sample event".

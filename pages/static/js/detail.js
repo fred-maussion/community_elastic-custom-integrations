@@ -117,7 +117,7 @@ export async function loadIntegrationDetails() {
         detailContainer.append(center);
         detailContainer.insertAdjacentHTML('beforeend', rightSidebarHTML);
 
-        renderInstall(panelInstall, pkg, { onOpenReadme: () => tabs.select('details', { focus: true }) });
+        const install = renderInstall(panelInstall, pkg, { onOpenReadme: () => tabs.select('details', { focus: true }) });
         tabs.select(urlParams.get('tab') || 'details', { updateUrl: false });
 
         // --- Asynchronously Load and Render Content ---
@@ -203,6 +203,7 @@ export async function loadIntegrationDetails() {
                     collapseReadmeSections(readme);
                     enableReadmeZoom(readme);
                 }
+                install.setReadme(text);
             }).catch(() => document.getElementById('readme-content').innerHTML = '');
 
         if (pkg.data_streams && pkg.data_streams.length > 0) {

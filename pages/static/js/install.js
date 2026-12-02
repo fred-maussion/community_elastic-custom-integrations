@@ -6,6 +6,7 @@
 //     Where to add this integration?, Save and continue)
 //   - Fleet settings: xpack.fleet.registryUrl (kibana.yml)
 import { el, copyToClipboard } from './dom.js';
+import { markdownToFragment, findPrerequisites } from './readme.js';
 
 const DOCS_UPLOAD = 'https://www.elastic.co/docs/extend/integrations/upload-new-integration';
 const DOCS_ADD = 'https://www.elastic.co/docs/reference/fleet/add-integration-to-policy';
@@ -50,11 +51,14 @@ export function renderInstall(panel, pkg, { onOpenReadme = () => {} } = {}) {
         'the All privilege for Fleet and Integrations (and for Agent policies if sub-feature privileges are customized). ',
         'The upload API needs integrations-all and fleet-agent-policies-all.'));
     items.push(el('li', {}, el('strong', { text: 'An Elastic Agent ' }), 'enrolled in Fleet, to collect the data.'));
+    // Placeholder for the vendor side. setReadme() replaces it by the prerequisites section of the README when there is one.
     const readmeButton = el('button', { type: 'button', class: 'install-link', text: 'README' });
     readmeButton.addEventListener('click', onOpenReadme);
-    items.push(el('li', {},
+    const vendorItem = el('li', {},
         el('strong', { text: 'Access to the vendor service: ' }),
-        'the account, permissions and credentials it needs are described in the ', readmeButton, ' (Details tab).'));
+        'the account, permissions and credentials it needs are described in the ', readmeButton, ' (Details tab).');
+    items.push(vendorItem);
+    const beforeYouStart = el('ul', { class: 'install-list' }, items);
 
     // --- Install the package ---
     const command = [
@@ -95,7 +99,7 @@ export function renderInstall(panel, pkg, { onOpenReadme = () => {} } = {}) {
     }
 
     panel.replaceChildren(
-        section('Before you start', el('ul', { class: 'install-list' }, items)),
+        section('Before you start', beforeYouStart),
         section('1. Install the package in Kibana',
             el('p', {}, 'Download the package, then upload it with the Fleet API. Use the URL of your Kibana, on Elastic Cloud or self-managed. ',
                 'To authenticate with an API key, send ', el('code', { text: "-H 'Authorization: ApiKey <key>'" }), ' instead of ', el('code', { text: '-u' }), '.'),
@@ -108,4 +112,22 @@ export function renderInstall(panel, pkg, { onOpenReadme = () => {} } = {}) {
             el('p', { class: 'install-muted' }, 'Reference: ', externalLink('Add an integration to an Elastic Agent policy', DOCS_ADD), '.')),
         section('3. Check that data arrives', ...checkChildren)
     );
+
+    return {
+        // Called with the README text once it is loaded (never called when the README cannot be loaded: the placeholder stays).
+        setReadme(markdown) {
+            const found = findPrerequisites(markdown);
+            const fragment = found ? markdownToFragment(found.markdown) : null;
+            if (!found || !fragment) return false;
+            vendorItem.remove();
+            const body = el('div', { class: 'readme-container install-vendor-body' });
+            body.append(fragment);
+            beforeYouStart.after(el('div', { class: 'install-vendor' },
+                el('h4', { text: 'On the vendor side' }),
+                body,
+                el('p', { class: 'install-muted' }, 'Taken from the section "', found.title, '" of the ',
+                    el('button', { type: 'button', class: 'install-link', text: 'README', onclick: onOpenReadme }), '.')));
+            return true;
+        }
+    };
 }
