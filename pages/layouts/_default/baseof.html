@@ -18,7 +18,11 @@
     <!-- Link to our new stylesheet -->
     <link rel="stylesheet" href="/css/style.css">
 
-    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <!-- Markdown rendering for package READMEs. Pinned to an exact version with an SRI hash:
+         15.0.12 is what the unpinned URL resolved to (marked.min.js does not exist from v16 on). -->
+    <script src="https://cdn.jsdelivr.net/npm/marked@15.0.12/marked.min.js"
+            integrity="sha384-948ahk4ZmxYVYOc+rxN1H2gM1EJ2Duhp7uHtZ4WSLkV4Vtx5MUqnV+l7u9B+jFv+"
+            crossorigin="anonymous"></script>
     <link rel="shortcut icon" type="image/png" href="/images/favicon.png">
 
     <!-- NEW: Elastic RUM Agent -->
@@ -37,15 +41,11 @@
                 </script>
             {{ end }}
         {{ end }}
-    </head>
-    
-    <!-- NEW: Global JS variable for the site's base URL -->
+
+    <!-- Global JS variable for the site's base URL -->
     <script>
         const SITE_BASE_URL = "{{ .Site.BaseURL }}";
     </script>
-
-    <!-- NEW: Add Marked.js library for Markdown rendering -->
-    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
 </head>
 <body>
     <header>
@@ -87,7 +87,7 @@
         <!-- You can style this later in style.css if you want -->
     </footer>
 
-    <!-- Your app.js file, deferred to ensure RUM agent loads first -->
-    <script src="/js/app.js" defer></script>
+    <!-- ES module entry point. Modules are deferred, so the RUM agent in the head still loads first. -->
+    <script type="module" src="/js/main.js"></script>
 </body>
 </html>
