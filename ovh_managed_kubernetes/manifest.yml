@@ -1,7 +1,7 @@
 format_version: "3.4.2"
 name: ovh_managed_kubernetes
 title: "OVHcloud Managed Kubernetes"
-version: 1.0.0
+version: 1.0.1
 source:
   license: "Apache-2.0"
 description: "Monitor OVHcloud Managed Kubernetes clusters, node pools, nodes, and audit logs via the OVHcloud REST API."
@@ -9,6 +9,7 @@ type: integration
 categories:
   - security
   - infrastructure
+  - cloud
 conditions:
   kibana:
     version: "^8.19.0 || ^9.1.0"

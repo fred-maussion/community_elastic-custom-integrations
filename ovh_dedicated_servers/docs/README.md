@@ -543,8 +543,6 @@ An example event for `backup_acl` looks as following:
 
 
 
-### Data streams using ILM policies
-
 
 
 
