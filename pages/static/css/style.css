@@ -80,9 +80,9 @@ header {
     --sticky-offset: 0px;
 }
 
-/* The header (with the search bar) stays visible while scrolling. Not on phones: it stacks
-   on several lines there and would take too much of the screen. */
-@media (min-width: 769px) {
+/* The header (with the search bar) stays visible while scrolling. Below 1000px its controls wrap
+   on a second row (and on several rows on phones), so it would take too much of the screen. */
+@media (min-width: 1000px) {
     :root {
         --sticky-offset: var(--header-height, 0px);
     }
@@ -908,3 +908,123 @@ input:checked + .slider:before {
 }
 .readme-collapsible > table th:first-child,
 .readme-collapsible > table td:first-child { width: 28%; }
+
+
+/* =====================================================================
+   Responsive layout and square cards
+   ===================================================================== */
+
+/* --- Square cards (browse grid and home carousels) ---
+   The card is a size container: the description gives way first when the square is small. */
+.integration-card {
+    aspect-ratio: 1 / 1;
+    padding: 1rem;
+    overflow: hidden; /* keeps the square whatever the content */
+    container-type: inline-size;
+    min-width: 0;
+}
+.integration-card-header { gap: 0.75rem; margin-bottom: 0.6rem; flex-shrink: 0; }
+.integration-icon { width: 40px; height: 40px; }
+.integration-card h3 {
+    font-size: 1.05rem;
+    line-height: 1.25;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+}
+.integration-version {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.5rem;
+    margin: 0 0 0.5rem;
+    flex-shrink: 0;
+}
+.integration-version .owner-badge { margin-left: 0; }
+.integration-desc {
+    flex: 0 1 auto; /* exactly the clamped lines, the spare room goes above the button */
+    min-height: 0;
+    margin: 0 0 0.75rem;
+    font-size: 0.9rem;
+    line-height: 1.4;
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+}
+.btn-details { flex-shrink: 0; margin-top: auto; padding: 0.45rem 0.75rem; }
+@container (max-width: 186px) { .integration-desc { -webkit-line-clamp: 2; } }
+@container (max-width: 166px) { .integration-desc { -webkit-line-clamp: 1; } }
+@container (max-width: 146px) { .integration-desc { display: none; } }
+
+/* --- Grid: as many columns as fit --- */
+.integration-grid {
+    grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+    gap: 1.25rem;
+}
+
+/* --- Use the width of large screens: wider container, more cards per carousel --- */
+@media (min-width: 1500px) {
+    .container,
+    header nav { max-width: 1440px; }
+    .horizontal-list .integration-card { width: 16.666%; } /* 6 across */
+}
+@media (min-width: 1900px) {
+    .container,
+    header nav { max-width: 1760px; }
+    .horizontal-list .integration-card { width: 14.285%; } /* 7 across */
+}
+
+/* --- Header: controls wrap instead of overflowing --- */
+header nav { flex-wrap: wrap; gap: 0.75rem 1.5rem; }
+.header-controls { flex-wrap: wrap; justify-content: flex-end; gap: 0.75rem 1rem; }
+.toggle-control { margin-right: 0; }
+.carousel-header { flex-wrap: wrap; gap: 0.5rem 1rem; }
+.pagination-controls { flex-wrap: wrap; justify-content: center; }
+@media (max-width: 768px) {
+    .header-controls { width: 100%; justify-content: center; }
+    header nav form { flex: 1 1 200px; }
+    header nav input[type="search"] { min-width: 0; width: 100%; flex: 1; }
+}
+@media (max-width: 480px) {
+    /* the controls are stacked in a column here: a flex-basis would become a height */
+    header nav form { flex: 0 0 auto; }
+}
+
+/* --- Browse page: the filters move above the grid on narrow screens --- */
+#text-filter { box-sizing: border-box; }
+.browse-container { grid-template-columns: 250px minmax(0, 1fr); }
+@media (max-width: 900px) {
+    .browse-container { grid-template-columns: minmax(0, 1fr); }
+    .browse-sidebar { position: static; max-height: none; overflow: visible; }
+    .owner-filter-group,
+    #type-filters { flex-direction: row; flex-wrap: wrap; }
+    .owner-filter-group label,
+    #type-filters label { padding: 0.4rem 0.9rem; }
+    .category-filter-list { max-height: 12rem; }
+}
+
+/* --- Detail page --- */
+.three-column-layout { grid-template-columns: 275px minmax(0, 1fr) 275px; }
+.detail-left-sidebar, .detail-center-content, .detail-right-sidebar { min-width: 0; }
+/* width: 100% on the stacked sidebars must include their padding and border */
+.detail-left-sidebar, .detail-right-sidebar { box-sizing: border-box; }
+@media (max-width: 1200px) {
+    .three-column-layout { grid-template-columns: 220px minmax(0, 1fr) 220px; }
+}
+@media (max-width: 1024px) {
+    .three-column-layout { grid-template-columns: minmax(0, 1fr); }
+}
+.readme-container img { max-width: 100%; height: auto; }
+.readme-container > table { display: block; max-width: 100%; overflow-x: auto; }
+.readme-container pre { max-width: 100%; }
+/* Long URLs in inline code and links must wrap instead of widening the page (code blocks keep scrolling) */
+.readme-container :not(pre) > code,
+.readme-container a { overflow-wrap: anywhere; }
+
+/* --- Small phones --- */
+@media (max-width: 480px) {
+    h1 { font-size: 1.75rem; }
+    h2 { font-size: 1.4rem; }
+}
