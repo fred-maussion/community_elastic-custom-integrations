@@ -1319,7 +1319,7 @@ body.lightbox-open { overflow: hidden; }
 .install-vendor-body > :last-child { margin-bottom: 0; }
 
 /* Sub-category chips above the results (children of the selected category), like Kibana */
-.subcategories { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin: 0 0 1.25rem; }
+.subcategories { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin: 0 0 1rem; }
 .subcategories[hidden] { display: none; }
 .subcat-label { color: var(--text-secondary); font-size: 0.9rem; margin-right: 0.25rem; }
 .subcat-chip {
@@ -1333,3 +1333,5 @@ body.lightbox-open { overflow: hidden; }
 .subcat-chip:focus-visible { outline: 2px solid var(--brand-accent); outline-offset: 2px; }
 .subcat-count { color: var(--text-secondary); font-size: 0.8rem; font-variant-numeric: tabular-nums; }
 .subcat-chip[aria-pressed="true"] .subcat-count { color: #DBEAFE; }
+/* With chips between the title and the count, the count no longer needs to be pulled up under the title */
+.subcategories:not([hidden]) + .browse-count { margin-top: 0; }
