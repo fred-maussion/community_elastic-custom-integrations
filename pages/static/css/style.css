@@ -761,28 +761,6 @@ input:checked + .slider:before {
     }
 }
 
-/* For very small mobile devices */
-@media (max-width: 480px) {
-    .horizontal-list .integration-card {
-        width: 80%; /* Show ~1 card */
-        margin-right: 1rem;
-    }
-
-    .header-controls {
-        flex-direction: column;
-        width: 100%;
-        gap: 1rem;
-    }
-
-    header nav form, .filter-container {
-        width: 100%;
-    }
-
-    header nav input[type="search"] {
-        min-width: 0;
-        width: 100%;
-    }
-}
 
 /* --- README Styles --- */
 .readme-container h3, .readme-container h4 {
@@ -988,10 +966,6 @@ header nav { flex-wrap: wrap; gap: 0.75rem 1.5rem; }
     header nav form { flex: 1 1 200px; }
     header nav input[type="search"] { min-width: 0; width: 100%; flex: 1; }
 }
-@media (max-width: 480px) {
-    /* the controls are stacked in a column here: a flex-basis would become a height */
-    header nav form { flex: 0 0 auto; }
-}
 
 /* --- Browse page: the filters move above the grid on narrow screens --- */
 #text-filter { box-sizing: border-box; }
@@ -1024,11 +998,6 @@ header nav { flex-wrap: wrap; gap: 0.75rem 1.5rem; }
 .readme-container :not(pre) > code,
 .readme-container a { overflow-wrap: anywhere; }
 
-/* --- Small phones --- */
-@media (max-width: 480px) {
-    h1 { font-size: 1.75rem; }
-    h2 { font-size: 1.4rem; }
-}
 
 
 /* =====================================================================
@@ -1127,11 +1096,6 @@ body.lightbox-open { overflow: hidden; }
 }
 .lightbox-prev { left: 0.75rem; }
 .lightbox-next { right: 0.75rem; }
-/* On phones the arrows sit beside the caption instead of covering the image */
-@media (max-width: 700px) {
-    .lightbox-nav { top: auto; bottom: 0.75rem; transform: none; width: 48px; height: 48px; }
-    .lightbox-caption { padding-left: 4.25rem; padding-right: 4.25rem; min-height: 3.5rem; }
-}
 .lightbox-nav:disabled { opacity: 0.3; cursor: not-allowed; }
 .lightbox [hidden] { display: none !important; }
 
@@ -1348,3 +1312,14 @@ body.lightbox-open { overflow: hidden; }
 }
 .detail-category:hover { background-color: #374151; border-color: #4B5563; color: var(--text-primary); text-decoration: none; }
 .detail-category:focus-visible { outline: 2px solid var(--brand-accent); outline-offset: 2px; }
+
+/* --- Footer credits (issue #44) --- */
+.site-footer {
+    margin-top: 3rem;
+    padding: 1.25rem 1rem;
+    border-top: 1px solid var(--border-color);
+    color: var(--text-secondary);
+    font-size: 0.85rem;
+    text-align: center;
+}
+.site-footer p { margin: 0; }
