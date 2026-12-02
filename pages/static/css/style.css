@@ -1,3 +1,14 @@
+/* --- Unofficial project banner (every page, above the header) --- */
+.site-banner {
+    background-color: var(--card-bg);
+    border-bottom: 1px solid var(--border-color);
+    color: var(--text-secondary);
+    font-size: 0.85rem;
+    line-height: 1.4;
+    padding: 0.4rem 1rem;
+    text-align: center;
+}
+
 /* --- Global Styles --- */
 :root {
     --dark-bg: #111827; /* Dark blue-grey background */
@@ -62,6 +73,29 @@ h2 { font-size: 1.75rem; }
 header {
     background-color: var(--card-bg);
     border-bottom: 1px solid var(--border-color);
+}
+
+/* Offset for sticky elements below the header. 0 where the header is not sticky. */
+:root {
+    --sticky-offset: 0px;
+}
+
+/* The header (with the search bar) stays visible while scrolling. Below 1024px its controls wrap
+   on a second row (and on several rows on phones), so it would take too much of the screen. */
+@media (min-width: 1024px) {
+    :root {
+        --sticky-offset: var(--header-height, 0px);
+    }
+    header {
+        position: sticky;
+        top: 0;
+        z-index: 100;
+    }
+}
+
+/* Targets of scrollIntoView (pagination) must not end up under the sticky header */
+#browse-title {
+    scroll-margin-top: calc(var(--sticky-offset) + 1rem);
 }
 
 header nav {
@@ -367,7 +401,7 @@ input:checked + .slider:before {
 
 .detail-left-sidebar {
     position: sticky;
-    top: 2rem;
+    top: calc(var(--sticky-offset) + 2rem);
     background-color: var(--card-bg);
     border: 1px solid var(--border-color);
     border-radius: 8px;
@@ -407,7 +441,7 @@ input:checked + .slider:before {
 
 .detail-right-sidebar {
     position: sticky;
-    top: 2rem;
+    top: calc(var(--sticky-offset) + 2rem);
 }
 
 .detail-right-sidebar h3 {
@@ -574,7 +608,10 @@ input:checked + .slider:before {
 
 .browse-sidebar {
     position: sticky;
-    top: 2rem;
+    top: calc(var(--sticky-offset) + 2rem);
+    /* Taller than the screen (58 categories): scroll inside, below the sticky header */
+    max-height: calc(100vh - var(--sticky-offset) - 3rem);
+    overflow-y: auto;
 }
 
 .filter-group {
@@ -823,3 +860,310 @@ input:checked + .slider:before {
     padding: 0 0.25rem;
 }
 /* --- END NEW STYLES --- */
+
+/* --- Owner tag on integration cards --- */
+.owner-badge {
+    display: inline-block;
+    margin-left: 0.6rem;
+    padding: 0.1rem 0.55rem;
+    border: 1px solid;
+    border-radius: 999px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    vertical-align: middle;
+}
+.owner-elastic   { color: #93C5FD; border-color: #1E40AF; background-color: rgba(30, 64, 175, 0.2); }
+.owner-partner   { color: #C4B5FD; border-color: #5B21B6; background-color: rgba(91, 33, 182, 0.2); }
+.owner-community { color: #6EE7B7; border-color: #047857; background-color: rgba(4, 120, 87, 0.2); }
+
+/* --- Collapsible README sections (fields, sample event) --- */
+.readme-collapsible {
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    margin: 1rem 0;
+    background-color: var(--card-bg);
+    overflow-x: auto; /* a wide fields table scrolls inside the box */
+}
+.readme-collapsible > summary {
+    cursor: pointer;
+    padding: 0.7rem 1rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    list-style-position: inside;
+}
+.readme-collapsible > summary:hover { color: var(--brand-accent); }
+.readme-collapsible[open] > summary { border-bottom: 1px solid var(--border-color); }
+.readme-collapsible > :not(summary) { margin-left: 1rem; margin-right: 1rem; }
+.readme-collapsible > :last-child { margin-bottom: 1rem; }
+.readme-collapsible > table { width: calc(100% - 2rem); table-layout: fixed; border-collapse: collapse; }
+.readme-collapsible > table th,
+.readme-collapsible > table td {
+    text-align: left;
+    vertical-align: top;
+    padding: 0.35rem 0.5rem;
+    overflow-wrap: anywhere;
+    border-bottom: 1px solid var(--border-color);
+}
+.readme-collapsible > table th:first-child,
+.readme-collapsible > table td:first-child { width: 28%; }
+
+
+/* =====================================================================
+   Responsive layout and square cards
+   ===================================================================== */
+
+/* --- Square cards (browse grid and home carousels) ---
+   The card is a size container: the description gives way first when the square is small. */
+.integration-card {
+    aspect-ratio: 1 / 1;
+    padding: 1rem;
+    overflow: hidden; /* keeps the square whatever the content */
+    container-type: inline-size;
+    min-width: 0;
+}
+.integration-card-header { gap: 0.75rem; margin-bottom: 0.6rem; flex-shrink: 0; }
+.integration-icon { width: 40px; height: 40px; }
+.integration-card h3 {
+    font-size: 1.05rem;
+    line-height: 1.25;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+}
+.integration-version {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.5rem;
+    margin: 0 0 0.5rem;
+    flex-shrink: 0;
+}
+.integration-version .owner-badge { margin-left: 0; }
+.integration-desc {
+    flex: 0 1 auto; /* exactly the clamped lines, the spare room goes above the button */
+    min-height: 0;
+    margin: 0 0 0.75rem;
+    font-size: 0.9rem;
+    line-height: 1.4;
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+}
+.btn-details { flex-shrink: 0; margin-top: auto; padding: 0.45rem 0.75rem; }
+@container (max-width: 186px) { .integration-desc { -webkit-line-clamp: 2; } }
+@container (max-width: 166px) { .integration-desc { -webkit-line-clamp: 1; } }
+@container (max-width: 146px) { .integration-desc { display: none; } }
+
+/* --- Grid: as many columns as fit --- */
+.integration-grid {
+    grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+    gap: 1.25rem;
+}
+
+/* --- Use the width of large screens: wider container, more cards per carousel --- */
+@media (min-width: 1500px) {
+    .container,
+    header nav { max-width: 1440px; }
+    .horizontal-list .integration-card { width: 16.666%; } /* 6 across */
+}
+@media (min-width: 1900px) {
+    .container,
+    header nav { max-width: 1760px; }
+    .horizontal-list .integration-card { width: 14.285%; } /* 7 across */
+}
+
+/* --- Header: controls wrap instead of overflowing --- */
+header nav { flex-wrap: wrap; gap: 0.75rem 1.5rem; }
+.header-controls { flex-wrap: wrap; justify-content: flex-end; gap: 0.75rem 1rem; }
+.toggle-control { margin-right: 0; }
+.carousel-header { flex-wrap: wrap; gap: 0.5rem 1rem; }
+.pagination-controls { flex-wrap: wrap; justify-content: center; }
+@media (max-width: 768px) {
+    .header-controls { width: 100%; justify-content: center; }
+    header nav form { flex: 1 1 200px; }
+    header nav input[type="search"] { min-width: 0; width: 100%; flex: 1; }
+}
+@media (max-width: 480px) {
+    /* the controls are stacked in a column here: a flex-basis would become a height */
+    header nav form { flex: 0 0 auto; }
+}
+
+/* --- Browse page: the filters move above the grid on narrow screens --- */
+#text-filter { box-sizing: border-box; }
+.browse-container { grid-template-columns: 250px minmax(0, 1fr); }
+@media (max-width: 900px) {
+    .browse-container { grid-template-columns: minmax(0, 1fr); }
+    .browse-sidebar { position: static; max-height: none; overflow: visible; }
+    .owner-filter-group,
+    #type-filters { flex-direction: row; flex-wrap: wrap; }
+    .owner-filter-group label,
+    #type-filters label { padding: 0.4rem 0.9rem; }
+    .category-filter-list { max-height: 12rem; }
+}
+
+/* --- Detail page --- */
+.three-column-layout { grid-template-columns: 275px minmax(0, 1fr) 275px; }
+.detail-left-sidebar, .detail-center-content, .detail-right-sidebar { min-width: 0; }
+/* width: 100% on the stacked sidebars must include their padding and border */
+.detail-left-sidebar, .detail-right-sidebar { box-sizing: border-box; }
+@media (max-width: 1200px) {
+    .three-column-layout { grid-template-columns: 220px minmax(0, 1fr) 220px; }
+}
+@media (max-width: 1024px) {
+    .three-column-layout { grid-template-columns: minmax(0, 1fr); }
+}
+.readme-container img { max-width: 100%; height: auto; }
+.readme-container > table { display: block; max-width: 100%; overflow-x: auto; }
+.readme-container pre { max-width: 100%; }
+/* Long URLs in inline code and links must wrap instead of widening the page (code blocks keep scrolling) */
+.readme-container :not(pre) > code,
+.readme-container a { overflow-wrap: anywhere; }
+
+/* --- Small phones --- */
+@media (max-width: 480px) {
+    h1 { font-size: 1.75rem; }
+    h2 { font-size: 1.4rem; }
+}
+
+
+/* =====================================================================
+   Image zoom (lightbox): screenshots of the sidebar and images of the README
+   ===================================================================== */
+.zoomable { cursor: zoom-in; }
+.screenshot-carousel-track img.zoomable:focus-visible,
+.readme-container img.zoomable:focus-visible {
+    outline: 2px solid var(--brand-accent);
+    outline-offset: 2px;
+}
+body.lightbox-open { overflow: hidden; }
+
+.lightbox {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background-color: rgba(8, 12, 20, 0.99);
+    color: var(--text-primary);
+}
+.lightbox[open] { display: flex; flex-direction: column; }
+.lightbox::backdrop { background-color: rgba(0, 0, 0, 0.7); }
+
+.lightbox-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex: 0 0 auto;
+    padding: 0.6rem 0.9rem;
+}
+.lightbox-counter { margin-right: auto; color: var(--text-secondary); font-size: 0.9rem; }
+.lightbox-btn,
+.lightbox-nav {
+    background-color: var(--card-bg);
+    border: 1px solid var(--border-color);
+    color: var(--text-primary);
+    border-radius: 6px;
+    cursor: pointer;
+    font-family: inherit;
+}
+.lightbox-btn:hover:not(:disabled),
+.lightbox-nav:hover:not(:disabled) { background-color: #374151; }
+.lightbox-btn:focus-visible,
+.lightbox-nav:focus-visible { outline: 2px solid var(--brand-accent); outline-offset: 2px; }
+.lightbox-zoom { padding: 0.4rem 0.8rem; font-size: 0.95rem; min-height: 44px; }
+.lightbox-close { min-width: 44px; min-height: 44px; font-size: 1.8rem; line-height: 1; padding: 0 0.7rem; }
+
+.lightbox-stage {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 1rem;
+}
+.lightbox-img {
+    display: block;
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    background-color: white;
+}
+.lightbox-stage[data-zoomable="true"] .lightbox-img { cursor: zoom-in; }
+.lightbox-stage.is-zoomed { display: block; cursor: grab; }
+.lightbox-stage.is-zoomed .lightbox-img { max-width: none; max-height: none; margin: 0 auto; cursor: grab; }
+.lightbox-stage.is-zoomed:active,
+.lightbox-stage.is-zoomed:active .lightbox-img { cursor: grabbing; }
+
+.lightbox-caption {
+    flex: 0 0 auto;
+    margin: 0;
+    padding: 0.6rem 1rem 1rem;
+    max-height: 6rem;
+    overflow-y: auto;
+    text-align: center;
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+    line-height: 1.4;
+}
+
+.lightbox-nav {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 44px;
+    height: 64px;
+    font-size: 2rem;
+    line-height: 1;
+}
+.lightbox-prev { left: 0.75rem; }
+.lightbox-next { right: 0.75rem; }
+/* On phones the arrows sit beside the caption instead of covering the image */
+@media (max-width: 700px) {
+    .lightbox-nav { top: auto; bottom: 0.75rem; transform: none; width: 48px; height: 48px; }
+    .lightbox-caption { padding-left: 4.25rem; padding-right: 4.25rem; min-height: 3.5rem; }
+}
+.lightbox-nav:disabled { opacity: 0.3; cursor: not-allowed; }
+.lightbox [hidden] { display: none !important; }
+
+
+/* --- Instant tooltip on integration cards (full name and description) --- */
+.card-tooltip {
+    position: fixed;
+    z-index: 300;
+    max-width: 340px;
+    padding: 0.7rem 0.9rem;
+    background-color: #1E40AF;           /* a clear blue, not the bright accent blue */
+    border: 1px solid #60A5FA;
+    border-radius: 8px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+    color: #FFFFFF;
+    font-size: 0.9rem;
+    line-height: 1.45;
+    pointer-events: none; /* never steals the hover from the card */
+}
+.card-tooltip-title { display: block; font-size: 1rem; font-weight: 600; color: #FFFFFF; }
+.card-tooltip-desc { display: block; margin-top: 0.35rem; color: #DBEAFE; }
+.card-tooltip[hidden] { display: none; }
+
+/* Arrow pointing at the card: down when the tooltip is above it, up when it is below */
+.card-tooltip::after {
+    content: '';
+    position: absolute;
+    left: var(--arrow-x, 50%);
+    width: 12px;
+    height: 12px;
+    background-color: #1E40AF;
+    border: 1px solid #60A5FA;
+    transform: translateX(-50%) rotate(45deg);
+}
+.card-tooltip[data-placement="above"]::after { bottom: -7px; border-top: 0; border-left: 0; }
+.card-tooltip[data-placement="below"]::after { top: -7px; border-bottom: 0; border-right: 0; }
