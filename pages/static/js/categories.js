@@ -5,7 +5,10 @@
 
 // Categories left out of the site (owner's decisions 2026-12-02), with their children. They have 1 to 5 packages each.
 // The only manual rule of the category code: add an id here to hide a category.
-const HIDDEN_CATEGORIES = new Set(['enterprise_search', 'config_management', 'crm', 'ticketing', 'infrastructure']);
+const HIDDEN_CATEGORIES = new Set([
+    'enterprise_search', 'config_management', 'crm', 'ticketing', 'infrastructure',
+    'aws', 'azure', 'google_cloud', 'custom'   // the cloud providers and Custom (with its child Custom Logs) are left out too
+]);
 
 const humanize = id => {
     const text = String(id).replace(/_/g, ' ');
