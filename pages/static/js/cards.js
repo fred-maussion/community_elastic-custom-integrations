@@ -33,7 +33,7 @@ export function getAbsoluteIconUrl(icons) {
 // Owner tag shown on every card. Packages whose owner has no type get no tag.
 const OWNER_LABELS = { elastic: 'Elastic', partner: 'Partner', community: 'Community' };
 
-function ownerBadge(pkg) {
+export function ownerBadge(pkg) {
     const type = pkg.owner && pkg.owner.type;
     if (!Object.prototype.hasOwnProperty.call(OWNER_LABELS, type)) return '';
     return `<span class="owner-badge owner-${type}" title="Owner: ${OWNER_LABELS[type]}">${OWNER_LABELS[type]}</span>`;

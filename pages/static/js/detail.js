@@ -1,5 +1,5 @@
 // Integration detail page.
-import { getAbsoluteIconUrl } from './cards.js';
+import { getAbsoluteIconUrl, ownerBadge } from './cards.js';
 import { parseApiResponse, buildSearchUrl } from './registry.js';
 import { collapseReadmeSections } from './readme.js';
 // `marked` is a global provided by the pinned CDN script in baseof.html.
@@ -48,7 +48,7 @@ export async function loadIntegrationDetails() {
             <aside class="detail-left-sidebar">
                 <img src="${getAbsoluteIconUrl(pkg.icons)}" alt="${pkg.name} logo" class="detail-icon" onerror="this.style.display='none'">
                 <h1>${pkg.title || pkg.name}</h1>
-                <p class="version-display">v${pkg.version}</p>
+                <p class="version-display">v${pkg.version}${ownerBadge(pkg)}</p>
                 <p>${pkg.description}</p>
                 <a href="${EPR_URL}/epr/${pkg.name}/${pkg.name}-${pkg.version}.zip" class="btn-download" download>Download</a>
             </aside>
