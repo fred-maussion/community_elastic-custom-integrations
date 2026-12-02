@@ -1323,3 +1323,54 @@ body.lightbox-open { overflow: hidden; }
     text-align: center;
 }
 .site-footer p { margin: 0; }
+
+/* --- Home hero: description on the left, isometric tiles of real integration logos on the right --- */
+.hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 2rem;
+    padding: 2rem 0 1rem;
+}
+.hero-text h1 { font-size: 2.6rem; line-height: 1.15; margin: 0 0 1rem; border-bottom: none; padding-bottom: 0; }
+.hero-text p { color: var(--text-secondary); font-size: 1.1rem; line-height: 1.55; margin: 0 0 1.5rem; max-width: 36rem; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+.hero-btn {
+    display: inline-block;
+    padding: 0.65rem 1.25rem;
+    border: 1px solid var(--brand-accent);
+    border-radius: 6px;
+    color: var(--text-primary);
+    font-weight: 600;
+}
+.hero-btn:hover { background-color: var(--card-bg); text-decoration: none; color: var(--text-primary); }
+.hero-btn-primary { background-color: var(--brand-accent); }
+.hero-btn-primary:hover { background-color: var(--brand-accent-hover); }
+
+.hero-art { position: relative; height: 420px; }
+.hero-plane {
+    position: absolute;
+    top: 50%; left: 50%;
+    width: 320px; height: 320px;
+    border-radius: 22px;
+    transform: translate(-50%, -50%) rotateX(58deg) rotateZ(-45deg);
+}
+.hero-plane-back {
+    margin-top: 60px;
+    background: linear-gradient(135deg, #1E3A8A, #0E7490);
+    box-shadow: 0 30px 40px rgba(0, 0, 0, 0.45);
+}
+.hero-plane-front {
+    margin-top: 0;
+    padding: 22px;
+    background: linear-gradient(135deg, #2563EB, #22D3EE);
+    box-sizing: border-box;
+}
+.hero-tiles { display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); gap: 12px; width: 100%; height: 100%; }
+.hero-tile {
+    display: flex; align-items: center; justify-content: center;
+    background: #F9FAFB;
+    border-radius: 10px;
+    box-shadow: 4px 4px 0 rgba(15, 23, 42, 0.35), 10px 10px 14px rgba(0, 0, 0, 0.3);
+}
+.hero-tile img { width: 62%; height: 62%; object-fit: contain; }
