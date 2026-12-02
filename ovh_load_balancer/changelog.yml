@@ -8,7 +8,7 @@
   changes:
     - description: Replace the package logo with the current OVHcloud brand icon (SVG).
       type: enhancement
-      link: https://github.com/fred-maussion/community_elastic-custom-integrations/pull/133
+      link: https://github.com/fred-maussion/community_elastic-custom-integrations/pull/131
 - version: "0.1.0"
   changes:
     - description: Initial release of OVHcloud Load Balancer integration with HAProxy access log collection via LDP OpenSearch API.
