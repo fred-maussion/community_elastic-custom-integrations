@@ -1,0 +1,114 @@
+# Mock for the OAuth2 (IAM service account, client credentials) authentication mode.
+# The data endpoints only answer requests carrying the bearer token returned by the token endpoint;
+# everything else ends in the 401 catch-all, so a program that forgets the token fails the test.
+rules:
+  # OAuth2 token endpoint -- returns a test access token
+  - path: /auth/oauth2/token
+    methods: ['POST']
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - 'application/json'
+        body: '{"access_token":"test-token","token_type":"Bearer","expires_in":3600,"scope":"all"}'
+  # List owned dedicated servers -- no pagination, no query params.
+  - path: /dedicated/server
+    methods: ['GET']
+    request_headers:
+      Authorization:
+        - 'Bearer test-token'
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - 'application/json'
+        body: |-
+          ["ns-example1.ip-192-0-2.example","ns-example2.ip-192-0-2.example"]
+  # Task ID list for server 1 -- 2 ids on the first request (round 1), 3 ids with a new task from
+  # the second request on (round 2, cursor-persisted resume; {{ .req_num }} counts this rule's requests).
+  # Dedup is keyed on task ID, so re-listing already-seen ids is a no-op and the number of
+  # documents is the same however many 2s rounds the system test runs.
+  - path: /dedicated/server/ns-example1.ip-192-0-2.example/task
+    methods: ['GET']
+    request_headers:
+      Authorization:
+        - 'Bearer test-token'
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - 'application/json'
+        body: '{{ if eq .req_num 1 }}[1001,1002]{{ else }}[1001,1002,1003]{{ end }}'
+  # Task ID list for server 2 -- static, single task.
+  - path: /dedicated/server/ns-example2.ip-192-0-2.example/task
+    methods: ['GET']
+    request_headers:
+      Authorization:
+        - 'Bearer test-token'
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - 'application/json'
+        body: '[2001]'
+  # Task detail: server 1 / task 1001 -- done reinstall.
+  - path: /dedicated/server/ns-example1.ip-192-0-2.example/task/1001
+    methods: ['GET']
+    request_headers:
+      Authorization:
+        - 'Bearer test-token'
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - 'application/json'
+        body: |-
+          {"taskId":1001,"function":"reinstallServer","status":"done","comment":"Reinstall using template debian12_64","note":null,"startDate":"2026-07-10T09:12:03+02:00","lastUpdate":"2026-07-10T09:24:47+02:00","doneDate":"2026-07-10T09:24:47+02:00","needSchedule":false,"plannedInterventionId":null,"changeUuid":"3fa4c1b2-9e6a-4d8b-8c9e-example00001","ticketReference":null,"tags":[{"key":"template","value":"debian12_64"},{"key":"sshKeyName","value":"example-key"}]}
+  # Task detail: server 1 / task 1002 -- in-progress firewall change, nullable fields absent/empty.
+  - path: /dedicated/server/ns-example1.ip-192-0-2.example/task/1002
+    methods: ['GET']
+    request_headers:
+      Authorization:
+        - 'Bearer test-token'
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - 'application/json'
+        body: |-
+          {"taskId":1002,"function":"firewallEnable","status":"doing","comment":null,"note":null,"startDate":"2026-07-10T10:00:00+02:00","lastUpdate":"2026-07-10T10:00:05+02:00","doneDate":null,"needSchedule":false,"plannedInterventionId":null,"changeUuid":null,"ticketReference":null,"tags":[]}
+  # Task detail: server 1 / task 1003 -- new task appearing on the cursor-resume round.
+  - path: /dedicated/server/ns-example1.ip-192-0-2.example/task/1003
+    methods: ['GET']
+    request_headers:
+      Authorization:
+        - 'Bearer test-token'
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - 'application/json'
+        body: |-
+          {"taskId":1003,"function":"hardware_update","status":"todo","comment":"RAM replacement required following hardware diagnostic","note":"Customer must confirm a backup was performed before scheduling","startDate":"2026-07-10T10:30:00+02:00","lastUpdate":"2026-07-10T10:30:00+02:00","doneDate":null,"needSchedule":true,"plannedInterventionId":987654,"changeUuid":null,"ticketReference":"TICKET-EXAMPLE-000123","tags":[]}
+  # Task detail: server 2 / task 2001 -- done IPMI access request.
+  - path: /dedicated/server/ns-example2.ip-192-0-2.example/task/2001
+    methods: ['GET']
+    request_headers:
+      Authorization:
+        - 'Bearer test-token'
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - 'application/json'
+        body: |-
+          {"taskId":2001,"function":"ipmiAccessRequest","status":"done","comment":"KVM access requested by customer","note":null,"startDate":"2026-07-10T08:00:00+02:00","lastUpdate":"2026-07-10T08:05:12+02:00","doneDate":"2026-07-10T08:05:12+02:00","needSchedule":false,"plannedInterventionId":null,"changeUuid":"7c1e2a4d-1234-4abc-9def-example00002","ticketReference":null,"tags":[{"key":"ipmiIp","value":"203.0.113.10"}]}
+  # Anything else (missing or wrong bearer token, unexpected path): 401, as the real API
+  - path: /{any:.*}
+    methods: ['GET']
+    responses:
+      - status_code: 401
+        headers:
+          Content-Type:
+            - 'application/json'
+        body: '{"class":"Client::Unauthorized","message":"This call has not been signed"}'

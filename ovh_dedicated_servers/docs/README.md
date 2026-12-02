@@ -11,6 +11,8 @@ The OVHcloud Dedicated Servers integration collects control-plane audit and acti
 
 This integration is compatible with OVHcloud Dedicated Servers (Bare Metal) accounts across all commercial ranges (Rise, Advance, Scale, High Grade) and all OVH regions (EU, CA, US) reachable via the OVH management API (`api.ovh.com` / `eu.api.ovh.com` / `ca.api.ovh.com` / `api.us.ovhcloud.com`).
 
+The bundled Kibana dashboards require **Kibana 9.5 or later**, which is the minimum Elastic Stack version for this integration.
+
 ### How it works
 
 This integration polls the OVHcloud REST API on a schedule using the CEL input. It does not collect operating-system-level logs from inside the dedicated server itself — only the control-plane data OVH's own management API exposes about the server (provisioning, hardware lifecycle, network configuration, and support/intervention tickets).
@@ -29,11 +31,30 @@ This integration is useful for security and operations teams that need visibilit
 
 ## What do I need to use this integration?
 
-You need an OVHcloud account with one or more Dedicated Servers, and either:
-* An OVHcloud application key, application secret, and consumer key (HMAC-SHA1 authentication, recommended — no separate IAM service account setup required), or
-* An OVHcloud IAM service account (client ID and client secret, OAuth2 `client_credentials`)
+You need an OVHcloud account with one or more Dedicated Servers, and one of the two supported authentication methods (see [Authentication methods](#authentication-methods)):
+* **Legacy application key** (`auth_method: legacy`, the default): an OVHcloud application key, application secret and consumer key. Every request is signed.
+* **OAuth2 service account** (`auth_method: oauth2`): an OVHcloud IAM service account (client ID and client secret, OAuth2 `client_credentials`).
 
-The consumer key (or IAM service account policy) must be scoped to `GET /dedicated/server` and `GET /dedicated/server/*`.
+Either credential must be limited to read access on the dedicated servers: for a consumer key, the access rule `GET /dedicated/server*` is enough (it covers `GET /dedicated/server`, `GET /dedicated/server/*` and `GET /dedicated/server/log`).
+
+## Authentication methods
+
+The `auth_method` variable selects how the integration authenticates. It applies to all data streams of the integration.
+
+| `auth_method` | Variables used | Notes |
+|---------------|----------------|-------|
+| `legacy` (default) | `application_key`, `application_secret`, `consumer_key` | Application key, application secret and consumer key. The integration signs every request itself (`X-Ovh-Application`, `X-Ovh-Consumer`, `X-Ovh-Timestamp`, `X-Ovh-Signature`). |
+| `oauth2` | `client_id`, `client_secret`, `token_url` | IAM service account with the OAuth2 `client_credentials` flow (scope `all`). Requests carry the bearer token; nothing is signed and no credential is stored in the collection state. |
+
+**Why is `legacy` the default here?** Versions up to 1.0.0 of this integration only supported the application key, application secret and consumer key, and policies created with them have no `auth_method` value. The default is therefore `legacy`, so that every existing policy keeps working unchanged after the upgrade to 1.1.0 (a policy without an `auth_method` value is treated as `legacy`). This is the opposite of the other OVHcloud integrations, where OAuth2 is the default. For new deployments we recommend the OAuth2 service account; select `oauth2` and fill in the OAuth2 variables to switch. The legacy variables are not mandatory in the policy form any more because they are only needed in `legacy` mode; if the selected method is missing its credentials the data stream reports a configuration error event (`invalid_authentication_configuration`) instead of collecting data.
+
+### OAuth2 service account or consumer key?
+
+* **IAM service account (OAuth2), recommended for production.** It is scoped by an IAM policy, has no human identity attached and does not expire. Grant it read-only (`get`) actions on the dedicated server resources only.
+* **Consumer key (legacy).** Acceptable for tests or where service accounts are not available. Create it for a dedicated technical user, with the minimum access rule `GET /dedicated/server*` and a short validity. **A consumer key expires**: when it does, every call fails (HTTP 400/403) until a new key is created and configured; plan the rotation.
+* **Clock skew (legacy only).** The signature includes a timestamp. The integration reads the OVHcloud server time (`GET /auth/time`) once, stores the offset to the agent clock and signs every request with the corrected time, so a skewed agent clock does not break authentication. OAuth2 mode does not call `/auth/time`.
+* **Request tracer warning.** `Enable Request Tracer` writes the HTTP requests to disk. In `legacy` mode that includes the signature headers and in `oauth2` mode the bearer token. Only enable it for troubleshooting and delete the trace files afterwards.
+* **Switching methods.** Changing `auth_method` in an existing policy resets the stored collection state of the data streams (they restart their sweep and may re-collect events once). The legacy credentials are kept in the collection state (cursor) only in `legacy` mode.
 
 ## How do I deploy this integration?
 
@@ -47,8 +68,8 @@ Elastic Agent is required to stream data from the syslog or log file receiver an
 
 ### Set up steps in ovh_dedicated_servers
 
-1. **HMAC-SHA1 (recommended):** register an OVH application at the regional `createApp` URL (e.g. `https://eu.api.ovh.com/createApp/`) to obtain an application key and application secret. Then call `POST /auth/credential` with an `accessRules` body scoped to `GET /dedicated/server` and `GET /dedicated/server/*`, and validate the returned URL in a browser to obtain a consumer key.
-2. **OAuth2 (alternative):** in the OVHcloud Control Panel, go to IAM → Service Accounts, create a service account, and note the client ID and client secret. Assign a policy granting read access to the account's dedicated-server resources.
+1. **Legacy application key (default):** register an OVH application at the regional `createApp` URL (e.g. `https://eu.api.ovh.com/createApp/`) to obtain an application key and application secret. Then call `POST /auth/credential` with an `accessRules` body limited to `{"method": "GET", "path": "/dedicated/server*"}` (and a short `expiration` if your policy requires it), and validate the returned URL in a browser to obtain a consumer key.
+2. **OAuth2 service account (recommended for new deployments):** in the OVHcloud Control Panel, go to IAM → Service Accounts, create a service account, and note the client ID and client secret. Assign an IAM policy that grants read-only (`get`) access to the account's dedicated-server resources.
 
 #### Vendor resources
 - [OVH API Console](https://api.ovh.com/console/#/dedicated/server)
@@ -59,7 +80,7 @@ Elastic Agent is required to stream data from the syslog or log file receiver an
 
 1. In Kibana, go to **Integrations** and search for "OVHcloud Dedicated Servers".
 2. Add the integration and select an agent policy.
-3. Configure the API base URL for your OVH region and your authentication credentials (application key/secret/consumer key, or OAuth2 client ID/secret).
+3. Configure the API base URL for your OVH region, select the **Authentication method** (`legacy` is the default) and fill in the variables of that method: application key, application secret and consumer key for `legacy`; OAuth2 client ID, client secret and token URL for `oauth2`.
 4. Configure the polling interval for each data stream (defaults: `5m` for task/log, `15m` for intervention, `1h` for backup_acl).
 5. Save and deploy the integration to the selected agent policy.
 
@@ -69,7 +90,10 @@ After deployment, verify data is flowing by checking the `logs-ovh_dedicated_ser
 
 ## Troubleshooting
 
-- 403 Forbidden with errorCode NOT_GRANTED_CALL: the consumer key (or IAM service account policy) is not scoped to `GET /dedicated/server` and `GET /dedicated/server/*`. Recreate the credential with the correct access rules.
+- Configuration error event (`invalid_authentication_configuration`): the selected authentication method is missing credentials (for example `oauth2` without client ID, client secret or token URL, or `legacy` without application key, application secret or consumer key). Fill in the variables of the selected method. If the `oauth2` message ends with "An application key is set: to use the legacy method, change Authentication method to Legacy", the policy was saved with the `oauth2` method while the legacy variables are filled: change the "Authentication method" list to Legacy and save.
+- 400 Bad Request (`Client::BadRequest`) in `legacy` mode: the signature was rejected, usually because the consumer key expired or one of the three legacy credentials is wrong.
+- 401 Unauthorized in `oauth2` mode: the client ID/secret or the token URL region is wrong, or the service account has no IAM policy.
+- 403 Forbidden with errorCode NOT_GRANTED_CALL: the consumer key (or IAM service account policy) is not scoped to `GET /dedicated/server*`. Recreate the credential with the correct access rules.
 - 403 Forbidden "This credential is not valid": the consumer key was never validated in a browser after being requested, or was created for a different regional API endpoint (EU/CA/US) than the one configured.
 - No task, intervention, or backup_acl events: these streams only emit documents when there is corresponding activity or configuration on the account (e.g. no data if no async operations have run recently, or if the backup-FTP feature was never activated on a given server). This is expected, not an error.
 - No data at all: verify the configured API base URL matches your account's region and that outbound HTTPS (443) connectivity to that host is allowed from the Elastic Agent host.

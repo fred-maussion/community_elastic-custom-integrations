@@ -9,10 +9,10 @@ streams:
       - name: interval
         type: text
         title: Collection Interval
-        description: How often to poll the API for mitigation state (e.g. 1m, 5m).
+        description: How often to poll the API for mitigation state (e.g. 1m, 5m). Each run makes one request per IP block, keep it at 5m or more.
         required: true
         show_user: true
-        default: 1m
+        default: 5m
       - name: http_client_timeout
         type: text
         title: HTTP Client Timeout

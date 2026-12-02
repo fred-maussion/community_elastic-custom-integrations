@@ -8,6 +8,9 @@
         "version": "9.4.4"
     },
     "cloud": {
+        "project": {
+            "id": "test-project-id"
+        },
         "provider": "ovh",
         "service": {
             "name": "Managed Kubernetes"
@@ -37,7 +40,7 @@
         "ingested": "2026-08-30T22:27:37Z",
         "kind": "event",
         "module": "ovh_managed_kubernetes",
-        "original": "{\"apiVersion\":\"audit.k8s.io/v1\",\"auditID\":\"00000001-0000-0000-0000-000000000001\",\"kind\":\"Event\",\"level\":\"Metadata\",\"objectRef\":{\"apiVersion\":\"v1\",\"namespace\":\"default\",\"resource\":\"pods\"},\"requestReceivedTimestamp\":\"2026-01-15T10:30:00.000000000Z\",\"requestURI\":\"/api/v1/namespaces/default/pods\",\"responseStatus\":{\"code\":200,\"metadata\":{}},\"sourceIPs\":[\"203.0.113.1\"],\"stage\":\"ResponseComplete\",\"stageTimestamp\":\"2026-01-15T10:30:00.100000000Z\",\"user\":{\"groups\":[\"system:authenticated\"],\"username\":\"developer@example.com\"},\"userAgent\":\"kubectl/v1.32.0\",\"verb\":\"list\"}",
+        "original": "{\"apiVersion\":\"audit.k8s.io/v1\",\"auditID\":\"00000001-0000-0000-0000-000000000001\",\"cluster_id\":\"a1b2c3d4-e5f6-7890-abcd-ef1234567890\",\"kind\":\"Event\",\"level\":\"Metadata\",\"objectRef\":{\"apiVersion\":\"v1\",\"namespace\":\"default\",\"resource\":\"pods\"},\"requestReceivedTimestamp\":\"2026-01-15T10:30:00.000000000Z\",\"requestURI\":\"/api/v1/namespaces/default/pods\",\"responseStatus\":{\"code\":200,\"metadata\":{}},\"serviceName\":\"test-project-id\",\"sourceIPs\":[\"203.0.113.1\"],\"stage\":\"ResponseComplete\",\"stageTimestamp\":\"2026-01-15T10:30:00.100000000Z\",\"user\":{\"groups\":[\"system:authenticated\"],\"username\":\"developer@example.com\"},\"userAgent\":\"kubectl/v1.32.0\",\"verb\":\"list\"}",
         "outcome": "success",
         "start": "2026-01-15T10:30:00.000Z",
         "type": [
@@ -53,6 +56,9 @@
         "type": "cel"
     },
     "orchestrator": {
+        "cluster": {
+            "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+        },
         "namespace": "default",
         "type": "kubernetes"
     },

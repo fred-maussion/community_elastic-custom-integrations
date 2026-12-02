@@ -1,0 +1,17 @@
+# service_name empty: the projects are discovered (GET /1.0/cloud/project).
+# Project 1 (test-project-id) has the clusters a1b2c3d4-... and b2c3d4e5-..., project 2 (test-project-id-2) has c3d4e5f6-....
+# Expected documents: nodepool documents: 1 + 1 for the two clusters of project 1 + 1 for the cluster of project 2 = 3. The mock serves the discovered data only once, so the 2s rounds that follow add no document.
+wait_for_data_timeout: 1m
+input: cel
+service: ovh-managed-kubernetes-nodepool-mock
+vars:
+  url: http://{{Hostname}}:{{Port}}
+  client_id: xxxx
+  client_secret: xxxx
+  token_url: http://{{Hostname}}:{{Port}}/auth/oauth2/token
+data_stream:
+  vars:
+    interval: 2s
+    preserve_original_event: true
+assert:
+  hit_count: 3

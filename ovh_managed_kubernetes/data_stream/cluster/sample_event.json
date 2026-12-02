@@ -8,6 +8,9 @@
         "version": "9.4.4"
     },
     "cloud": {
+        "project": {
+            "id": "test-project-id"
+        },
         "provider": "ovh",
         "region": "SBG5",
         "service": {
@@ -37,7 +40,7 @@
         "ingested": "2026-08-30T21:42:28Z",
         "kind": "state",
         "module": "ovh_managed_kubernetes",
-        "original": "{\"id\":\"b2c3d4e5-f6a7-8901-bcde-f12345678901\",\"region\":\"SBG5\",\"name\":\"test-cluster-2\",\"url\":\"def456.c1.sbg5.k8s.ovh.net\",\"nodesUrl\":\"def456.nodes.c1.sbg5.k8s.ovh.net\",\"version\":\"1.31.0-1\",\"plan\":\"free\",\"nextUpgradeVersions\":[\"1.32\",\"1.33\"],\"kubeProxyMode\":\"iptables\",\"customization\":{\"apiServer\":{\"admissionPlugins\":{\"enabled\":[\"NodeRestriction\",\"AlwaysPullImages\"],\"disabled\":[]}},\"kubeProxy\":{\"iptables\":{},\"ipvs\":{}}},\"status\":\"READY\",\"updatePolicy\":\"ALWAYS_UPDATE\",\"isUpToDate\":false,\"controlPlaneIsUpToDate\":true,\"privateNetworkId\":null,\"nodesSubnetId\":null,\"ipAllocationPolicy\":{\"podsIpv4Cidr\":\"10.2.0.0/16\",\"servicesIpv4Cidr\":\"10.3.0.0/16\"},\"createdAt\":\"2026-01-10T08:00:00Z\",\"updatedAt\":\"2026-01-14T09:00:00Z\",\"auditLogsSubscribed\":true}",
+        "original": "{\"auditLogsSubscribed\":true,\"controlPlaneIsUpToDate\":true,\"createdAt\":\"2026-01-10T08:00:00Z\",\"customization\":{\"apiServer\":{\"admissionPlugins\":{\"disabled\":[],\"enabled\":[\"NodeRestriction\",\"AlwaysPullImages\"]}},\"kubeProxy\":{\"iptables\":{},\"ipvs\":{}}},\"id\":\"b2c3d4e5-f6a7-8901-bcde-f12345678901\",\"ipAllocationPolicy\":{\"podsIpv4Cidr\":\"10.2.0.0/16\",\"servicesIpv4Cidr\":\"10.3.0.0/16\"},\"isUpToDate\":false,\"kubeProxyMode\":\"iptables\",\"name\":\"test-cluster-2\",\"nextUpgradeVersions\":[\"1.32\",\"1.33\"],\"nodesSubnetId\":null,\"nodesUrl\":\"def456.nodes.c1.sbg5.k8s.ovh.net\",\"plan\":\"free\",\"privateNetworkId\":null,\"region\":\"SBG5\",\"serviceName\":\"test-project-id\",\"status\":\"READY\",\"updatePolicy\":\"ALWAYS_UPDATE\",\"updatedAt\":\"2026-01-14T09:00:00Z\",\"url\":\"def456.c1.sbg5.k8s.ovh.net\",\"version\":\"1.31.0-1\"}",
         "type": [
             "info"
         ]

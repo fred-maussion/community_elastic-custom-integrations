@@ -17,7 +17,7 @@ All data streams poll the OVHcloud IP management API on a configurable interval,
 
 Compatible with the OVHcloud REST API v1. Tested against the EU region (`https://eu.api.ovh.com/v1`). The CA (`https://ca.api.ovh.com/v1`) and US (`https://us.api.ovh.com/v1`) endpoints use the same API surface and can be substituted via the **API Base URL** configuration field.
 
-Authentication uses OAuth2 `client_credentials` via an OVHcloud IAM Service Account.
+Two authentication methods are supported: OAuth2 `client_credentials` via an OVHcloud IAM Service Account (default, recommended) or legacy OVHcloud signed requests (application key, application secret and consumer key).
 
 ### How it works
 
@@ -28,7 +28,7 @@ The integration uses the Elastic Agent CEL input to make authenticated REST API 
 3. For each entry in that list, fetches the detail record
 4. For the firewall stream, performs an additional level of fan-out to fetch individual rule details
 
-All requests are authenticated using an OAuth2 Bearer token obtained from the OVHcloud token endpoint using `client_id` and `client_secret` from an IAM Service Account.
+All requests are authenticated with the method selected in the **Authentication method** variable: either an OAuth2 Bearer token obtained from the OVHcloud token endpoint using the `client_id` and `client_secret` of an IAM Service Account (`oauth2`, default), or the `X-Ovh-*` signature headers computed for every request from the application key, application secret and consumer key (`legacy`).
 
 ## What data does this integration collect?
 
@@ -42,7 +42,9 @@ The OVHcloud Network Security integration collects log messages of the following
 ## What do I need to use this integration?
 
 - An OVHcloud account with one or more IP blocks (dedicated server IPs, Bring Your Own IP blocks, or Public Cloud floating IPs)
-- An OVHcloud IAM Service Account with read access to IP resources (see setup steps below)
+- One of the following sets of credentials, depending on the authentication method you choose (see setup steps below):
+  - **OAuth2 service account (recommended)**: an OVHcloud IAM Service Account (`client_id` and `client_secret`) with read access to IP resources
+  - **Legacy application key**: an OVHcloud application key, application secret and consumer key
 - Elastic Agent 8.19.0 or later
 
 Note: The `antihack`, `mitigation`, and `spam` data streams will produce no events on a clean account with no active security incidents — this is expected. The `firewall` data stream produces events for any configured firewall rules, which you can create manually in the OVHcloud Control Panel.
@@ -53,16 +55,31 @@ Note: The `antihack`, `mitigation`, and `spam` data streams will produce no even
 
 Elastic Agent must be installed. For more details, check the Elastic Agent [installation instructions](https://www.elastic.co/guide/en/fleet/current/elastic-agent-installation.html). You can install only one Elastic Agent per host.
 
+### Authentication methods
+
+The **Authentication method** variable selects how the integration authenticates. It defaults to `oauth2`, so existing configurations keep working without any change.
+
+| Method | Variables used | Notes |
+|---|---|---|
+| `oauth2` (default, recommended) | OAuth2 – Client ID, OAuth2 – Client Secret, OAuth2 – Token URL | IAM service account scoped by an IAM policy, no human identity attached, no expiry. |
+| `legacy` | Legacy – Application Key, Legacy – Application Secret, Legacy – Consumer Key | Every request is signed. Acceptable for tests or where service accounts are not available. |
+
+The variables of the method you do not select are ignored. If the selected method is missing a credential, the integration does not call the API and reports an error event that names the missing variables.
+
 ### Set up steps in OVHcloud
 
-#### 1. Create an IAM Service Account
+Create credentials for **one** of the two methods below.
+
+#### Option 1: OAuth2 service account (recommended)
+
+##### 1. Create an IAM Service Account
 
 1. Log in to the [OVHcloud Control Panel](https://www.ovh.com/manager/)
 2. Navigate to **My Account → IAM → Service Accounts**
 3. Click **Create a Service Account**, give it a name (e.g., `elastic-network-security`), and confirm
 4. Note the generated **Client ID** and **Client Secret** — the secret is shown only once
 
-#### 2. Create an IAM policy
+##### 2. Create an IAM policy
 
 1. In **IAM → Policies**, click **Create a policy**
 2. Name it (e.g., `elastic-network-security-read`)
@@ -79,6 +96,16 @@ Elastic Agent must be installed. For more details, check the Elastic Agent [inst
 
 5. Attach the policy to the Service Account created in step 1
 
+#### Option 2: Legacy application key, application secret and consumer key
+
+1. Create an application on the OVHcloud API portal for your region (for example `https://eu.api.ovh.com/createApp/`). This gives you the application key and the application secret.
+2. Request a consumer key for that application (`POST /auth/credential`) with the minimum access rule `GET /ip*` (it covers the IP block list and the anti-hack, mitigation, anti-spam and firewall endpoints) and a short validity. Validate the consumer key with the link returned by the call, logged in as a dedicated technical user rather than a personal account.
+3. Keep the three values: application key, application secret and consumer key.
+
+The consumer key expires at the end of the validity you chose. When it expires every request fails with an authorization error and you must create a new consumer key and update the integration. For each request the integration computes the signature `"$1$" + SHA1(application_secret + "+" + consumer_key + "+" + METHOD + "+" + full_url + "+" + body + "+" + timestamp)` and sends it with the `X-Ovh-Application`, `X-Ovh-Consumer`, `X-Ovh-Timestamp` and `X-Ovh-Signature` headers. Each request is signed with its own URL (including the URL-encoded `/` of IP blocks such as `203.0.113.0%2F28`). The timestamp is the OVHcloud server time, read from `<scheme>://<host>/1.0/auth/time` of the configured API URL before each collection, so a clock skew on the Elastic Agent host does not break authentication (OVHcloud rejects requests whose timestamp is more than about 30 seconds away from its own clock).
+
+> Do not enable **Enable Request Tracer** in production. The tracer writes the full HTTP requests to disk, including the bearer token (`oauth2`) or the signature headers and consumer key (`legacy`).
+
 #### Vendor resources
 
 - [OVHcloud IAM — Service Accounts](https://help.ovhcloud.com/csm/en-manage-service-account?id=kb_article_view&sysparm_article=KB0059343)
@@ -92,9 +119,9 @@ Elastic Agent must be installed. For more details, check the Elastic Agent [inst
 1. In Kibana, navigate to **Integrations → OVHcloud Network Security** and click **Add OVHcloud Network Security**
 2. Configure the required fields:
    - **API Base URL**: `https://eu.api.ovh.com/v1` (EU), `https://ca.api.ovh.com/v1` (CA), or `https://us.api.ovh.com/v1` (US)
-   - **OAuth2 Client ID**: the Client ID from the IAM Service Account
-   - **OAuth2 Client Secret**: the Client Secret from the IAM Service Account
-   - **OAuth2 Token URL**: `https://www.ovh.com/auth/oauth2/token`
+   - **Authentication method**: `oauth2` (default) or `legacy`
+   - For `oauth2`: **OAuth2 – Client ID** and **OAuth2 – Client Secret** from the IAM Service Account, and **OAuth2 – Token URL** (`https://www.ovh.com/auth/oauth2/token`)
+   - For `legacy`: **Application Key**, **Application Secret** and **Consumer Key**
 3. Enable or disable individual data streams as needed
 4. Set the collection interval (default: 5 minutes)
 5. Click **Save and Deploy**
@@ -109,7 +136,9 @@ After deploying the integration, verify data is flowing:
 
 ## Troubleshooting
 
-- No data collected, authentication error in agent logs: verify the Client ID and Client Secret are correct, the token URL matches your region, and the IAM policy is attached to the Service Account
+- No data collected, authentication error in agent logs (`oauth2`): verify the Client ID and Client Secret are correct, the token URL matches your region, and the IAM policy is attached to the Service Account
+- Authentication failures (`legacy`): HTTP 401/403 or 400 `Client::BadRequest` with an invalid signature message means a wrong application secret or consumer key, an expired consumer key, or a consumer key without the `GET /ip*` rule. An error on `GET /1.0/auth/time` means the API URL is wrong or unreachable.
+- Error event `auth_method is ... but ... are not all set`: a credential of the selected authentication method is empty. If the message ends with "An application key is set: to use the legacy method, change Authentication method to Legacy", the policy was saved with the `oauth2` method while the legacy variables are filled: change the "Authentication method" list to Legacy and save.
 - `firewall` data stream returns no events: ensure at least one IP on your account has the OVH firewall enabled and at least one rule configured (Control Panel → Network Security → IP Firewall)
 - Empty results for antihack/mitigation/spam: this is normal on accounts with no active security incidents — the API returns an empty list
 - Incorrect region: the EU token URL (`https://www.ovh.com/auth/oauth2/token`) may not work for CA/US regions — use the region-specific token URL if authentication fails
@@ -151,6 +180,7 @@ These APIs are used with this integration:
 
 | Endpoint | Data stream | Purpose |
 |---|---|---|
+| `GET /1.0/auth/time` | all | OVHcloud server time used for the request signature (`legacy` only; no authentication required) |
 | `GET /ip` | all | List all IP blocks on the account |
 | `GET /ip/{block}/antihack` | antihack | List IPs blocked for outbound abuse |
 | `GET /ip/{block}/antihack/{ip}` | antihack | Detail for a blocked IP |
@@ -642,8 +672,6 @@ An example event for `firewall` looks as following:
 }
 ```
 
-
-### Data streams using ILM policies
 
 
 

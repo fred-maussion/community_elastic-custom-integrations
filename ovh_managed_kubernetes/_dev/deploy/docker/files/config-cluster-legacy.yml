@@ -1,0 +1,126 @@
+# Mock for the legacy (application key / secret / consumer key) authentication mode.
+# The stream mock only does exact request_headers matching (no regex), and the signature depends on the
+# full request URL (host:port is dynamic in system tests), so X-Ovh-Signature presence cannot be asserted
+# here; the exact application key, consumer key and the server time used as X-Ovh-Timestamp are asserted.
+# Any request that is not signed as expected falls through to the 401 catch-all at the end.
+rules:
+  # OVHcloud server time endpoint (only exists under /1.0). Plain integer, as the real API.
+  - path: /1.0/auth/time
+    methods: [GET]
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - application/json
+        body: '1730000000'
+  # Only the first request serves the cluster list ({{ .req_num }} counts this rule's requests); later polling rounds get an
+  # empty list (no further requests, no event), so the system test sees a fixed number of documents however many rounds run.
+  # Cluster list — returns two synthetic cluster IDs
+  - path: /cloud/project/test-project-id/kube
+    methods: [GET]
+    request_headers:
+      X-Ovh-Application:
+        - "test-app-key"
+      X-Ovh-Consumer:
+        - "test-consumer-key"
+      X-Ovh-Timestamp:
+        - "1730000000"
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - application/json
+        body: '{{ if eq .req_num 1 }}["a1b2c3d4-e5f6-7890-abcd-ef1234567890","b2c3d4e5-f6a7-8901-bcde-f12345678901"]{{ else }}[]{{ end }}'
+  # Cluster 1 detail
+  - path: /cloud/project/test-project-id/kube/a1b2c3d4-e5f6-7890-abcd-ef1234567890
+    methods: [GET]
+    request_headers:
+      X-Ovh-Application:
+        - "test-app-key"
+      X-Ovh-Consumer:
+        - "test-consumer-key"
+      X-Ovh-Timestamp:
+        - "1730000000"
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - application/json
+        body: >-
+          {"id":"a1b2c3d4-e5f6-7890-abcd-ef1234567890","region":"GRA9","name":"test-cluster-1","url":"abc123.c1.gra9.k8s.ovh.net","nodesUrl":"abc123.nodes.c1.gra9.k8s.ovh.net","version":"1.32.0-1","plan":"free","nextUpgradeVersions":["1.33","1.34"],"kubeProxyMode":"iptables","customization":{"apiServer":{"admissionPlugins":{"enabled":["NodeRestriction"],"disabled":[]}},"kubeProxy":{"iptables":{},"ipvs":{}}},"status":"READY","updatePolicy":"ALWAYS_UPDATE","isUpToDate":true,"controlPlaneIsUpToDate":true,"privateNetworkId":null,"nodesSubnetId":null,"ipAllocationPolicy":{"podsIpv4Cidr":"10.2.0.0/16","servicesIpv4Cidr":"10.3.0.0/16"},"createdAt":"2026-01-15T10:00:00Z","updatedAt":"2026-01-15T10:05:00Z","auditLogsSubscribed":false}
+  # Cluster 2 detail
+  - path: /cloud/project/test-project-id/kube/b2c3d4e5-f6a7-8901-bcde-f12345678901
+    methods: [GET]
+    request_headers:
+      X-Ovh-Application:
+        - "test-app-key"
+      X-Ovh-Consumer:
+        - "test-consumer-key"
+      X-Ovh-Timestamp:
+        - "1730000000"
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - application/json
+        body: >-
+          {"id":"b2c3d4e5-f6a7-8901-bcde-f12345678901","region":"SBG5","name":"test-cluster-2","url":"def456.c1.sbg5.k8s.ovh.net","nodesUrl":"def456.nodes.c1.sbg5.k8s.ovh.net","version":"1.31.0-1","plan":"free","nextUpgradeVersions":["1.32","1.33"],"kubeProxyMode":"iptables","customization":{"apiServer":{"admissionPlugins":{"enabled":["NodeRestriction","AlwaysPullImages"],"disabled":[]}},"kubeProxy":{"iptables":{},"ipvs":{}}},"status":"READY","updatePolicy":"ALWAYS_UPDATE","isUpToDate":false,"controlPlaneIsUpToDate":true,"privateNetworkId":null,"nodesSubnetId":null,"ipAllocationPolicy":{"podsIpv4Cidr":"10.2.0.0/16","servicesIpv4Cidr":"10.3.0.0/16"},"createdAt":"2026-01-10T08:00:00Z","updatedAt":"2026-01-14T09:00:00Z","auditLogsSubscribed":true}
+  # ── Discovery rules (service_name empty or a list) ─────────────────────────────────────────────
+  # Project discovery (API v1 path, host only, used when service_name is empty): two projects.
+  - path: /1.0/cloud/project
+    methods: [GET]
+    request_headers:
+      X-Ovh-Application:
+        - "test-app-key"
+      X-Ovh-Consumer:
+        - "test-consumer-key"
+      X-Ovh-Timestamp:
+        - "1730000000"
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - application/json
+        body: '["test-project-id","test-project-id-2"]'
+  # Second project: one cluster. Only the first request serves it ({{ .req_num }} counts this rule's requests), so the number of documents is fixed however many 2s rounds run.
+  - path: /cloud/project/test-project-id-2/kube
+    methods: [GET]
+    request_headers:
+      X-Ovh-Application:
+        - "test-app-key"
+      X-Ovh-Consumer:
+        - "test-consumer-key"
+      X-Ovh-Timestamp:
+        - "1730000000"
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - application/json
+        body: '{{ if eq .req_num 1 }}["c3d4e5f6-a7b8-9012-cdef-123456789012"]{{ else }}[]{{ end }}'
+  # Cluster 3 detail (second project)
+  - path: /cloud/project/test-project-id-2/kube/c3d4e5f6-a7b8-9012-cdef-123456789012
+    methods: [GET]
+    request_headers:
+      X-Ovh-Application:
+        - "test-app-key"
+      X-Ovh-Consumer:
+        - "test-consumer-key"
+      X-Ovh-Timestamp:
+        - "1730000000"
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - application/json
+        body: >-
+          {"id":"c3d4e5f6-a7b8-9012-cdef-123456789012","region":"BHS5","name":"test-cluster-3","url":"ghi789.c1.bhs5.k8s.ovh.net","nodesUrl":"ghi789.nodes.c1.bhs5.k8s.ovh.net","version":"1.32.0-1","plan":"free","nextUpgradeVersions":["1.33","1.34"],"kubeProxyMode":"iptables","customization":{"apiServer":{"admissionPlugins":{"enabled":["NodeRestriction"],"disabled":[]}},"kubeProxy":{"iptables":{},"ipvs":{}}},"status":"READY","updatePolicy":"ALWAYS_UPDATE","isUpToDate":true,"controlPlaneIsUpToDate":true,"privateNetworkId":null,"nodesSubnetId":null,"ipAllocationPolicy":{"podsIpv4Cidr":"10.2.0.0/16","servicesIpv4Cidr":"10.3.0.0/16"},"createdAt":"2026-01-12T09:00:00Z","updatedAt":"2026-01-15T08:00:00Z","auditLogsSubscribed":false}
+  # Any other request (unsigned, wrong key, wrong timestamp), whatever the project: 401, as the real API
+  - path: /{any:.*}
+    methods: [GET, POST]
+    responses:
+      - status_code: 401
+        headers:
+          Content-Type:
+            - application/json
+        body: '{"class":"Client::Unauthorized","message":"This call has not been signed"}'

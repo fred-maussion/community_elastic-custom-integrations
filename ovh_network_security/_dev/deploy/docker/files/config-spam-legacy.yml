@@ -1,0 +1,123 @@
+# Mock for the legacy (application key / secret / consumer key) authentication mode.
+# The stream mock only does exact request_headers matching (no regex), and the signature depends on the
+# full request URL (host:port is dynamic in system tests), so X-Ovh-Signature presence cannot be asserted
+# here; the exact application key, consumer key and the server time used as X-Ovh-Timestamp are asserted.
+# Any request that is not signed as expected falls through to the 401 catch-all at the end.
+rules:
+  # OVHcloud server time endpoint (only exists under /1.0). Plain integer, as the real API.
+  - path: /1.0/auth/time
+    methods: [GET]
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - application/json
+        body: '1730000000'
+  # Only the first request to /ip serves the IP block list ({{ .req_num }} counts this rule's requests); later polling rounds get an
+  # empty list (no further requests, no event), so the system test sees a fixed number of documents however many rounds run.
+  # IP block list — returns two synthetic CIDR blocks
+  - path: /ip
+    methods: [GET]
+    request_headers:
+      X-Ovh-Application:
+        - "test-app-key"
+      X-Ovh-Consumer:
+        - "test-consumer-key"
+      X-Ovh-Timestamp:
+        - "1730000000"
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - application/json
+        body: '{{ if eq .req_num 1 }}["203.0.113.0/28","198.51.100.64/27"]{{ else }}[]{{ end }}'
+  # Spam-blocked IP list for first block — two blocked IPs
+  # Path uses decoded CIDR: the CEL program encodes / as %2F, but Go's net/http decodes to /
+  - path: /ip/203.0.113.0/28/spam
+    methods: [GET]
+    request_headers:
+      X-Ovh-Application:
+        - "test-app-key"
+      X-Ovh-Consumer:
+        - "test-consumer-key"
+      X-Ovh-Timestamp:
+        - "1730000000"
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - application/json
+        body: '["203.0.113.22","203.0.113.33"]'
+  # Spam-blocked IP list for second block — one blocked IP
+  - path: /ip/198.51.100.64/27/spam
+    methods: [GET]
+    request_headers:
+      X-Ovh-Application:
+        - "test-app-key"
+      X-Ovh-Consumer:
+        - "test-consumer-key"
+      X-Ovh-Timestamp:
+        - "1730000000"
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - application/json
+        body: '["198.51.100.80"]'
+  # Detail for 203.0.113.22 in 203.0.113.0/28
+  - path: /ip/203.0.113.0/28/spam/203.0.113.22
+    methods: [GET]
+    request_headers:
+      X-Ovh-Application:
+        - "test-app-key"
+      X-Ovh-Consumer:
+        - "test-consumer-key"
+      X-Ovh-Timestamp:
+        - "1730000000"
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - application/json
+        body: '{"ipSpamming":"203.0.113.22","state":"blockedForSpam","date":"2026-08-15T08:00:00+00:00","time":86400}'
+  # Detail for 203.0.113.33 in 203.0.113.0/28
+  - path: /ip/203.0.113.0/28/spam/203.0.113.33
+    methods: [GET]
+    request_headers:
+      X-Ovh-Application:
+        - "test-app-key"
+      X-Ovh-Consumer:
+        - "test-consumer-key"
+      X-Ovh-Timestamp:
+        - "1730000000"
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - application/json
+        body: '{"ipSpamming":"203.0.113.33","state":"unblocking","date":"2026-08-14T12:00:00+00:00","time":43200}'
+  # Detail for 198.51.100.80 in 198.51.100.64/27
+  - path: /ip/198.51.100.64/27/spam/198.51.100.80
+    methods: [GET]
+    request_headers:
+      X-Ovh-Application:
+        - "test-app-key"
+      X-Ovh-Consumer:
+        - "test-consumer-key"
+      X-Ovh-Timestamp:
+        - "1730000000"
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - application/json
+        body: '{"ipSpamming":"198.51.100.80","state":"unblocked","date":"2026-08-10T06:00:00+00:00","time":21600}'
+  # Any other request (unsigned, wrong key, wrong timestamp): 401, as the real API
+  - path: /{rest:.*}
+    methods: [GET, POST]
+    responses:
+      - status_code: 401
+        headers:
+          Content-Type:
+            - application/json
+        body: '{"class":"Client::Unauthorized","message":"This call has not been signed"}'

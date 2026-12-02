@@ -11,6 +11,8 @@ OVHcloud AI Deploy hosts custom machine learning models as scalable inference AP
 
 This integration is compatible with OVHcloud AI Deploy and AI Training in all supported regions. Authentication uses a static Bearer AI token with the **AI Operator** role — this is a separate credential from OVH OAuth2 IAM service accounts used by other OVHcloud integrations.
 
+The bundled Kibana dashboards require **Kibana 9.5 or later**, which is the minimum Elastic Stack version for this integration.
+
 ### How it works
 
 The integration polls `GET /v1/app` (deploy) and `GET /v1/job` (training) on a configurable interval. It uses a timestamp cursor (`updatedAfter`) to fetch only resources that changed since the previous run. Each event represents the full current state of one app or job, including the transition history array.

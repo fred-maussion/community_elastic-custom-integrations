@@ -1,4 +1,39 @@
 # newer versions go on top
+- version: "1.1.0"
+  changes:
+    - description: Raise the minimum Kibana version to 9.5.0 (`^9.5.0`), the bundled dashboards need it.
+      type: enhancement
+      link: https://github.com/elastic/community_elastic-custom-integrations/pull/99999
+    - description: Move the OVHcloud Project ID(s) and Cluster ID(s) variables to the advanced options, the default is to discover all the projects and, for the audit data stream, all their clusters.
+      type: enhancement
+      link: https://github.com/elastic/community_elastic-custom-integrations/pull/99999
+    - description: Add the `cloud.project.id` ECS field to the cluster, node, nodepool and audit documents (the project they were collected from), set by the CEL program and mapped by the ingest pipelines. The audit documents also gain `orchestrator.cluster.id` (the cluster they were collected from, the Graylog audit envelope does not identify it).
+      type: enhancement
+      link: https://github.com/elastic/community_elastic-custom-integrations/pull/99999
+    - description: Add the optional `excluded_service_names` variable, a comma-separated list of project IDs to skip, applied to the discovered projects and to the explicit list.
+      type: enhancement
+      link: https://github.com/elastic/community_elastic-custom-integrations/pull/99999
+    - description: Add cluster auto-discovery to the audit data stream. The `kube_id` variable is now optional; when empty all the clusters of each selected project are discovered (`GET /cloud/project/{projectId}/kube`, once per project and cycle), and it accepts one UUID or a comma-separated list of UUIDs, in which case no listing request is made. A failing project or cluster produces an error event with its ID and does not stop the others. The audit incremental cursor is now kept per project and cluster, so the history of one cluster never hides the events of another. Existing policies with an explicit project and cluster ID behave as before (their cursor is migrated).
+      type: enhancement
+      link: https://github.com/elastic/community_elastic-custom-integrations/pull/99999
+    - description: Add project auto-discovery. The `service_name` variable is now optional; when empty all the projects of the account are discovered (`GET /1.0/cloud/project`, once per cycle) and collected in one policy, and it accepts one project ID or a comma-separated list of project IDs. The cluster, node and nodepool data streams work through the projects one per evaluation, and a failing project produces an error event without stopping the others.
+      type: enhancement
+      link: https://github.com/elastic/community_elastic-custom-integrations/pull/99999
+    - description: Replace the package logo with the current OVHcloud brand icon (SVG).
+      type: enhancement
+      link: https://github.com/elastic/community_elastic-custom-integrations/pull/99999
+    - description: When the authentication method is `oauth2` but the OAuth2 variables are missing while an application key is set, the configuration error now tells the user to switch the authentication method to `legacy`.
+      type: enhancement
+      link: https://github.com/elastic/community_elastic-custom-integrations/pull/99999
+    - description: Make the two authentication methods explicit in the policy form, the variables are titled "OAuth2 – ..." and "Legacy – ..." and their descriptions say which method they belong to.
+      type: enhancement
+      link: https://github.com/elastic/community_elastic-custom-integrations/pull/99999
+    - description: Add a second authentication method, legacy application key / application secret / consumer key with signed requests, selectable with the new `auth_method` variable. OAuth2 stays the default.
+      type: enhancement
+      link: https://github.com/elastic/community_elastic-custom-integrations/pull/99999
+    - description: Bound the mock responses of the cluster, node and nodepool system tests so the number of documents no longer depends on the number of polling rounds.
+      type: bugfix
+      link: https://github.com/elastic/community_elastic-custom-integrations/pull/99999
 - version: "1.0.1"
   changes:
     - description: Add the `cloud` category, so that the integration is listed under Cloud in the catalogue.

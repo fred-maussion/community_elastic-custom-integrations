@@ -1,7 +1,7 @@
 format_version: "3.4.2"
 name: ovh_dedicated_servers
 title: "OVHcloud Dedicated Servers"
-version: 1.0.1
+version: 1.1.0
 source:
   license: "Apache-2.0"
 description: "Collect task/audit history, hardware intervention records, the provisioning/activity log, and backup-FTP ACL snapshots from OVHcloud Dedicated (bare-metal) Servers via the OVH API."
@@ -12,7 +12,7 @@ categories:
   - cloud
 conditions:
   kibana:
-    version: "^9.4.0"
+    version: "^9.5.0"
   elastic:
     subscription: "basic"
 screenshots:
@@ -50,28 +50,62 @@ policy_templates:
             required: true
             show_user: true
             default: https://eu.api.ovh.com/1.0
+          - name: auth_method
+            type: select
+            title: Authentication method
+            description: >-
+              `legacy` (default, the method used by versions before 1.1.0) signs every request with an OVHcloud application key and uses Application Key, Application Secret and Consumer Key. `oauth2` authenticates with an IAM service account and uses OAuth2 Client ID, OAuth2 Client Secret and OAuth2 Token URL (recommended for new deployments).
+            options:
+              - value: legacy
+                text: Legacy – application key (signed requests)
+              - value: oauth2
+                text: OAuth2 – IAM service account (recommended)
+            default: legacy
+            show_user: true
+            required: true
           - name: application_key
             type: text
-            title: Application Key
+            title: Legacy – Application Key
             description: >-
-              OVH API application key (AK). Create an application at https://eu.api.ovh.com/createApp/ to obtain this value.
-            required: true
+              Legacy mode only. OVH API application key (AK). Used only when the authentication method is `legacy`. Create an application at https://eu.api.ovh.com/createApp/ (use the regional equivalent for CA/US) to obtain this value.
+            required: false
             show_user: true
           - name: application_secret
             type: password
-            title: Application Secret
-            description: OVH API application secret (AS), issued alongside the application key.
-            required: true
+            title: Legacy – Application Secret
+            description: Legacy mode only. OVH API application secret (AS), issued alongside the application key. Used only when the authentication method is `legacy`.
+            required: false
             show_user: true
             secret: true
           - name: consumer_key
             type: password
-            title: Consumer Key
+            title: Legacy – Consumer Key
             description: >-
-              OVH API consumer key (CK), scoped to GET /dedicated/server and GET /dedicated/server/* access rules.
-            required: true
+              Legacy mode only. OVH API consumer key (CK). Used only when the authentication method is `legacy`. Create it for a dedicated technical user with the minimum rules (`GET /dedicated/server*`) and a short validity; the key stops working when it expires and must then be replaced.
+            required: false
             show_user: true
             secret: true
+          - name: client_id
+            type: text
+            title: OAuth2 – Client ID
+            description: OAuth2 mode only. OVHcloud service account client ID (from IAM → Service Accounts). Used only when the authentication method is `oauth2`.
+            required: false
+            show_user: true
+          - name: client_secret
+            type: password
+            title: OAuth2 – Client Secret
+            description: OAuth2 mode only. OVHcloud service account client secret. Used only when the authentication method is `oauth2`.
+            required: false
+            show_user: true
+            secret: true
+          - name: token_url
+            type: url
+            title: OAuth2 – Token URL
+            description: >-
+              OAuth2 mode only. Regional OAuth2 token endpoint. Used only when the authentication method is `oauth2`. EU: https://www.ovh.com/auth/oauth2/token CA: https://ca.ovh.com/auth/oauth2/token US: https://us.ovhcloud.com/auth/oauth2/token
+            default: https://www.ovh.com/auth/oauth2/token
+            required: false
+            show_user: true
 owner:
   github: fred-maussion/community_elastic-custom-integrations
   type: community

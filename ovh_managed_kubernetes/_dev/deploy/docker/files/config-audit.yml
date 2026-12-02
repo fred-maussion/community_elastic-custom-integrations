@@ -27,3 +27,75 @@ rules:
             - application/json
         body: >
           {"time":100,"from_date":"2026-01-15T10:29:00.000Z","to_date":"2026-01-15T10:34:00.000Z","total_results":3,"messages":[{"message":{"_id":"00000001-0000-0000-0000-000000000001","timestamp":"2026-01-15T10:30:00.100Z","level":6,"message":"list allow 200  /api/v1/namespaces/default/pods  RBAC: allowed by ClusterRoleBinding \"cluster-admin\" of ClusterRole \"cluster-admin\" to User \"developer@example.com\" kubectl/v1.32.0 (linux/amd64) kubernetes/abc1234 aaaaaaaa-1111-2222-3333-bbbbbbbbbbbb"}},{"message":{"_id":"00000001-0000-0000-0000-000000000002","timestamp":"2026-01-15T10:31:00.200Z","level":6,"message":"create allow 201  /api/v1/namespaces/production/configmaps  RBAC: allowed by ClusterRoleBinding \"cluster-admin\" of ClusterRole \"cluster-admin\" to User \"ci-bot@example.com\" kubectl/v1.32.0 (linux/amd64) kubernetes/abc1234 bbbbbbbb-2222-3333-4444-cccccccccccc"}},{"message":{"_id":"00000001-0000-0000-0000-000000000003","timestamp":"2026-01-15T10:32:00.300Z","level":6,"message":"get deny 403  /api/v1/namespaces/kube-system/secrets/admin-token  RBAC: allowed by ClusterRoleBinding \"cluster-admin\" of ClusterRole \"cluster-admin\" to User \"readonly-user\" kubectl/v1.31.0 (linux/amd64) kubernetes/abc1234 cccccccc-3333-4444-5555-dddddddddddd"}}]}
+
+  # ── Discovery rules (service_name and/or kube_id empty) ──────────────────────────────────────────
+  # Constant data on purpose: every polling round lists the projects and the clusters again and the per-cluster cursor
+  # (key <project>|<cluster>) filters the already collected events, so the number of documents is fixed. Cluster 2 and 3 events
+  # are older than the events of cluster 1: a cursor shared between clusters would hide them.
+  # Project discovery (API v1 path, host only, used when service_name is empty): two projects.
+  - path: /1.0/cloud/project
+    methods: [GET]
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - application/json
+        body: '["test-project-id","test-project-id-2"]'
+  # Cluster list of test-project-id (used when kube_id is empty)
+  - path: /cloud/project/test-project-id/kube
+    methods: [GET]
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - application/json
+        body: '["a1b2c3d4-e5f6-7890-abcd-ef1234567890","b2c3d4e5-f6a7-8901-bcde-f12345678901"]'
+  # Cluster list of test-project-id-2 (used when kube_id is empty)
+  - path: /cloud/project/test-project-id-2/kube
+    methods: [GET]
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - application/json
+        body: '["c3d4e5f6-a7b8-9012-cdef-123456789012"]'
+  # POST /log/url for cluster 2 of test-project-id: presigned URL of its own
+  - path: /cloud/project/test-project-id/kube/b2c3d4e5-f6a7-8901-bcde-f12345678901/log/url
+    methods: [POST]
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - application/json
+        body: '{"url":"http://{{ hostname }}:{{ env "PORT" }}/mock-audit-logs-2","expirationDate":"2030-01-01T00:00:00Z"}'
+  # POST /log/url for cluster 3 of test-project-id-2: presigned URL of its own
+  - path: /cloud/project/test-project-id-2/kube/c3d4e5f6-a7b8-9012-cdef-123456789012/log/url
+    methods: [POST]
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - application/json
+        body: '{"url":"http://{{ hostname }}:{{ env "PORT" }}/mock-audit-logs-3","expirationDate":"2030-01-01T00:00:00Z"}'
+  # GET presigned URL of cluster 2 (never signed, as the real presigned URL)
+  - path: /mock-audit-logs-2
+    methods: [GET]
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - application/json
+        body: >
+          {"time":100,"from_date":"2026-01-15T10:15:00.000Z","to_date":"2026-01-15T10:34:00.000Z","total_results":2,"messages":[{"message":{"_id":"00000002-0000-0000-0000-000000000001","timestamp":"2026-01-15T10:20:00.100Z","level":6,"message":"list allow 200  /api/v1/namespaces/default/services  RBAC: allowed by ClusterRoleBinding \"cluster-admin\" of ClusterRole \"cluster-admin\" to User \"developer@example.com\" kubectl/v1.32.0 (linux/amd64) kubernetes/abc1234 dddddddd-4444-5555-6666-eeeeeeeeeeee"}},{"message":{"_id":"00000002-0000-0000-0000-000000000002","timestamp":"2026-01-15T10:21:00.200Z","level":6,"message":"create allow 201  /api/v1/namespaces/staging/configmaps  RBAC: allowed by ClusterRoleBinding \"cluster-admin\" of ClusterRole \"cluster-admin\" to User \"ci-bot@example.com\" kubectl/v1.32.0 (linux/amd64) kubernetes/abc1234 eeeeeeee-5555-6666-7777-ffffffffffff"}}]}
+
+  # GET presigned URL of cluster 3 (never signed, as the real presigned URL)
+  - path: /mock-audit-logs-3
+    methods: [GET]
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - application/json
+        body: >
+          {"time":100,"from_date":"2026-01-15T10:15:00.000Z","to_date":"2026-01-15T10:34:00.000Z","total_results":1,"messages":[{"message":{"_id":"00000003-0000-0000-0000-000000000001","timestamp":"2026-01-15T10:25:00.300Z","level":6,"message":"get deny 403  /api/v1/namespaces/kube-system/secrets/admin-token  RBAC: allowed by ClusterRoleBinding \"cluster-admin\" of ClusterRole \"cluster-admin\" to User \"readonly-user\" kubectl/v1.31.0 (linux/amd64) kubernetes/abc1234 ffffffff-6666-7777-8888-aaaaaaaaaaaa"}}]}
+

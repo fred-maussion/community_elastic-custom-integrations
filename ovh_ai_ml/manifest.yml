@@ -1,7 +1,7 @@
 format_version: "3.4.2"
 name: ovh_ai_ml
 title: "OVHcloud AI & Machine Learning"
-version: 1.0.0
+version: 1.1.0
 source:
   license: "Apache-2.0"
 description: "Monitor OVHcloud AI Deploy app lifecycle and AI Training job state changes."
@@ -11,7 +11,7 @@ categories:
   - containers
 conditions:
   kibana:
-    version: "^8.19.0 || ^9.1.0"
+    version: "^9.5.0"
   elastic:
     subscription: "basic"
 icons:

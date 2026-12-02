@@ -118,6 +118,23 @@ processors:
       value: failure
       if: ctx._tmp_outcome == "deny"
 
+  - rename:
+      field: json.serviceName
+      target_field: cloud.project.id
+      tag: rename_cloud_project_id
+      ignore_missing: true
+      description: >-
+        Project (serviceName) the audit event was collected from, added by the CEL program
+        so that the projects of a multi-project policy can be told apart.
+  - rename:
+      field: json.cluster_id
+      target_field: orchestrator.cluster.id
+      tag: rename_cluster_id
+      ignore_missing: true
+      description: >-
+        Managed Kubernetes cluster the audit event was collected from, added by the CEL program
+        (the Graylog envelope does not identify the cluster).
+
   # Store Graylog message ID and severity
   - rename:
       field: json._id

@@ -1,0 +1,16 @@
+wait_for_data_timeout: 1m
+input: cel
+service: log_oauth2
+vars:
+  url: http://{{Hostname}}:{{Port}}
+  auth_method: oauth2
+  client_id: xxxx
+  client_secret: xxxx
+  token_url: http://{{Hostname}}:{{Port}}/auth/oauth2/token
+data_stream:
+  vars:
+    interval: 2s
+    batch_size: 5
+    preserve_original_event: true
+assert:
+  hit_count: 15
