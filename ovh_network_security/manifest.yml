@@ -1,7 +1,7 @@
 format_version: "3.4.2"
 name: ovh_network_security
 title: "OVHcloud Network Security"
-version: 0.2.0
+version: 0.2.1
 source:
   license: "Apache-2.0"
 description: "Monitor OVHcloud network security events: Anti-hack, Anti-DDoS mitigation, Anti-spam, and IP Firewall rules via the OVHcloud REST API."
@@ -9,6 +9,7 @@ type: integration
 categories:
   - security
   - network
+  - cloud
 conditions:
   kibana:
     version: "^8.19.0 || ^9.1.0"
