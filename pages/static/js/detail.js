@@ -8,6 +8,7 @@ import { el, escapeHtml } from './dom.js';
 import { createTabs } from './tabs.js';
 import { renderInstall } from './install.js';
 import { renderVersions } from './versions.js';
+import { loadCategoryTree } from './categories.js';
 // `marked` is a global provided by the pinned CDN script in baseof.html.
 
 const TABS = [
@@ -27,6 +28,23 @@ async function searchPackages(options) {
 function dataStreamFolder(ds) {
     if (ds.path) return ds.path;
     return ds.dataset.includes('.') ? ds.dataset.split('.').slice(1).join('.') : ds.dataset;
+}
+
+// The categories of the package, with their official names, each one a link to the catalogue filtered on it.
+// Parents first, then children. A category the site hides, or that is unknown, is left out.
+async function showCategories(box, pkg) {
+    const tree = await loadCategoryTree([pkg]);
+    const ids = (pkg.categories || []).filter(id => tree.byId.has(id));
+    if (!box || ids.length === 0) return;
+    ids.sort((a, b) => (tree.parentOf(a) ? 1 : 0) - (tree.parentOf(b) ? 1 : 0) || tree.titleOf(a).localeCompare(tree.titleOf(b)));
+    box.replaceChildren(
+        el('p', { class: 'detail-categories-label', text: 'Categories' }),
+        el('div', { class: 'detail-categories-list' }, ids.map(id => el('a', {
+            class: 'detail-category',
+            href: `${SITE_BASE_URL}browse/?category=${encodeURIComponent(id)}`,
+            text: tree.titleOf(id)
+        }))));
+    box.hidden = false;
 }
 
 /**
@@ -81,6 +99,7 @@ export async function loadIntegrationDetails() {
                 <h1>${escapeHtml(pkg.title || pkg.name)}</h1>
                 <p class="version-display">v${escapeHtml(pkg.version)}${ownerBadge(pkg)}</p>
                 <p>${escapeHtml(pkg.description)}</p>
+                <div id="detail-categories" class="detail-categories" hidden></div>
                 <a href="${escapeHtml(`${EPR_URL}/epr/${pkg.name}/${pkg.name}-${pkg.version}.zip`)}" class="btn-download" download>Download</a>
             </aside>
         `;
@@ -117,6 +136,7 @@ export async function loadIntegrationDetails() {
         detailContainer.append(center);
         detailContainer.insertAdjacentHTML('beforeend', rightSidebarHTML);
 
+        showCategories(document.getElementById('detail-categories'), pkg);
         const install = renderInstall(panelInstall, pkg, { onOpenReadme: () => tabs.select('details', { focus: true }) });
         tabs.select(urlParams.get('tab') || 'details', { updateUrl: false });
 

@@ -3,6 +3,9 @@
 // Nothing is maintained by hand. If /categories cannot be loaded, every category found on the packages becomes a top-level
 // category with a readable name (underscores to spaces), so the page still works.
 
+// Categories left out of the site (owner's decision 2026-12-02), with their children. Enterprise Search has a single package.
+const HIDDEN_CATEGORIES = new Set(['enterprise_search']);
+
 const humanize = id => {
     const text = String(id).replace(/_/g, ' ');
     return text.charAt(0).toUpperCase() + text.slice(1);
@@ -30,8 +33,14 @@ export async function loadCategoryTree(packages) {
             byId.set(category.id, { id: category.id, title: category.title || humanize(category.id), parent: category.parent_id || '' });
         }
     });
+    // Hidden categories and the children of a hidden parent: removed, and never re-created from the packages below
+    const hidden = new Set();
+    byId.forEach(category => {
+        if (HIDDEN_CATEGORIES.has(category.id) || HIDDEN_CATEGORIES.has(category.parent)) hidden.add(category.id);
+    });
+    hidden.forEach(id => byId.delete(id));
     packages.forEach(pkg => (pkg.categories || []).forEach(id => {
-        if (!byId.has(id)) byId.set(id, { id, title: humanize(id), parent: '' });
+        if (!byId.has(id) && !hidden.has(id)) byId.set(id, { id, title: humanize(id), parent: '' });
     }));
     // A parent the list does not contain: the child is shown as a top-level category
     byId.forEach(category => { if (category.parent && !byId.has(category.parent)) category.parent = ''; });
