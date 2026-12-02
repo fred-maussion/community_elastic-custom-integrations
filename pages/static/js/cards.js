@@ -30,6 +30,15 @@ export function getAbsoluteIconUrl(icons) {
  * Creates an HTML card for a single integration
  * (Unchanged)
  */
+// Escapes a registry string for use inside an HTML attribute.
+function escapeAttr(value) {
+    return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/"/g, '&quot;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+}
+
 // Owner tag shown on every card. Packages whose owner has no type get no tag.
 const OWNER_LABELS = { elastic: 'Elastic', partner: 'Partner', community: 'Community' };
 
@@ -49,8 +58,11 @@ export function createIntegrationCard(pkg, kibanaVersion) {
         detailUrl += '&prerelease=true';
     }
 
+    // Native tooltip: the full name, then the full description (the card cuts both)
+    const tooltip = `${escapeAttr(pkg.title || pkg.name)}&#10;&#10;${escapeAttr(pkg.description)}`;
+
     return `
-        <div class="integration-card">
+        <div class="integration-card" title="${tooltip}">
             <div class="integration-card-header">
                 <img src="${getAbsoluteIconUrl(pkg.icons)}" alt="${pkg.name} logo" class="integration-icon" onerror="this.style.display='none'">
                 <h3>${pkg.title || pkg.name}</h3>
