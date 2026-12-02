@@ -1,3 +1,14 @@
+/* --- Unofficial project banner (every page, above the header) --- */
+.site-banner {
+    background-color: var(--card-bg);
+    border-bottom: 1px solid var(--border-color);
+    color: var(--text-secondary);
+    font-size: 0.85rem;
+    line-height: 1.4;
+    padding: 0.4rem 1rem;
+    text-align: center;
+}
+
 /* --- Global Styles --- */
 :root {
     --dark-bg: #111827; /* Dark blue-grey background */

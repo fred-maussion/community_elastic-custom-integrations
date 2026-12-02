@@ -1,5 +1,6 @@
 // Integration cards and icon URLs.
 // EPR_URL and SITE_BASE_URL are globals defined by inline scripts in baseof.html.
+import { getPrerelease } from './state.js';
 
 /**
  * Helper function to construct the absolute URL for an integration icon.
@@ -34,7 +35,7 @@ export function createIntegrationCard(pkg, kibanaVersion) {
     let detailUrl = `${SITE_BASE_URL}integration?pkg=${pkg.name}${kibanaVersion ? `&kibana_version=${kibanaVersion}` : ''}`;
 
     // Append the prerelease flag to the URL if it's active
-    const includePrerelease = sessionStorage.getItem('prerelease') === 'true';
+    const includePrerelease = getPrerelease();
     if (includePrerelease) {
         detailUrl += '&prerelease=true';
     }

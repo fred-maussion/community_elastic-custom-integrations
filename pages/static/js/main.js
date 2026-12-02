@@ -44,4 +44,14 @@ document.addEventListener('DOMContentLoaded', () => {
     if (document.getElementById('browse-grid')) {
         loadBrowsePage();
     }
+
+    // Re-render when the Kibana version or the pre-release toggle changes.
+    // (The browse page listens by itself, it keeps its own filter state.)
+    document.addEventListener('filters:changed', () => {
+        if (document.getElementById('all-integrations')) {
+            loadHomepageIntegrations();
+        } else if (document.getElementById('search-results')) {
+            loadSearchResults();
+        }
+    });
 });

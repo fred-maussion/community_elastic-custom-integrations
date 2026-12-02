@@ -1,6 +1,7 @@
 // Browse page: client-side filtering and pagination.
 import { createIntegrationCard } from './cards.js';
-import { parseApiResponse } from './registry.js';
+import { parseApiResponse, buildSearchUrl } from './registry.js';
+import { getKibanaVersion, getPrerelease, describeVersion } from './state.js';
 
 /**
  * 4. BROWSE PAGE: Fetches all integrations and categories for client-side filtering
@@ -96,8 +97,8 @@ export async function loadBrowsePage() {
 
 
     const applyFilters = () => {
-        const kibanaVersion = sessionStorage.getItem('kibanaVersion');
-        const prerelease = sessionStorage.getItem('prerelease') === 'true'; // --- MODIFIED: Get prerelease state ---
+        const kibanaVersion = getKibanaVersion();
+        const prerelease = getPrerelease();
 
         // --- MODIFIED: Add dynamic title logic ---
         let titleText = 'All Integrations'; // Default title
@@ -107,7 +108,7 @@ export async function loadBrowsePage() {
             titleText = 'Integrations';
         }
         // Set the title text, including prerelease status
-        title.textContent = `${titleText} (Kibana v${kibanaVersion}${prerelease ? ', Pre-releases' : ''})`;
+        title.textContent = `${titleText} (${describeVersion(kibanaVersion)}${prerelease ? ', Pre-releases' : ''})`;
         // --- END MODIFICATION ---
 
         const filteredPackages = allPackages.filter(pkg => {
@@ -145,15 +146,10 @@ export async function loadBrowsePage() {
         renderPagination(filteredPackages.length);
     };
 
-    try {
-        const kibanaVersion = sessionStorage.getItem('kibanaVersion');
-        const prerelease = sessionStorage.getItem('prerelease') === 'true';
-
-        let apiUrl = `${EPR_URL}/search?kibana.version=${kibanaVersion}`;
-        if (prerelease) {
-            apiUrl += '&prerelease=true';
-        }
-
+    // Fetches the package list for the current Kibana version and pre-release state.
+    // No kibana.version is sent for "All versions".
+    const fetchPackages = async () => {
+        const apiUrl = buildSearchUrl({ kibanaVersion: getKibanaVersion(), prerelease: getPrerelease() });
         const pkgResponse = await fetch(apiUrl);
         // --- ADDED: Check if response is OK ---
         if (!pkgResponse.ok) {
@@ -161,15 +157,19 @@ export async function loadBrowsePage() {
         }
         allPackages = await parseApiResponse(await pkgResponse.json());
         allPackages.sort((a, b) => (a.title || a.name).localeCompare(b.title || b.name));
+    };
 
+    const buildOwnerFilters = () => {
         // --- Owner Filters ---
         const ownerTypes = ['all', ...new Set(allPackages.map(pkg => pkg.owner ? pkg.owner.type : null).filter(Boolean))];
+        // A refetch can drop an owner type, fall back to "all" then
+        if (!ownerTypes.includes(activeFilters.owner)) activeFilters.owner = 'all';
         ownerFilterContainer.innerHTML = '';
         ownerTypes.forEach(ownerType => {
             const capitalizedOwner = ownerType.charAt(0).toUpperCase() + ownerType.slice(1);
             const itemHTML = `
                 <div class="owner-filter-item">
-                    <input type="radio" id="owner-${ownerType}" name="owner-filter" value="${ownerType}" ${ownerType === 'all' ? 'checked' : ''}>
+                    <input type="radio" id="owner-${ownerType}" name="owner-filter" value="${ownerType}" ${ownerType === activeFilters.owner ? 'checked' : ''}>
                     <label for="owner-${ownerType}">${capitalizedOwner}</label>
                 </div>
             `;
@@ -182,23 +182,13 @@ export async function loadBrowsePage() {
                 applyFilters();
             });
         });
+    };
 
-        // --- Add listener for Type filters ---
-        document.querySelectorAll('input[name="type-filter"]').forEach(radio => {
-            // Set the default checked state from URL params
-            if (radio.value === activeFilters.type) {
-                radio.checked = true;
-            }
-            
-            radio.addEventListener('change', (e) => {
-                activeFilters.type = e.target.value;
-                activeFilters.currentPage = 1;
-                applyFilters();
-            });
-        });
-
+    const buildCategoryFilters = () => {
         // --- Category Filters ---
         const allCategories = [...new Set(allPackages.flatMap(p => p.categories || []))].sort();
+        // Drop ticked categories that the new list no longer has
+        activeFilters.categories.forEach(c => { if (!allCategories.includes(c)) activeFilters.categories.delete(c); });
         const contentItem = document.createElement('div');
         contentItem.className = 'category-filter-item';
         contentItem.innerHTML = `
@@ -211,7 +201,7 @@ export async function loadBrowsePage() {
             const item = document.createElement('div');
             item.className = 'category-filter-item';
             item.innerHTML = `
-                <input type="checkbox" id="cat-${cat}" value="${cat}" ${preselectedCategory === cat ? 'checked' : ''}>
+                <input type="checkbox" id="cat-${cat}" value="${cat}" ${activeFilters.categories.has(cat) ? 'checked' : ''}>
                 <label for="cat-${cat}">${cat}</label>
             `;
             categoryFilters.appendChild(item);
@@ -227,6 +217,28 @@ export async function loadBrowsePage() {
                 applyFilters();
             });
         });
+    };
+
+    try {
+        await fetchPackages();
+
+        buildOwnerFilters();
+
+        // --- Add listener for Type filters ---
+        document.querySelectorAll('input[name="type-filter"]').forEach(radio => {
+            // Set the default checked state from URL params
+            if (radio.value === activeFilters.type) {
+                radio.checked = true;
+            }
+            
+            radio.addEventListener('change', (e) => {
+                activeFilters.type = e.target.value;
+                activeFilters.currentPage = 1;
+                applyFilters();
+            });
+        });
+
+        buildCategoryFilters();
         // --- Text Filter ---
         textFilter.addEventListener('input', (e) => {
             activeFilters.text = e.target.value.toLowerCase();
@@ -236,6 +248,21 @@ export async function loadBrowsePage() {
 
         // Initial render
         applyFilters();
+
+        // Refetch and re-render when the Kibana version or the pre-release toggle changes
+        document.addEventListener('filters:changed', async () => {
+            try {
+                grid.innerHTML = '<p class="loading">Loading integrations...</p>';
+                await fetchPackages();
+                activeFilters.currentPage = 1;
+                buildOwnerFilters();
+                buildCategoryFilters();
+                applyFilters();
+            } catch (error) {
+                grid.innerHTML = '<p class="error">Could not load integrations.</p>';
+                console.error("Error reloading browse page:", error);
+            }
+        });
 
     } catch (error) {
         grid.innerHTML = '<p class="error">Could not load integrations.</p>';

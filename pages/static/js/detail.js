@@ -1,6 +1,6 @@
 // Integration detail page.
 import { getAbsoluteIconUrl } from './cards.js';
-import { parseApiResponse } from './registry.js';
+import { parseApiResponse, buildSearchUrl } from './registry.js';
 // `marked` is a global provided by the pinned CDN script in baseof.html.
 
 /**
@@ -20,10 +20,7 @@ export async function loadIntegrationDetails() {
 
     try {
         // Step 1: Find the correct package version that matches the Kibana version.
-        let searchUrl = `${EPR_URL}/search?package=${encodeURIComponent(pkgName)}` + (kibanaVersion ? `&kibana.version=${kibanaVersion}` : '');
-        if (prerelease) {
-            searchUrl += '&prerelease=true';
-        }
+        const searchUrl = buildSearchUrl({ pkg: pkgName, kibanaVersion, prerelease });
         const searchResponse = await fetch(searchUrl);
         if (!searchResponse.ok) throw new Error(`Could not find a version of '${pkgName}' compatible with Kibana ${kibanaVersion}.`);
 

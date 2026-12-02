@@ -1,8 +1,8 @@
 // Home page: loads the four carousels.
-import { KIBANA_VERSIONS } from './config.js';
 import { sliderState, updateSlider, shuffleArray } from './carousel.js';
 import { createIntegrationCard } from './cards.js';
-import { parseApiResponse } from './registry.js';
+import { parseApiResponse, buildSearchUrl } from './registry.js';
+import { getKibanaVersion, getPrerelease, describeVersion } from './state.js';
 
 /**
  * Helper function to fetch integrations for a specific category and display them
@@ -13,18 +13,12 @@ export async function fetchAndDisplay(filterType, filterValue, container, kibana
     try {
         // Build the URL with the Kibana version parameter
         // const apiUrl = `${EPR_URL}/search?category=${category}&kibana.version=${kibanaVersion}`;
-        let apiUrl = `${EPR_URL}/search?kibana.version=${kibanaVersion}`;
-        // if (category !== 'all') {
-        //     apiUrl += `&category=${category}`;
-        // }
-        if (filterType === 'category' && filterValue !== 'all') {
-            apiUrl += `&category=${filterValue}`;
-        } else if (filterType === 'type') {
-            apiUrl += `&type=${filterValue}`;
-        }
-        if (includePrerelease) {
-            apiUrl += '&prerelease=true';
-        }
+        const apiUrl = buildSearchUrl({
+            kibanaVersion,
+            category: filterType === 'category' && filterValue !== 'all' ? filterValue : undefined,
+            type: filterType === 'type' ? filterValue : undefined,
+            prerelease: includePrerelease
+        });
         const response = await fetch(apiUrl);
         
         if (!response.ok) {
@@ -75,23 +69,18 @@ export async function loadHomepageIntegrations() {
     const secContainer = document.getElementById('security-integrations');
     const contContainer = document.getElementById('content-integrations');
     const allContainer = document.getElementById('all-integrations');
-    const versionSelector = document.getElementById('kibana-version-selector');
-    const prereleaseToggle = document.getElementById('prerelease-toggle');
-    const selectedVersion = versionSelector ? versionSelector.value : KIBANA_VERSIONS[0];
-    const includePrerelease = prereleaseToggle ? prereleaseToggle.checked : false;
-
-    // Store the selected version so it persists across pages
-    sessionStorage.setItem('kibanaVersion', selectedVersion);
+    const selectedVersion = getKibanaVersion();
+    const includePrerelease = getPrerelease();
 
     // Reset carousel state and show loading message
     Object.keys(sliderState).forEach(cat => {
         sliderState[cat].index = 0;
         updateSlider(cat);
     });
-    if(contContainer) contContainer.innerHTML = `<p class="loading">Loading integrations for Kibana v${selectedVersion}...</p>`; // <-- ADD THIS
-    if(obsContainer) obsContainer.innerHTML = `<p class="loading">Loading integrations for Kibana v${selectedVersion}...</p>`;
-    if(secContainer) secContainer.innerHTML = `<p class="loading">Loading integrations for Kibana v${selectedVersion}...</p>`;
-    if(allContainer) allContainer.innerHTML = `<p class="loading">Loading integrations for Kibana v${selectedVersion}...</p>`; // <-- ADD THIS
+    if(contContainer) contContainer.innerHTML = `<p class="loading">Loading integrations for ${describeVersion(selectedVersion)}...</p>`; // <-- ADD THIS
+    if(obsContainer) obsContainer.innerHTML = `<p class="loading">Loading integrations for ${describeVersion(selectedVersion)}...</p>`;
+    if(secContainer) secContainer.innerHTML = `<p class="loading">Loading integrations for ${describeVersion(selectedVersion)}...</p>`;
+    if(allContainer) allContainer.innerHTML = `<p class="loading">Loading integrations for ${describeVersion(selectedVersion)}...</p>`; // <-- ADD THIS
 
     // Run all fetches in parallel, passing the selected version
     fetchAndDisplay('all', 'all', allContainer, selectedVersion, includePrerelease);

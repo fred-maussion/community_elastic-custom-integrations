@@ -3,6 +3,9 @@
 // A hardcoded list of relevant Kibana versions.
 // This is the correct approach since the API does not provide a version endpoint.
 export const KIBANA_VERSIONS = [
+"9.7.0",
+"9.6.0",
+"9.5.0",
 "9.4.0",
 "9.3.0",
 "9.2.0",

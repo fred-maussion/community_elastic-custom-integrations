@@ -1,6 +1,7 @@
 // Search results page.
 import { createIntegrationCard } from './cards.js';
-import { parseApiResponse } from './registry.js';
+import { parseApiResponse, buildSearchUrl } from './registry.js';
+import { getKibanaVersion, getPrerelease } from './state.js';
 
 /**
  * 2. SEARCH PAGE: Fetches results for a specific query
@@ -10,8 +11,8 @@ export async function loadSearchResults() {
     const title = document.getElementById('search-title');
     const urlParams = new URLSearchParams(window.location.search);
     const query = urlParams.get('q');
-    const kibanaVersion = sessionStorage.getItem('kibanaVersion');
-    const prerelease = sessionStorage.getItem('prerelease') === 'true';
+    const kibanaVersion = getKibanaVersion();
+    const prerelease = getPrerelease();
 
     if (!query) {
         title.textContent = 'Please enter a search term.';
@@ -27,10 +28,7 @@ export async function loadSearchResults() {
     }
 
     try {
-        let apiUrl = `${EPR_URL}/search?kibana.version=${kibanaVersion}`;
-        if (prerelease) {
-            apiUrl += '&prerelease=true';
-        }
+        const apiUrl = buildSearchUrl({ kibanaVersion, prerelease });
         const response = await fetch(apiUrl);
 
         if (!response.ok) {
