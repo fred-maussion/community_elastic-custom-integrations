@@ -2,6 +2,7 @@
 import { getAbsoluteIconUrl, ownerBadge } from './cards.js';
 import { parseApiResponse, buildSearchUrl } from './registry.js';
 import { collapseReadmeSections } from './readme.js';
+import { openLightbox, enableReadmeZoom } from './lightbox.js';
 // `marked` is a global provided by the pinned CDN script in baseof.html.
 
 /**
@@ -72,42 +73,75 @@ export async function loadIntegrationDetails() {
         // --- Asynchronously Load and Render Content ---
         if (pkg.screenshots && pkg.screenshots.length > 0) {
             let screenshotIndex = 0;
-            let imagesHTML = '';
-            pkg.screenshots.forEach(ss => imagesHTML += `<img src="${EPR_URL}${ss.path}" alt="${ss.title || ''}">`);
+            const shots = pkg.screenshots.map(ss => ({ src: `${EPR_URL}${ss.path}`, title: ss.title || '' }));
 
-            const screenshotsHTML = `
+            // Static markup only: the registry strings (titles) are set with DOM methods below
+            document.getElementById('screenshots-section').innerHTML = `
                 <div class="screenshot-gallery">
                     <h3>Screenshots</h3>
                     <div class="screenshot-carousel">
                         <div class="screenshot-carousel-viewport">
-                            <div class="screenshot-carousel-track" style="transform: translateX(0%);">
-                                ${imagesHTML}
-                            </div>
+                            <div class="screenshot-carousel-track" style="transform: translateX(0%);"></div>
                         </div>
                         <div class="screenshot-nav">
                             <button id="ss-prev" disabled>&lt; Prev</button>
-                            <span id="ss-counter">1 / ${pkg.screenshots.length}</span>
-                            <button id="ss-next">${pkg.screenshots.length > 1 ? 'Next &gt;' : ''}</button>
+                            <span id="ss-counter">1 / ${shots.length}</span>
+                            <button id="ss-next">${shots.length > 1 ? 'Next &gt;' : ''}</button>
                         </div>
                     </div>
                 </div>
             `;
-            document.getElementById('screenshots-section').innerHTML = screenshotsHTML;
 
             const track = document.querySelector('.screenshot-carousel-track');
             const prevBtn = document.getElementById('ss-prev');
             const nextBtn = document.getElementById('ss-next');
             const counter = document.getElementById('ss-counter');
 
+            // Each screenshot opens in the lightbox (click, Enter or Space)
+            const thumbs = shots.map((shot, i) => {
+                const thumb = document.createElement('img');
+                thumb.src = shot.src;
+                thumb.alt = shot.title;
+                thumb.className = 'zoomable';
+                thumb.setAttribute('role', 'button');
+                thumb.setAttribute('aria-label', shot.title ? `Enlarge screenshot: ${shot.title}` : `Enlarge screenshot ${i + 1}`);
+                thumb.dataset.index = String(i);
+                track.append(thumb);
+                return thumb;
+            });
+
             const updateScreenshotCarousel = () => {
                 track.style.transform = `translateX(-${screenshotIndex * 100}%)`;
                 prevBtn.disabled = screenshotIndex === 0;
-                nextBtn.disabled = screenshotIndex === pkg.screenshots.length - 1;
-                counter.textContent = `${screenshotIndex + 1} / ${pkg.screenshots.length}`;
+                nextBtn.disabled = screenshotIndex === shots.length - 1;
+                counter.textContent = `${screenshotIndex + 1} / ${shots.length}`;
+                // Only the visible screenshot is reachable with the keyboard
+                thumbs.forEach((thumb, i) => { thumb.tabIndex = i === screenshotIndex ? 0 : -1; });
             };
 
+            const openScreenshot = thumb => openLightbox({
+                items: shots,
+                startIndex: Number(thumb.dataset.index),
+                opener: thumb,
+                // The carousel follows the image last viewed in the lightbox
+                onClose: lastIndex => {
+                    screenshotIndex = lastIndex;
+                    updateScreenshotCarousel();
+                    thumbs[lastIndex].focus({ preventScroll: true });
+                }
+            });
+            track.addEventListener('click', e => {
+                const thumb = e.target.closest('img.zoomable');
+                if (thumb) openScreenshot(thumb);
+            });
+            track.addEventListener('keydown', e => {
+                const thumb = e.target.closest && e.target.closest('img.zoomable');
+                if (thumb && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openScreenshot(thumb); }
+            });
+
             prevBtn.addEventListener('click', () => { if (screenshotIndex > 0) { screenshotIndex--; updateScreenshotCarousel(); }});
-            nextBtn.addEventListener('click', () => { if (screenshotIndex < pkg.screenshots.length - 1) { screenshotIndex++; updateScreenshotCarousel(); }});
+            nextBtn.addEventListener('click', () => { if (screenshotIndex < shots.length - 1) { screenshotIndex++; updateScreenshotCarousel(); }});
+            updateScreenshotCarousel();
         }
 
         const readmePath = pkg.readme || `/package/${pkg.name}/${pkg.version}/docs/README.md`;
@@ -117,6 +151,7 @@ export async function loadIntegrationDetails() {
                 const readme = document.getElementById('readme-content');
                 readme.innerHTML = `<h3>README</h3>${marked.parse(text)}`;
                 collapseReadmeSections(readme);
+                enableReadmeZoom(readme);
             }).catch(() => document.getElementById('readme-content').innerHTML = '');
 
         if (pkg.data_streams && pkg.data_streams.length > 0) {
