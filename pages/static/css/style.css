@@ -80,9 +80,9 @@ header {
     --sticky-offset: 0px;
 }
 
-/* The header (with the search bar) stays visible while scrolling. Below 1000px its controls wrap
+/* The header (with the search bar) stays visible while scrolling. Below 1024px its controls wrap
    on a second row (and on several rows on phones), so it would take too much of the screen. */
-@media (min-width: 1000px) {
+@media (min-width: 1024px) {
     :root {
         --sticky-offset: var(--header-height, 0px);
     }
