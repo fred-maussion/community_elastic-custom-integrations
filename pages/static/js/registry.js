@@ -36,3 +36,13 @@ export function buildSearchUrl({ kibanaVersion, category, type, prerelease, pkg 
     const query = params.toString();
     return `${EPR_URL}/search${query ? '?' + query : ''}`;
 }
+
+// Text search on a package: matches the title AND the package name, and treats "_" and "-" as spaces,
+// so "ovh okms", "OKMS" and "ovh_okms" all find the package named ovh_okms.
+const normalizeText = value => String(value || '').toLowerCase().replace(/[_-]+/g, ' ');
+
+export function matchesText(pkg, query) {
+    const q = normalizeText(query).trim();
+    if (!q) return true;
+    return normalizeText(pkg.title).includes(q) || normalizeText(pkg.name).includes(q);
+}

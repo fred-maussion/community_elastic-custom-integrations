@@ -1,6 +1,6 @@
 // Search results page.
 import { createIntegrationCard } from './cards.js';
-import { parseApiResponse, buildSearchUrl } from './registry.js';
+import { parseApiResponse, buildSearchUrl, matchesText } from './registry.js';
 import { getKibanaVersion, getPrerelease } from './state.js';
 
 /**
@@ -38,10 +38,7 @@ export async function loadSearchResults() {
         const versionFilteredPackages = parseApiResponse(await response.json());
 
         // 2. Filter the results on the client-side to find where the name "contains" the query.
-        const lowerCaseQuery = query.toLowerCase();
-        const packages = versionFilteredPackages.filter(pkg => 
-            (pkg.title || pkg.name).toLowerCase().includes(lowerCaseQuery)
-        );
+        const packages = versionFilteredPackages.filter(pkg => matchesText(pkg, query));
 
         resultsContainer.innerHTML = ''; 
 

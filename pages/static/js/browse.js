@@ -1,6 +1,6 @@
 // Browse page: client-side filtering and pagination.
 import { createIntegrationCard } from './cards.js';
-import { parseApiResponse, buildSearchUrl } from './registry.js';
+import { parseApiResponse, buildSearchUrl, matchesText } from './registry.js';
 import { getKibanaVersion, getPrerelease, describeVersion } from './state.js';
 
 /**
@@ -112,7 +112,7 @@ export async function loadBrowsePage() {
         // --- END MODIFICATION ---
 
         const filteredPackages = allPackages.filter(pkg => {
-            const textMatch = activeFilters.text === '' || (pkg.title || pkg.name).toLowerCase().includes(activeFilters.text);
+            const textMatch = matchesText(pkg, activeFilters.text);
             const categoryMatch = activeFilters.categories.size === 0 || (pkg.categories && pkg.categories.some(cat => activeFilters.categories.has(cat)));
             const ownerMatch = activeFilters.owner === 'all' || (pkg.owner && pkg.owner.type === activeFilters.owner);
             const typeMatch = activeFilters.type === 'all' || (pkg.type && pkg.type === activeFilters.type);
