@@ -172,7 +172,7 @@ export async function loadBrowsePage() {
         facetsBox.replaceChildren();
         ui = { facets: {}, categories: null };
 
-        // Categories first, like Kibana: "All categories", then the parents A-Z
+        // Categories: "All categories", then the parents A-Z. Shown last in the sidebar, after the other facets.
         const catSet = document.createElement('fieldset');
         catSet.className = 'facet';
         const catLegend = document.createElement('legend');
@@ -190,7 +190,6 @@ export async function loadBrowsePage() {
             items.set(id, item);
         });
         catSet.append(catLegend, catList);
-        facetsBox.append(catSet);
         ui.categories = { all, items };
 
         FACETS.forEach(facet => {
@@ -211,6 +210,7 @@ export async function loadBrowsePage() {
             facetsBox.append(fieldset);
             ui.facets[facet.key] = entries;
         });
+        facetsBox.append(catSet);   // last, after Subscription
     };
 
     const updateFacets = () => {
