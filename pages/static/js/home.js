@@ -1,6 +1,7 @@
 // Home page: loads the four carousels.
 import { sliderState, updateSlider, shuffleArray } from './carousel.js';
 import { createIntegrationCard } from './cards.js';
+import { initHero } from './hero.js';
 import { parseApiResponse, buildSearchUrl } from './registry.js';
 import { getKibanaVersion, getPrerelease, describeVersion } from './state.js';
 
@@ -27,6 +28,8 @@ export async function fetchAndDisplay(filterType, filterValue, container, kibana
         const data = await response.json();
         
         const packages = parseApiResponse(data);
+
+        if (filterType === 'all') initHero(packages);   // teaser graphic of the hero, built from the same data
 
         // Shuffle the array and take the first 10
         const randomPackages = shuffleArray(packages).slice(0, 10);
