@@ -2,7 +2,7 @@
 // (Details = README and data streams, Installation, Version history), right sidebar (screenshots).
 import { getAbsoluteIconUrl, ownerBadge } from './cards.js';
 import { parseApiResponse, buildSearchUrl } from './registry.js';
-import { collapseReadmeSections } from './readme.js';
+import { collapseReadmeSections, renderReadme } from './readme.js';
 import { openLightbox, enableReadmeZoom } from './lightbox.js';
 import { el, escapeHtml } from './dom.js';
 import { createTabs } from './tabs.js';
@@ -199,9 +199,10 @@ export async function loadIntegrationDetails() {
             .then(res => res.ok ? res.text() : Promise.reject())
             .then(text => {
                 const readme = document.getElementById('readme-content');
-                readme.innerHTML = `<h3>README</h3>${marked.parse(text)}`;
-                collapseReadmeSections(readme);
-                enableReadmeZoom(readme);
+                if (renderReadme(readme, text)) {
+                    collapseReadmeSections(readme);
+                    enableReadmeZoom(readme);
+                }
             }).catch(() => document.getElementById('readme-content').innerHTML = '');
 
         if (pkg.data_streams && pkg.data_streams.length > 0) {

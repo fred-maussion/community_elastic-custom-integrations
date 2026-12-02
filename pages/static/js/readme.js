@@ -1,6 +1,38 @@
 // README post-processing: make the generated "fields" and "sample event" sections collapsible.
 // Closed by default. Works on the HTML produced by `marked`, two README conventions are handled.
 
+// Turns the Markdown of a README into safe HTML.
+// `marked` does not filter anything: a README can contain <script>, onerror="..." handlers, javascript: links, <iframe>...
+// DOMPurify removes all of that and keeps the normal content (headings, tables, code, images, links, <details>).
+// DOMPurify keeps forms, inputs, <style> and inline SVG by default. A README has no use for them and they allow a fake login form or a
+// <style> that hides the page, so they are removed too, with the inline `style` attribute (overlays).
+const SANITIZE_OPTIONS = {
+    FORBID_TAGS: ['style', 'form', 'input', 'textarea', 'select', 'button', 'svg', 'math', 'link', 'meta', 'object', 'embed'],
+    FORBID_ATTR: ['style']
+};
+
+// Fail closed: if the sanitizer is not available the README is shown as plain text, never as unfiltered HTML.
+export function renderReadme(root, markdown) {
+    root.replaceChildren();
+    const title = document.createElement('h3');
+    title.textContent = 'README';
+    root.append(title);
+
+    if (typeof DOMPurify === 'undefined' || typeof marked === 'undefined') {
+        const note = document.createElement('p');
+        note.className = 'install-muted';
+        note.textContent = 'The README is shown as plain text because the page could not load the tool that cleans it.';
+        const pre = document.createElement('pre');
+        pre.textContent = markdown;
+        root.append(note, pre);
+        return false;
+    }
+    const wrapper = document.createElement('div');
+    wrapper.innerHTML = DOMPurify.sanitize(marked.parse(markdown), SANITIZE_OPTIONS);
+    root.append(...wrapper.childNodes);
+    return true;
+}
+
 // Headings such as "log fields", "instance fields", "log sample event", "node sample event".
 const SECTION_TITLE = /(^|\s)(fields|sample event)$/i;
 
