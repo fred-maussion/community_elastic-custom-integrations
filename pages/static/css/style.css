@@ -1167,3 +1167,39 @@ body.lightbox-open { overflow: hidden; }
 }
 .card-tooltip[data-placement="above"]::after { bottom: -7px; border-top: 0; border-left: 0; }
 .card-tooltip[data-placement="below"]::after { top: -7px; border-bottom: 0; border-right: 0; }
+
+/* =====================================================================
+   Faceted catalogue (browse page)
+   ===================================================================== */
+.browse-sidebar-head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
+.browse-sidebar-head h2 { flex: 1; }
+.facet-clear,
+.facet-more {
+    background: none;
+    border: 0;
+    padding: 0;
+    color: var(--brand-accent);
+    font: inherit;
+    font-size: 0.9rem;
+    cursor: pointer;
+}
+.facet-clear:hover,
+.facet-more:hover { text-decoration: underline; }
+.facet-clear[hidden] { display: none; }
+
+.facet { border: 0; padding: 0; margin: 1.5rem 0 0; min-width: 0; }
+.facet legend { padding: 0; margin-bottom: 0.6rem; font-size: 1.1rem; font-weight: 600; }
+.facet-list { display: flex; flex-direction: column; gap: 0.15rem; }
+.facet-item { display: flex; align-items: center; gap: 0.6rem; padding: 0.2rem 0; cursor: pointer; }
+.facet-item input { cursor: pointer; flex-shrink: 0; }
+.facet-name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.facet-count { color: var(--text-secondary); font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+.facet-item.is-active .facet-name { color: var(--text-primary); font-weight: 600; }
+.facet-item.is-zero { opacity: 0.45; }
+.facet-list.facet-collapsed .facet-item.is-extra:not(.is-active) { display: none; }
+.facet-more { margin-top: 0.5rem; }
+
+.browse-count { margin: -0.75rem 0 1.25rem; color: var(--text-secondary); font-size: 0.95rem; }
+
+.browse-sidebar { padding-right: 0.75rem; } /* keep the counts clear of the scrollbar */
+
