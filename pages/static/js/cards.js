@@ -30,6 +30,15 @@ export function getAbsoluteIconUrl(icons) {
  * Creates an HTML card for a single integration
  * (Unchanged)
  */
+// Owner tag shown on every card. Packages whose owner has no type get no tag.
+const OWNER_LABELS = { elastic: 'Elastic', partner: 'Partner', community: 'Community' };
+
+function ownerBadge(pkg) {
+    const type = pkg.owner && pkg.owner.type;
+    if (!Object.prototype.hasOwnProperty.call(OWNER_LABELS, type)) return '';
+    return `<span class="owner-badge owner-${type}" title="Owner: ${OWNER_LABELS[type]}">${OWNER_LABELS[type]}</span>`;
+}
+
 export function createIntegrationCard(pkg, kibanaVersion) {
     // Construct the absolute URL using the global SITE_BASE_URL variable.
     let detailUrl = `${SITE_BASE_URL}integration?pkg=${pkg.name}${kibanaVersion ? `&kibana_version=${kibanaVersion}` : ''}`;
@@ -46,7 +55,7 @@ export function createIntegrationCard(pkg, kibanaVersion) {
                 <img src="${getAbsoluteIconUrl(pkg.icons)}" alt="${pkg.name} logo" class="integration-icon" onerror="this.style.display='none'">
                 <h3>${pkg.title || pkg.name}</h3>
             </div>
-            <p class="integration-version">v${pkg.version}</p>
+            <p class="integration-version">v${pkg.version}${ownerBadge(pkg)}</p>
             <p class="integration-desc">${pkg.description.substring(0, 100)}...</p>
             <a href="${detailUrl}" class="btn-details">Details</a>
         </div>

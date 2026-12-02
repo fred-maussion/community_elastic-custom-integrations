@@ -1,6 +1,7 @@
 // Integration detail page.
 import { getAbsoluteIconUrl } from './cards.js';
 import { parseApiResponse, buildSearchUrl } from './registry.js';
+import { collapseReadmeSections } from './readme.js';
 // `marked` is a global provided by the pinned CDN script in baseof.html.
 
 /**
@@ -113,7 +114,9 @@ export async function loadIntegrationDetails() {
         fetch(`${EPR_URL}${readmePath}`)
             .then(res => res.ok ? res.text() : Promise.reject())
             .then(text => {
-                document.getElementById('readme-content').innerHTML = `<h3>README</h3>${marked.parse(text)}`;
+                const readme = document.getElementById('readme-content');
+                readme.innerHTML = `<h3>README</h3>${marked.parse(text)}`;
+                collapseReadmeSections(readme);
             }).catch(() => document.getElementById('readme-content').innerHTML = '');
 
         if (pkg.data_streams && pkg.data_streams.length > 0) {
