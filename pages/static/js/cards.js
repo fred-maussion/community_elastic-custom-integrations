@@ -30,8 +30,8 @@ export function getAbsoluteIconUrl(icons) {
  * Creates an HTML card for a single integration
  * (Unchanged)
  */
-// Escapes a registry string for use inside an HTML attribute.
-function escapeAttr(value) {
+// Escapes a registry string for use in HTML text or in an attribute value.
+function escapeHtml(value) {
     return String(value ?? '')
         .replace(/&/g, '&amp;')
         .replace(/"/g, '&quot;')
@@ -50,7 +50,7 @@ export function ownerBadge(pkg) {
 
 export function createIntegrationCard(pkg, kibanaVersion) {
     // Construct the absolute URL using the global SITE_BASE_URL variable.
-    let detailUrl = `${SITE_BASE_URL}integration?pkg=${pkg.name}${kibanaVersion ? `&kibana_version=${kibanaVersion}` : ''}`;
+    let detailUrl = `${SITE_BASE_URL}integration?pkg=${encodeURIComponent(pkg.name)}${kibanaVersion ? `&kibana_version=${encodeURIComponent(kibanaVersion)}` : ''}`;
 
     // Append the prerelease flag to the URL if it's active
     const includePrerelease = getPrerelease();
@@ -58,18 +58,19 @@ export function createIntegrationCard(pkg, kibanaVersion) {
         detailUrl += '&prerelease=true';
     }
 
-    // Native tooltip: the full name, then the full description (the card cuts both)
-    const tooltip = `${escapeAttr(pkg.title || pkg.name)}&#10;&#10;${escapeAttr(pkg.description)}`;
+    // Full name and description for the styled tooltip (tooltip.js): the card cuts both
+    const tipTitle = escapeHtml(pkg.title || pkg.name);
+    const tipDesc = escapeHtml(pkg.description);
 
     return `
-        <div class="integration-card" title="${tooltip}">
+        <div class="integration-card" data-tip-title="${tipTitle}" data-tip-desc="${tipDesc}">
             <div class="integration-card-header">
-                <img src="${getAbsoluteIconUrl(pkg.icons)}" alt="${pkg.name} logo" class="integration-icon" onerror="this.style.display='none'">
-                <h3>${pkg.title || pkg.name}</h3>
+                <img src="${escapeHtml(getAbsoluteIconUrl(pkg.icons))}" alt="${escapeHtml(pkg.name)} logo" class="integration-icon" onerror="this.style.display='none'">
+                <h3>${escapeHtml(pkg.title || pkg.name)}</h3>
             </div>
             <p class="integration-version">v${pkg.version}${ownerBadge(pkg)}</p>
-            <p class="integration-desc">${pkg.description.substring(0, 100)}...</p>
-            <a href="${detailUrl}" class="btn-details">Details</a>
+            <p class="integration-desc">${escapeHtml(String(pkg.description || '').substring(0, 100))}...</p>
+            <a href="${escapeHtml(detailUrl)}" class="btn-details">Details</a>
         </div>
     `;
 }

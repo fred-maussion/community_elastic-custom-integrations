@@ -1133,3 +1133,37 @@ body.lightbox-open { overflow: hidden; }
 }
 .lightbox-nav:disabled { opacity: 0.3; cursor: not-allowed; }
 .lightbox [hidden] { display: none !important; }
+
+
+/* --- Instant tooltip on integration cards (full name and description) --- */
+.card-tooltip {
+    position: fixed;
+    z-index: 300;
+    max-width: 340px;
+    padding: 0.7rem 0.9rem;
+    background-color: #1E40AF;           /* a clear blue, not the bright accent blue */
+    border: 1px solid #60A5FA;
+    border-radius: 8px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+    color: #FFFFFF;
+    font-size: 0.9rem;
+    line-height: 1.45;
+    pointer-events: none; /* never steals the hover from the card */
+}
+.card-tooltip-title { display: block; font-size: 1rem; font-weight: 600; color: #FFFFFF; }
+.card-tooltip-desc { display: block; margin-top: 0.35rem; color: #DBEAFE; }
+.card-tooltip[hidden] { display: none; }
+
+/* Arrow pointing at the card: down when the tooltip is above it, up when it is below */
+.card-tooltip::after {
+    content: '';
+    position: absolute;
+    left: var(--arrow-x, 50%);
+    width: 12px;
+    height: 12px;
+    background-color: #1E40AF;
+    border: 1px solid #60A5FA;
+    transform: translateX(-50%) rotate(45deg);
+}
+.card-tooltip[data-placement="above"]::after { bottom: -7px; border-top: 0; border-left: 0; }
+.card-tooltip[data-placement="below"]::after { top: -7px; border-bottom: 0; border-right: 0; }
