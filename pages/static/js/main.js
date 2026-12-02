@@ -1,5 +1,6 @@
 // Entry point: runs the loader that matches the current page.
 import { populateKibanaVersions } from './filters.js';
+import { trackHeaderHeight } from './layout.js';
 import { initSliders } from './carousel.js';
 import { loadHomepageIntegrations } from './home.js';
 import { loadSearchResults } from './search.js';
@@ -14,6 +15,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // --- MODIFIED ---
     // Populate the Kibana versions on every page load
     populateKibanaVersions();
+    trackHeaderHeight();
 
     // Check which page we're on and call the appropriate function
     if (document.getElementById('all-integrations')) {
