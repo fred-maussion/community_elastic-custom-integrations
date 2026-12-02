@@ -1203,3 +1203,82 @@ body.lightbox-open { overflow: hidden; }
 
 .browse-sidebar { padding-right: 0.75rem; } /* keep the counts clear of the scrollbar */
 
+/* =====================================================================
+   Detail page: tabs, installation, version history
+   ===================================================================== */
+.detail-tabs { display: flex; flex-wrap: wrap; gap: 0.25rem; margin-bottom: 1.5rem; border-bottom: 1px solid var(--border-color); }
+.detail-tab {
+    background: none;
+    border: 0;
+    border-bottom: 3px solid transparent;
+    margin-bottom: -1px;
+    padding: 0.7rem 1.1rem;
+    color: var(--text-secondary);
+    font: inherit;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+}
+.detail-tab:hover { color: var(--text-primary); }
+.detail-tab[aria-selected="true"] { color: var(--text-primary); border-bottom-color: var(--brand-accent); }
+.detail-tab:focus-visible { outline: 2px solid var(--brand-accent); outline-offset: -2px; border-radius: 4px; }
+.detail-panel[hidden] { display: none; }
+
+.detail-notice {
+    margin-bottom: 1.25rem;
+    padding: 0.8rem 1rem;
+    background-color: rgba(217, 119, 6, 0.15);
+    border: 1px solid #B45309;
+    border-radius: 8px;
+    line-height: 1.5;
+}
+
+.install-link { background: none; border: 0; padding: 0; color: var(--brand-accent); font: inherit; cursor: pointer; text-decoration: underline; }
+.install-section { margin-bottom: 2rem; }
+.install-section h3 { margin: 0 0 0.75rem; padding-bottom: 0.4rem; border-bottom: 1px solid var(--border-color); }
+.install-section p, .install-list li, .install-steps li { line-height: 1.6; color: var(--text-secondary); }
+.install-section strong { color: var(--text-primary); }
+.install-list, .install-steps, .install-streams { padding-left: 1.4rem; margin: 0.5rem 0; }
+.install-list li, .install-steps li { margin-bottom: 0.45rem; }
+.install-muted { color: var(--text-secondary); font-size: 0.9rem; }
+.install-section code { background-color: var(--dark-bg); padding: 0.15rem 0.4rem; border-radius: 4px; font-family: monospace; overflow-wrap: anywhere; }
+.install-code { display: flex; flex-direction: column; margin: 0.75rem 0; }
+.install-code pre { margin: 0; padding: 1rem; background-color: var(--dark-bg); border: 1px solid var(--border-color); border-radius: 8px; overflow-x: auto; }
+.install-code code { background: none; padding: 0; overflow-wrap: normal; }
+.install-copy {
+    align-self: flex-end; margin-bottom: 0.4rem;
+    padding: 0.3rem 0.7rem;
+    background-color: var(--card-bg); border: 1px solid var(--border-color); border-radius: 6px;
+    color: var(--text-primary); font: inherit; font-size: 0.85rem; cursor: pointer;
+}
+.install-copy:hover { background-color: #374151; }
+.install-actions { margin: 0.75rem 0; }
+.install-download { display: inline-block; width: auto; padding: 0.55rem 1.1rem; }
+.install-alt { margin-top: 1rem; border: 1px solid var(--border-color); border-radius: 8px; padding: 0.6rem 1rem; }
+.install-alt summary { cursor: pointer; font-weight: 600; color: var(--text-primary); }
+.install-streams { list-style: none; padding-left: 0; }
+.install-streams li { margin: 0.25rem 0; }
+
+.versions-summary { color: var(--text-secondary); margin: 0 0 0.75rem; }
+.versions-list { display: flex; flex-direction: column; gap: 0.5rem; margin-top: 1rem; }
+.version { border: 1px solid var(--border-color); border-radius: 8px; background-color: var(--card-bg); }
+.version > summary { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; padding: 0.7rem 1rem; cursor: pointer; }
+.version-number { font-family: monospace; font-size: 1.05rem; font-weight: 700; color: var(--text-primary); margin-right: 0.25rem; }
+.version-tag {
+    padding: 0.1rem 0.55rem; border: 1px solid var(--border-color); border-radius: 999px;
+    font-size: 0.72rem; font-weight: 600; color: var(--text-secondary);
+}
+.version-release-ga { color: #6EE7B7; border-color: #047857; }
+.version-release-beta, .version-release-experimental { color: #FCD34D; border-color: #B45309; }
+.version-unpublished { font-style: italic; }
+.version-body { padding: 0 1rem 1rem; border-top: 1px solid var(--border-color); }
+.version-meta { margin: 0.75rem 0; color: var(--text-secondary); }
+.version-changes { margin: 0; padding-left: 1.2rem; }
+.change { margin-bottom: 0.5rem; line-height: 1.55; color: var(--text-secondary); overflow-wrap: anywhere; }
+.change-type { display: inline-block; margin-right: 0.35rem; padding: 0 0.45rem; border-radius: 4px; background-color: #374151; color: var(--text-primary); font-size: 0.72rem; font-weight: 600; }
+.change-bugfix { background-color: rgba(185, 28, 28, 0.35); }
+.change-enhancement { background-color: rgba(30, 64, 175, 0.5); }
+.change-breaking-change { background-color: rgba(194, 65, 12, 0.5); }
+.versions-more { margin-top: 0.75rem; padding: 0.5rem 1rem; background-color: var(--card-bg); border: 1px solid var(--border-color); border-radius: 6px; color: var(--text-primary); font: inherit; cursor: pointer; }
+.versions-more:hover { background-color: #374151; }
+.versions-more[hidden] { display: none; }

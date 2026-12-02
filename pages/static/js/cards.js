@@ -1,6 +1,7 @@
 // Integration cards and icon URLs.
 // EPR_URL and SITE_BASE_URL are globals defined by inline scripts in baseof.html.
 import { getPrerelease } from './state.js';
+import { escapeHtml } from './dom.js';
 
 /**
  * Helper function to construct the absolute URL for an integration icon.
@@ -30,15 +31,6 @@ export function getAbsoluteIconUrl(icons) {
  * Creates an HTML card for a single integration
  * (Unchanged)
  */
-// Escapes a registry string for use in HTML text or in an attribute value.
-function escapeHtml(value) {
-    return String(value ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/"/g, '&quot;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;');
-}
-
 // Owner tag shown on every card. Packages whose owner has no type get no tag.
 const OWNER_LABELS = { elastic: 'Elastic', partner: 'Partner', community: 'Community' };
 
