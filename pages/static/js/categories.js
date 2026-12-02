@@ -3,8 +3,9 @@
 // Nothing is maintained by hand. If /categories cannot be loaded, every category found on the packages becomes a top-level
 // category with a readable name (underscores to spaces), so the page still works.
 
-// Categories left out of the site (owner's decision 2026-12-02), with their children. Enterprise Search has a single package.
-const HIDDEN_CATEGORIES = new Set(['enterprise_search']);
+// Categories left out of the site (owner's decisions 2026-12-02), with their children. They have 1 to 5 packages each.
+// The only manual rule of the category code: add an id here to hide a category.
+const HIDDEN_CATEGORIES = new Set(['enterprise_search', 'config_management', 'crm', 'ticketing', 'infrastructure']);
 
 const humanize = id => {
     const text = String(id).replace(/_/g, ' ');
