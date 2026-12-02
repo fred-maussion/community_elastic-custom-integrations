@@ -1,15 +1,17 @@
 // Browse page: a faceted catalogue.
-// - Facets: owner, type, release, subscription, category. OR inside a facet, AND between facets.
-//   Each value shows how many packages it would give (computed with the other facets applied).
+// - Categories like Kibana: the parent categories on the left (single choice, "All categories" first), the children of the selected
+//   parent as chips above the results. Official titles and parents come from the registry (categories.js), nothing is listed by hand.
+// - Other facets: owner, type, release, subscription. OR inside a facet, AND between facets. Every value shows how many packages it
+//   would give with the other filters applied.
 // - The Kibana version is NOT a facet here: it is the selector of the header, shared by every page.
 // - Order: community packages first, then by title.
-// - State (text, facets, page) lives in the URL, so a view can be shared and reloaded.
+// - State (text, facets, category, sub-categories, page) lives in the URL, so a view can be shared and reloaded.
 import { createIntegrationCard, ownerOf } from './cards.js';
 import { parseApiResponse, buildSearchUrl, matchesText } from './registry.js';
 import { getKibanaVersion, getPrerelease, describeVersion } from './state.js';
+import { loadCategoryTree } from './categories.js';
 
 const PAGE_SIZE = 50;
-const TOP_CATEGORIES = 8; // categories shown before "Show all"
 
 // A package with no subscription condition counts as Basic (decision 2026-12-02)
 const subscriptionOf = pkg => {
@@ -33,14 +35,13 @@ const FACETS = [
     { key: 'subscription', param: 'sub', label: 'Subscription',
       values: p => [subscriptionOf(p)],
       labels: { basic: 'Basic', gold: 'Gold', platinum: 'Platinum', enterprise: 'Enterprise' },
-      order: ['basic', 'gold', 'platinum', 'enterprise'] },
-    { key: 'category', param: 'category', label: 'Categories',
-      values: p => p.categories || [], labels: {}, order: null, collapsible: true }
+      order: ['basic', 'gold', 'platinum', 'enterprise'] }
 ];
 
 const TITLES = { content: 'Dashboard & Content', integration: 'Integrations', input: 'Inputs' };
 
 // ---------- URL state ----------
+// ?category=<top-level category id>&subcategory=<child id>,<child id>   (an old link with a child id in `category` still works)
 function readUrl() {
     const q = new URLSearchParams(window.location.search);
     const selected = {};
@@ -48,7 +49,14 @@ function readUrl() {
         // "all" came from the old radio buttons, it means "no filter"
         selected[f.key] = new Set((q.get(f.param) || '').split(',').map(s => s.trim()).filter(v => v && v !== 'all'));
     });
-    return { text: q.get('q') || '', selected, page: Math.max(1, parseInt(q.get('page') || '1', 10) || 1) };
+    const split = name => (q.get(name) || '').split(',').map(s => s.trim()).filter(Boolean);
+    return {
+        text: q.get('q') || '',
+        selected,
+        category: split('category')[0] || '',
+        subs: new Set(split('subcategory')),
+        page: Math.max(1, parseInt(q.get('page') || '1', 10) || 1)
+    };
 }
 
 function writeUrl(state) {
@@ -58,21 +66,14 @@ function writeUrl(state) {
         const values = [...state.selected[f.key]];
         if (values.length) parts.push(`${f.param}=${values.map(encodeURIComponent).join(',')}`);
     });
+    if (state.category) parts.push(`category=${encodeURIComponent(state.category)}`);
+    if (state.subs.size) parts.push(`subcategory=${[...state.subs].map(encodeURIComponent).join(',')}`);
     if (state.page > 1) parts.push(`page=${state.page}`);
     history.replaceState(null, '', window.location.pathname + (parts.length ? `?${parts.join('&')}` : ''));
 }
 
-const hasActiveFilter = state => state.text !== '' || FACETS.some(f => state.selected[f.key].size > 0);
-
-// ---------- matching and counting ----------
-function matches(pkg, state, skipKey) {
-    if (!matchesText(pkg, state.text)) return false;
-    return FACETS.every(f => {
-        if (f.key === skipKey) return true;
-        const selected = state.selected[f.key];
-        return selected.size === 0 || f.values(pkg).some(v => selected.has(v));
-    });
-}
+const hasActiveFilter = state =>
+    state.text !== '' || state.category !== '' || FACETS.some(f => state.selected[f.key].size > 0);
 
 const rank = pkg => (pkg.owner && pkg.owner.type === 'community' ? 0 : 1);
 const byCommunityThenTitle = (a, b) =>
@@ -83,25 +84,24 @@ function universe(facet, packages) {
     const counts = new Map();
     packages.forEach(p => facet.values(p).forEach(v => counts.set(v, (counts.get(v) || 0) + 1)));
     const values = [...counts.keys()];
-    if (facet.order) {
-        const known = facet.order.filter(v => counts.has(v));
-        const others = values.filter(v => !facet.order.includes(v)).sort();
-        return [...known, ...others];
-    }
-    return values.sort((a, b) => counts.get(b) - counts.get(a) || a.localeCompare(b));
+    const known = facet.order.filter(v => counts.has(v));
+    const others = values.filter(v => !facet.order.includes(v)).sort();
+    return [...known, ...others];
 }
 
 export async function loadBrowsePage() {
     const grid = document.getElementById('browse-grid');
     const title = document.getElementById('browse-title');
     const countLine = document.getElementById('browse-count');
+    const chipsBox = document.getElementById('subcategories');
     const textFilter = document.getElementById('text-filter');
     const facetsBox = document.getElementById('facets');
     const clearBtn = document.getElementById('clear-filters');
     const pagination = document.getElementById('pagination-controls');
 
     let allPackages = [];
-    let facetUi = {};          // facet key -> { items: Map(value -> { label, countEl }), box }
+    let tree = { byId: new Map(), top: [], children: new Map(), titleOf: id => id, parentOf: () => '' };
+    let ui = { facets: {}, categories: null };   // elements updated in place (keeps keyboard focus)
     const state = readUrl();
     textFilter.value = state.text;
 
@@ -112,82 +112,169 @@ export async function loadBrowsePage() {
         allPackages = parseApiResponse(await response.json());
     };
 
-    // Drops selected values the data does not have (a stale link, or another Kibana version)
+    // A package is in a top-level category if it carries that category or one of its children
+    const inTop = (pkg, top) => {
+        const own = pkg.categories || [];
+        if (own.includes(top)) return true;
+        return (tree.children.get(top) || []).some(child => own.includes(child));
+    };
+
+    // Drops selected values the data or the tree does not have (a stale link, or another Kibana version)
     const pruneSelections = () => {
         FACETS.forEach(f => {
             const present = new Set(universe(f, allPackages));
             [...state.selected[f.key]].forEach(v => { if (!present.has(v)) state.selected[f.key].delete(v); });
         });
+        // An old link may carry a child id as the category: the parent becomes the category, the child a sub-category
+        const parent = state.category && tree.parentOf(state.category);
+        if (parent) { state.subs.add(state.category); state.category = parent; }
+        // Sub-categories without a category: their parent becomes the category
+        if (!state.category && state.subs.size) state.category = tree.parentOf([...state.subs][0]);
+        if (state.category && !tree.byId.has(state.category)) state.category = '';
+        const children = new Set(tree.children.get(state.category) || []);
+        [...state.subs].forEach(id => { if (!children.has(id)) state.subs.delete(id); });
     };
 
-    // ---------- facets: built once per data load, updated in place afterwards (keeps keyboard focus) ----------
+    // ---------- matching ----------
+    // `skip` leaves one filter out, to count what choosing a value of it would give:
+    //   a facet key, 'category' (the category and its sub-categories), or 'sub' (the sub-categories only)
+    const matches = (pkg, skip) => {
+        if (!matchesText(pkg, state.text)) return false;
+        for (const f of FACETS) {
+            if (f.key === skip) continue;
+            const selected = state.selected[f.key];
+            if (selected.size && !f.values(pkg).some(v => selected.has(v))) return false;
+        }
+        if (skip === 'category') return true;
+        if (state.category && !inTop(pkg, state.category)) return false;
+        if (skip !== 'sub' && state.subs.size && !(pkg.categories || []).some(c => state.subs.has(c))) return false;
+        return true;
+    };
+
+    // ---------- sidebar ----------
+    const facetItem = (inputType, name, value, text) => {
+        const label = document.createElement('label');
+        label.className = 'facet-item';
+        const input = document.createElement('input');
+        input.type = inputType;
+        input.value = value;
+        if (name) input.name = name;
+        const nameEl = document.createElement('span');
+        nameEl.className = 'facet-name';
+        nameEl.textContent = text;
+        const count = document.createElement('span');
+        count.className = 'facet-count';
+        label.append(input, nameEl, count);
+        return { label, input, count };
+    };
+
     const buildFacets = () => {
         facetsBox.replaceChildren();
-        facetUi = {};
+        ui = { facets: {}, categories: null };
+
+        // Categories first, like Kibana: "All categories", then the parents A-Z
+        const catSet = document.createElement('fieldset');
+        catSet.className = 'facet';
+        const catLegend = document.createElement('legend');
+        catLegend.textContent = 'Categories';
+        const catList = document.createElement('div');
+        catList.className = 'facet-list';
+        const all = facetItem('radio', 'category', '', 'All categories');
+        all.input.dataset.category = '';
+        catList.append(all.label);
+        const items = new Map();
+        tree.top.forEach(id => {
+            const item = facetItem('radio', 'category', id, tree.titleOf(id));
+            item.input.dataset.category = id;
+            catList.append(item.label);
+            items.set(id, item);
+        });
+        catSet.append(catLegend, catList);
+        facetsBox.append(catSet);
+        ui.categories = { all, items };
+
         FACETS.forEach(facet => {
-            const values = universe(facet, allPackages);
             const fieldset = document.createElement('fieldset');
             fieldset.className = 'facet';
             const legend = document.createElement('legend');
             legend.textContent = facet.label;
-            fieldset.append(legend);
-
             const list = document.createElement('div');
             list.className = 'facet-list';
-            const items = new Map();
-            values.forEach((value, index) => {
-                const label = document.createElement('label');
-                label.className = 'facet-item';
-                if (facet.collapsible && index >= TOP_CATEGORIES) label.classList.add('is-extra');
-                const input = document.createElement('input');
-                input.type = 'checkbox';
-                input.value = value;
-                input.dataset.facet = facet.key;
-                const name = document.createElement('span');
-                name.className = 'facet-name';
-                name.textContent = facet.labels[value] || value;
-                const count = document.createElement('span');
-                count.className = 'facet-count';
-                label.append(input, name, count);
-                list.append(label);
-                items.set(value, { label, input, count });
+            const entries = new Map();
+            universe(facet, allPackages).forEach(value => {
+                const item = facetItem('checkbox', '', value, facet.labels[value] || value);
+                item.input.dataset.facet = facet.key;
+                list.append(item.label);
+                entries.set(value, item);
             });
-            fieldset.append(list);
-
-            if (facet.collapsible && values.length > TOP_CATEGORIES) {
-                list.classList.add('facet-collapsed');
-                const more = document.createElement('button');
-                more.type = 'button';
-                more.className = 'facet-more';
-                const collapsedText = `Show all ${values.length} categories`;
-                more.textContent = collapsedText;
-                more.setAttribute('aria-expanded', 'false');
-                more.addEventListener('click', () => {
-                    const collapsed = list.classList.toggle('facet-collapsed');
-                    more.textContent = collapsed ? collapsedText : 'Show fewer';
-                    more.setAttribute('aria-expanded', String(!collapsed));
-                });
-                fieldset.append(more);
-            }
+            fieldset.append(legend, list);
             facetsBox.append(fieldset);
-            facetUi[facet.key] = items;
+            ui.facets[facet.key] = entries;
         });
     };
 
     const updateFacets = () => {
+        // categories: counts with every filter except the category itself
+        const base = allPackages.filter(p => matches(p, 'category'));
+        ui.categories.all.count.textContent = String(base.length);
+        ui.categories.all.input.checked = state.category === '';
+        ui.categories.all.label.classList.toggle('is-active', state.category === '');
+        ui.categories.items.forEach((item, id) => {
+            const n = base.filter(p => inTop(p, id)).length;
+            const checked = state.category === id;
+            item.count.textContent = String(n);
+            item.input.checked = checked;
+            item.label.classList.toggle('is-active', checked);
+            item.label.classList.toggle('is-zero', n === 0 && !checked);
+        });
         FACETS.forEach(facet => {
-            const matching = allPackages.filter(p => matches(p, state, facet.key));
             const counts = new Map();
-            matching.forEach(p => facet.values(p).forEach(v => counts.set(v, (counts.get(v) || 0) + 1)));
-            facetUi[facet.key].forEach((ui, value) => {
+            allPackages.filter(p => matches(p, facet.key)).forEach(p =>
+                facet.values(p).forEach(v => counts.set(v, (counts.get(v) || 0) + 1)));
+            ui.facets[facet.key].forEach((item, value) => {
                 const checked = state.selected[facet.key].has(value);
                 const n = counts.get(value) || 0;
-                ui.input.checked = checked;
-                ui.count.textContent = String(n);
-                ui.label.classList.toggle('is-active', checked);
-                ui.label.classList.toggle('is-zero', n === 0 && !checked);
+                item.input.checked = checked;
+                item.count.textContent = String(n);
+                item.label.classList.toggle('is-active', checked);
+                item.label.classList.toggle('is-zero', n === 0 && !checked);
             });
         });
+    };
+
+    // ---------- sub-category chips ----------
+    const updateChips = () => {
+        const children = tree.children.get(state.category) || [];
+        chipsBox.hidden = !state.category || children.length === 0;
+        if (chipsBox.hidden) { chipsBox.replaceChildren(); return; }
+
+        const focusedId = document.activeElement && chipsBox.contains(document.activeElement) ? document.activeElement.dataset.id : null;
+        const pool = allPackages.filter(p => matches(p, 'sub'));
+        const label = document.createElement('span');
+        label.className = 'subcat-label';
+        label.textContent = `In ${tree.titleOf(state.category)}:`;
+        chipsBox.replaceChildren(label);
+        children.forEach(id => {
+            const n = pool.filter(p => (p.categories || []).includes(id)).length;
+            const selected = state.subs.has(id);
+            if (n === 0 && !selected) return;
+            const chip = document.createElement('button');
+            chip.type = 'button';
+            chip.className = 'subcat-chip';
+            chip.dataset.id = id;
+            chip.setAttribute('aria-pressed', String(selected));
+            const name = document.createElement('span');
+            name.textContent = tree.titleOf(id);
+            const count = document.createElement('span');
+            count.className = 'subcat-count';
+            count.textContent = String(n);
+            chip.append(name, count);
+            chipsBox.append(chip);
+        });
+        if (focusedId) {
+            const again = chipsBox.querySelector(`[data-id="${CSS.escape(focusedId)}"]`);
+            if (again) again.focus();
+        }
     };
 
     // ---------- pagination ----------
@@ -239,16 +326,18 @@ export async function loadBrowsePage() {
         const prerelease = getPrerelease();
 
         const types = state.selected.type;
-        const titleText = types.size === 1 ? (TITLES[[...types][0]] || 'All Integrations') : 'All Integrations';
+        let titleText = types.size === 1 ? (TITLES[[...types][0]] || 'All Integrations') : 'All Integrations';
+        if (state.category) titleText = tree.titleOf(state.category);
         title.textContent = `${titleText} (${describeVersion(kibanaVersion)}${prerelease ? ', Pre-releases' : ''})`;
 
-        const matching = allPackages.filter(p => matches(p, state)).sort(byCommunityThenTitle);
+        const matching = allPackages.filter(p => matches(p)).sort(byCommunityThenTitle);
         const totalPages = Math.max(1, Math.ceil(matching.length / PAGE_SIZE));
         state.page = Math.min(state.page, totalPages);
         const start = (state.page - 1) * PAGE_SIZE;
         const pageItems = matching.slice(start, start + PAGE_SIZE);
 
         updateFacets();
+        updateChips();
         clearBtn.hidden = !hasActiveFilter(state);
 
         if (matching.length === 0) {
@@ -267,10 +356,26 @@ export async function loadBrowsePage() {
     // ---------- events ----------
     facetsBox.addEventListener('change', e => {
         const input = e.target;
-        if (!input.dataset || !input.dataset.facet) return;
-        const selected = state.selected[input.dataset.facet];
-        if (input.checked) selected.add(input.value);
-        else selected.delete(input.value);
+        if (!input.dataset) return;
+        if (input.dataset.facet) {
+            const selected = state.selected[input.dataset.facet];
+            if (input.checked) selected.add(input.value);
+            else selected.delete(input.value);
+        } else if (input.name === 'category') {
+            state.category = input.value;
+            state.subs.clear();
+        } else {
+            return;
+        }
+        state.page = 1;
+        render();
+    });
+    chipsBox.addEventListener('click', e => {
+        const chip = e.target.closest('.subcat-chip');
+        if (!chip) return;
+        const id = chip.dataset.id;
+        if (state.subs.has(id)) state.subs.delete(id);
+        else state.subs.add(id);
         state.page = 1;
         render();
     });
@@ -282,6 +387,8 @@ export async function loadBrowsePage() {
     clearBtn.addEventListener('click', () => {
         state.text = '';
         textFilter.value = '';
+        state.category = '';
+        state.subs.clear();
         FACETS.forEach(f => state.selected[f.key].clear());
         state.page = 1;
         render();
@@ -289,6 +396,7 @@ export async function loadBrowsePage() {
 
     try {
         await fetchPackages();
+        tree = await loadCategoryTree(allPackages);
         pruneSelections();
         buildFacets();
         render();
@@ -303,6 +411,7 @@ export async function loadBrowsePage() {
         try {
             grid.innerHTML = '<p class="loading">Loading integrations...</p>';
             await fetchPackages();
+            tree = await loadCategoryTree(allPackages);
             pruneSelections();
             state.page = 1;
             buildFacets();
