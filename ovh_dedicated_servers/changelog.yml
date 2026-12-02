@@ -1,4 +1,9 @@
 # newer versions go on top
+- version: "1.0.1"
+  changes:
+    - description: Add the `cloud` category, so that the integration is listed under Cloud in the catalogue.
+      type: enhancement
+      link: https://github.com/fred-maussion/community_elastic-custom-integrations/pull/128
 - version: "1.0.0"
   changes:
     - description: >-

@@ -1,7 +1,7 @@
 format_version: "3.4.2"
 name: ovh_compute
 title: "OVHcloud Public Cloud Compute"
-version: 1.0.0
+version: 1.0.1
 source:
   license: "Apache-2.0"
 description: "Monitor OVHcloud Public Cloud virtual machine instances via the OVHcloud REST API."
@@ -9,6 +9,7 @@ type: integration
 categories:
   - security
   - infrastructure
+  - cloud
 conditions:
   kibana:
     version: "^9.5.0"
