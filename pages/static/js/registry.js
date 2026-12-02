@@ -26,12 +26,13 @@ export function parseApiResponse(data) {
  * Builds a registry /search URL. An empty kibanaVersion is omitted (all versions),
  * so the registry never receives `kibana.version=null` (HTTP 400).
  */
-export function buildSearchUrl({ kibanaVersion, category, type, prerelease, pkg } = {}) {
+export function buildSearchUrl({ kibanaVersion, category, type, prerelease, pkg, all } = {}) {
     const params = new URLSearchParams();
     if (pkg) params.set('package', pkg);
     if (kibanaVersion) params.set('kibana.version', kibanaVersion);
     if (category) params.set('category', category);
     if (type) params.set('type', type);
+    if (all) params.set('all', 'true');
     if (prerelease) params.set('prerelease', 'true');
     const query = params.toString();
     return `${EPR_URL}/search${query ? '?' + query : ''}`;

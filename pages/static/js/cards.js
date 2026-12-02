@@ -1,6 +1,7 @@
 // Integration cards and icon URLs.
 // EPR_URL and SITE_BASE_URL are globals defined by inline scripts in baseof.html.
 import { getPrerelease } from './state.js';
+import { escapeHtml } from './dom.js';
 
 /**
  * Helper function to construct the absolute URL for an integration icon.
@@ -30,22 +31,27 @@ export function getAbsoluteIconUrl(icons) {
  * Creates an HTML card for a single integration
  * (Unchanged)
  */
-// Escapes a registry string for use in HTML text or in an attribute value.
-function escapeHtml(value) {
-    return String(value ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/"/g, '&quot;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;');
-}
-
-// Owner tag shown on every card. Packages whose owner has no type get no tag.
+// Owner of a package. A package whose owner has no type counts as Elastic (decision 2026-12-02).
 const OWNER_LABELS = { elastic: 'Elastic', partner: 'Partner', community: 'Community' };
 
-export function ownerBadge(pkg) {
+export function ownerOf(pkg) {
     const type = pkg.owner && pkg.owner.type;
-    if (!Object.prototype.hasOwnProperty.call(OWNER_LABELS, type)) return '';
+    return Object.prototype.hasOwnProperty.call(OWNER_LABELS, type) ? type : 'elastic';
+}
+
+// Owner tag shown on every card and on the detail page
+export function ownerBadge(pkg) {
+    const type = ownerOf(pkg);
     return `<span class="owner-badge owner-${type}" title="Owner: ${OWNER_LABELS[type]}">${OWNER_LABELS[type]}</span>`;
+}
+
+// Release state of the package (GA, Beta, Experimental), shown next to the owner tag
+const RELEASE_LABELS = { ga: 'GA', beta: 'Beta', experimental: 'Experimental' };
+
+export function releaseBadge(pkg) {
+    const state = pkg.release;
+    if (!Object.prototype.hasOwnProperty.call(RELEASE_LABELS, state)) return '';
+    return `<span class="release-badge release-${state}" title="Release state: ${RELEASE_LABELS[state]}">${RELEASE_LABELS[state]}</span>`;
 }
 
 export function createIntegrationCard(pkg, kibanaVersion) {
@@ -68,7 +74,7 @@ export function createIntegrationCard(pkg, kibanaVersion) {
                 <img src="${escapeHtml(getAbsoluteIconUrl(pkg.icons))}" alt="${escapeHtml(pkg.name)} logo" class="integration-icon" onerror="this.style.display='none'">
                 <h3>${escapeHtml(pkg.title || pkg.name)}</h3>
             </div>
-            <p class="integration-version">v${pkg.version}${ownerBadge(pkg)}</p>
+            <p class="integration-version">v${pkg.version}${ownerBadge(pkg)}${releaseBadge(pkg)}</p>
             <p class="integration-desc">${escapeHtml(String(pkg.description || '').substring(0, 100))}...</p>
             <a href="${escapeHtml(detailUrl)}" class="btn-details">Details</a>
         </div>

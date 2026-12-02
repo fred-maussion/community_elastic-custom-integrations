@@ -1,271 +1,424 @@
-// Browse page: client-side filtering and pagination.
-import { createIntegrationCard } from './cards.js';
+// Browse page: a faceted catalogue.
+// - Categories like Kibana: the parent categories on the left (single choice, "All categories" first), the children of the selected
+//   parent as chips above the results. Official titles and parents come from the registry (categories.js), nothing is listed by hand.
+// - Other facets: owner, type, release, subscription. OR inside a facet, AND between facets. Every value shows how many packages it
+//   would give with the other filters applied.
+// - The Kibana version is NOT a facet here: it is the selector of the header, shared by every page.
+// - Order: community packages first, then by title.
+// - State (text, facets, category, sub-categories, page) lives in the URL, so a view can be shared and reloaded.
+import { createIntegrationCard, ownerOf } from './cards.js';
 import { parseApiResponse, buildSearchUrl, matchesText } from './registry.js';
 import { getKibanaVersion, getPrerelease, describeVersion } from './state.js';
+import { loadCategoryTree } from './categories.js';
 
-/**
- * 4. BROWSE PAGE: Fetches all integrations and categories for client-side filtering
- */
+const PAGE_SIZE = 50;
+
+// A package with no subscription condition counts as Basic (decision 2026-12-02)
+const subscriptionOf = pkg => {
+    const value = pkg.conditions && pkg.conditions.elastic && pkg.conditions.elastic.subscription;
+    return value || 'basic';
+};
+
+const FACETS = [
+    { key: 'owner', param: 'owner', label: 'Built by',
+      values: p => [ownerOf(p)],   // no owner type = Elastic
+      labels: { community: 'Community', elastic: 'Elastic', partner: 'Partner' },
+      order: ['community', 'elastic', 'partner'] },
+    { key: 'type', param: 'type', label: 'Type',
+      values: p => [p.type || 'integration'],
+      labels: { integration: 'Integration', content: 'Content', input: 'Input' },
+      order: ['integration', 'content', 'input'] },
+    { key: 'release', param: 'release', label: 'Release',
+      values: p => [p.release || 'ga'],
+      labels: { ga: 'GA', beta: 'Beta', experimental: 'Experimental' },
+      order: ['ga', 'beta', 'experimental'] },
+    { key: 'subscription', param: 'sub', label: 'Subscription',
+      values: p => [subscriptionOf(p)],
+      labels: { basic: 'Basic', gold: 'Gold', platinum: 'Platinum', enterprise: 'Enterprise' },
+      order: ['basic', 'gold', 'platinum', 'enterprise'] }
+];
+
+const TITLES = { content: 'Dashboard & Content', integration: 'Integrations', input: 'Inputs' };
+
+// ---------- URL state ----------
+// ?category=<top-level category id>&subcategory=<child id>,<child id>   (an old link with a child id in `category` still works)
+function readUrl() {
+    const q = new URLSearchParams(window.location.search);
+    const selected = {};
+    FACETS.forEach(f => {
+        // "all" came from the old radio buttons, it means "no filter"
+        selected[f.key] = new Set((q.get(f.param) || '').split(',').map(s => s.trim()).filter(v => v && v !== 'all'));
+    });
+    const split = name => (q.get(name) || '').split(',').map(s => s.trim()).filter(Boolean);
+    return {
+        text: q.get('q') || '',
+        selected,
+        category: split('category')[0] || '',
+        subs: new Set(split('subcategory')),
+        page: Math.max(1, parseInt(q.get('page') || '1', 10) || 1)
+    };
+}
+
+function writeUrl(state) {
+    const parts = [];
+    if (state.text) parts.push(`q=${encodeURIComponent(state.text)}`);
+    FACETS.forEach(f => {
+        const values = [...state.selected[f.key]];
+        if (values.length) parts.push(`${f.param}=${values.map(encodeURIComponent).join(',')}`);
+    });
+    if (state.category) parts.push(`category=${encodeURIComponent(state.category)}`);
+    if (state.subs.size) parts.push(`subcategory=${[...state.subs].map(encodeURIComponent).join(',')}`);
+    if (state.page > 1) parts.push(`page=${state.page}`);
+    history.replaceState(null, '', window.location.pathname + (parts.length ? `?${parts.join('&')}` : ''));
+}
+
+const hasActiveFilter = state =>
+    state.text !== '' || state.category !== '' || FACETS.some(f => state.selected[f.key].size > 0);
+
+const rank = pkg => (pkg.owner && pkg.owner.type === 'community' ? 0 : 1);
+const byCommunityThenTitle = (a, b) =>
+    rank(a) - rank(b) || (a.title || a.name).localeCompare(b.title || b.name);
+
+// Every value of a facet present in the data, in display order
+function universe(facet, packages) {
+    const counts = new Map();
+    packages.forEach(p => facet.values(p).forEach(v => counts.set(v, (counts.get(v) || 0) + 1)));
+    const values = [...counts.keys()];
+    const known = facet.order.filter(v => counts.has(v));
+    const others = values.filter(v => !facet.order.includes(v)).sort();
+    return [...known, ...others];
+}
+
 export async function loadBrowsePage() {
     const grid = document.getElementById('browse-grid');
-    const categoryFilters = document.getElementById('category-filters');
-    const textFilter = document.getElementById('text-filter');
-    const ownerFilterContainer = document.getElementById('owner-filters');
     const title = document.getElementById('browse-title');
+    const countLine = document.getElementById('browse-count');
+    const chipsBox = document.getElementById('subcategories');
+    const textFilter = document.getElementById('text-filter');
+    const facetsBox = document.getElementById('facets');
+    const clearBtn = document.getElementById('clear-filters');
+    const pagination = document.getElementById('pagination-controls');
 
     let allPackages = [];
-    let activeFilters = {
-        text: '',
-        owner: 'all',
-        categories: new Set(),
-        type: 'all',
-        currentPage: 1,
-        itemsPerPage: 50
+    let tree = { byId: new Map(), top: [], children: new Map(), titleOf: id => id, parentOf: () => '' };
+    let ui = { facets: {}, categories: null };   // elements updated in place (keeps keyboard focus)
+    const state = readUrl();
+    textFilter.value = state.text;
+
+    // ---------- data ----------
+    const fetchPackages = async () => {
+        const response = await fetch(buildSearchUrl({ kibanaVersion: getKibanaVersion(), prerelease: getPrerelease() }));
+        if (!response.ok) throw new Error(`Failed to fetch package list: ${response.status}`);
+        allPackages = parseApiResponse(await response.json());
     };
 
-    const urlParams = new URLSearchParams(window.location.search);
-    const preselectedCategory = urlParams.get('category');
-    if (preselectedCategory) {
-        activeFilters.categories.add(preselectedCategory);
-    }
-    const preselectedType = urlParams.get('type');
-    if (preselectedType) {
-        activeFilters.type = preselectedType;
-    }
+    // A package is in a top-level category if it carries that category or one of its children
+    const inTop = (pkg, top) => {
+        const own = pkg.categories || [];
+        if (own.includes(top)) return true;
+        return (tree.children.get(top) || []).some(child => own.includes(child));
+    };
 
-    const searchQuery = urlParams.get('q');
-    if (searchQuery) {
-        activeFilters.text = searchQuery.toLowerCase();
-        textFilter.value = searchQuery;
-    }
+    // Drops selected values the data or the tree does not have (a stale link, or another Kibana version)
+    const pruneSelections = () => {
+        FACETS.forEach(f => {
+            const present = new Set(universe(f, allPackages));
+            [...state.selected[f.key]].forEach(v => { if (!present.has(v)) state.selected[f.key].delete(v); });
+        });
+        // An old link may carry a child id as the category: the parent becomes the category, the child a sub-category
+        const parent = state.category && tree.parentOf(state.category);
+        if (parent) { state.subs.add(state.category); state.category = parent; }
+        // Sub-categories without a category: their parent becomes the category
+        if (!state.category && state.subs.size) state.category = tree.parentOf([...state.subs][0]);
+        if (state.category && !tree.byId.has(state.category)) state.category = '';
+        const children = new Set(tree.children.get(state.category) || []);
+        [...state.subs].forEach(id => { if (!children.has(id)) state.subs.delete(id); });
+    };
 
-    const paginationControls = document.getElementById('pagination-controls');
+    // ---------- matching ----------
+    // `skip` leaves one filter out, to count what choosing a value of it would give:
+    //   a facet key, 'category' (the category and its sub-categories), or 'sub' (the sub-categories only)
+    const matches = (pkg, skip) => {
+        if (!matchesText(pkg, state.text)) return false;
+        for (const f of FACETS) {
+            if (f.key === skip) continue;
+            const selected = state.selected[f.key];
+            if (selected.size && !f.values(pkg).some(v => selected.has(v))) return false;
+        }
+        if (skip === 'category') return true;
+        if (state.category && !inTop(pkg, state.category)) return false;
+        if (skip !== 'sub' && state.subs.size && !(pkg.categories || []).some(c => state.subs.has(c))) return false;
+        return true;
+    };
 
-    const renderPagination = (totalItems) => {
-        const totalPages = Math.ceil(totalItems / activeFilters.itemsPerPage);
-        const currentPage = activeFilters.currentPage;
-        paginationControls.innerHTML = ''; // Clear old buttons
+    // ---------- sidebar ----------
+    const facetItem = (inputType, name, value, text) => {
+        const label = document.createElement('label');
+        label.className = 'facet-item';
+        const input = document.createElement('input');
+        input.type = inputType;
+        input.value = value;
+        if (name) input.name = name;
+        const nameEl = document.createElement('span');
+        nameEl.className = 'facet-name';
+        nameEl.textContent = text;
+        const count = document.createElement('span');
+        count.className = 'facet-count';
+        label.append(input, nameEl, count);
+        return { label, input, count };
+    };
 
-        if (totalPages <= 1) return; // No pagination needed
+    const buildFacets = () => {
+        facetsBox.replaceChildren();
+        ui = { facets: {}, categories: null };
 
-        // --- Helper to create a button ---
+        // Categories: "All categories", then the parents A-Z. Shown last in the sidebar, after the other facets.
+        const catSet = document.createElement('fieldset');
+        catSet.className = 'facet';
+        const catLegend = document.createElement('legend');
+        catLegend.textContent = 'Categories';
+        const catList = document.createElement('div');
+        catList.className = 'facet-list';
+        const all = facetItem('radio', 'category', '', 'All categories');
+        all.input.dataset.category = '';
+        catList.append(all.label);
+        const items = new Map();
+        tree.top.forEach(id => {
+            const item = facetItem('radio', 'category', id, tree.titleOf(id));
+            item.input.dataset.category = id;
+            catList.append(item.label);
+            items.set(id, item);
+        });
+        catSet.append(catLegend, catList);
+        ui.categories = { all, items };
+
+        FACETS.forEach(facet => {
+            const fieldset = document.createElement('fieldset');
+            fieldset.className = 'facet';
+            const legend = document.createElement('legend');
+            legend.textContent = facet.label;
+            const list = document.createElement('div');
+            list.className = 'facet-list';
+            const entries = new Map();
+            universe(facet, allPackages).forEach(value => {
+                const item = facetItem('checkbox', '', value, facet.labels[value] || value);
+                item.input.dataset.facet = facet.key;
+                list.append(item.label);
+                entries.set(value, item);
+            });
+            fieldset.append(legend, list);
+            facetsBox.append(fieldset);
+            ui.facets[facet.key] = entries;
+        });
+        facetsBox.append(catSet);   // last, after Subscription
+    };
+
+    const updateFacets = () => {
+        // categories: counts with every filter except the category itself
+        const base = allPackages.filter(p => matches(p, 'category'));
+        ui.categories.all.count.textContent = String(base.length);
+        ui.categories.all.input.checked = state.category === '';
+        ui.categories.all.label.classList.toggle('is-active', state.category === '');
+        ui.categories.items.forEach((item, id) => {
+            const n = base.filter(p => inTop(p, id)).length;
+            const checked = state.category === id;
+            item.count.textContent = String(n);
+            item.input.checked = checked;
+            item.label.classList.toggle('is-active', checked);
+            item.label.classList.toggle('is-zero', n === 0 && !checked);
+        });
+        FACETS.forEach(facet => {
+            const counts = new Map();
+            allPackages.filter(p => matches(p, facet.key)).forEach(p =>
+                facet.values(p).forEach(v => counts.set(v, (counts.get(v) || 0) + 1)));
+            ui.facets[facet.key].forEach((item, value) => {
+                const checked = state.selected[facet.key].has(value);
+                const n = counts.get(value) || 0;
+                item.input.checked = checked;
+                item.count.textContent = String(n);
+                item.label.classList.toggle('is-active', checked);
+                item.label.classList.toggle('is-zero', n === 0 && !checked);
+            });
+        });
+    };
+
+    // ---------- sub-category chips ----------
+    const updateChips = () => {
+        const children = tree.children.get(state.category) || [];
+        chipsBox.hidden = !state.category || children.length === 0;
+        if (chipsBox.hidden) { chipsBox.replaceChildren(); return; }
+
+        const focusedId = document.activeElement && chipsBox.contains(document.activeElement) ? document.activeElement.dataset.id : null;
+        const pool = allPackages.filter(p => matches(p, 'sub'));
+        const label = document.createElement('span');
+        label.className = 'subcat-label';
+        label.textContent = `In ${tree.titleOf(state.category)}:`;
+        chipsBox.replaceChildren(label);
+        children.forEach(id => {
+            const n = pool.filter(p => (p.categories || []).includes(id)).length;
+            const selected = state.subs.has(id);
+            if (n === 0 && !selected) return;
+            const chip = document.createElement('button');
+            chip.type = 'button';
+            chip.className = 'subcat-chip';
+            chip.dataset.id = id;
+            chip.setAttribute('aria-pressed', String(selected));
+            const name = document.createElement('span');
+            name.textContent = tree.titleOf(id);
+            const count = document.createElement('span');
+            count.className = 'subcat-count';
+            count.textContent = String(n);
+            chip.append(name, count);
+            chipsBox.append(chip);
+        });
+        if (focusedId) {
+            const again = chipsBox.querySelector(`[data-id="${CSS.escape(focusedId)}"]`);
+            if (again) again.focus();
+        }
+    };
+
+    // ---------- pagination ----------
+    const renderPagination = totalItems => {
+        const totalPages = Math.ceil(totalItems / PAGE_SIZE);
+        pagination.innerHTML = '';
+        if (totalPages <= 1) return;
+
         const createButton = (page, text, isDisabled = false, isActive = false) => {
             const btn = document.createElement('button');
             btn.className = 'pagination-btn';
             btn.textContent = text || page;
             if (isDisabled) btn.disabled = true;
             if (isActive) btn.classList.add('active');
-            
             btn.addEventListener('click', () => {
-                activeFilters.currentPage = page;
-                applyFilters();
-                // Scroll to the top of the grid
-                document.getElementById('browse-title').scrollIntoView({ behavior: 'smooth' });
+                state.page = page;
+                render();
+                title.scrollIntoView({ behavior: 'smooth' });
             });
             return btn;
         };
+        const ellipsis = () => {
+            const span = document.createElement('span');
+            span.className = 'pagination-ellipsis';
+            span.textContent = '...';
+            return span;
+        };
 
-        // --- "Prev" Button ---
-        paginationControls.appendChild(createButton(currentPage - 1, '< Prev', currentPage === 1));
-        
-        // --- Page Number Buttons (with ellipsis) ---
-        let showEllipsisStart = false;
-        let showEllipsisEnd = false;
-
+        pagination.appendChild(createButton(state.page - 1, '< Prev', state.page === 1));
+        let ellipsisStart = false;
+        let ellipsisEnd = false;
         for (let i = 1; i <= totalPages; i++) {
-            if (i === 1 || i === totalPages || (i >= currentPage - 2 && i <= currentPage + 2)) {
-                paginationControls.appendChild(createButton(i, null, false, i === currentPage));
-            } else if (i < currentPage - 2 && !showEllipsisStart) {
-                const ellipsis = document.createElement('span');
-                ellipsis.className = 'pagination-ellipsis';
-                ellipsis.textContent = '...';
-                paginationControls.appendChild(ellipsis);
-                showEllipsisStart = true;
-            } else if (i > currentPage + 2 && !showEllipsisEnd) {
-                const ellipsis = document.createElement('span');
-                ellipsis.className = 'pagination-ellipsis';
-                ellipsis.textContent = '...';
-                paginationControls.appendChild(ellipsis);
-                showEllipsisEnd = true;
+            if (i === 1 || i === totalPages || (i >= state.page - 2 && i <= state.page + 2)) {
+                pagination.appendChild(createButton(i, null, false, i === state.page));
+            } else if (i < state.page - 2 && !ellipsisStart) {
+                pagination.appendChild(ellipsis());
+                ellipsisStart = true;
+            } else if (i > state.page + 2 && !ellipsisEnd) {
+                pagination.appendChild(ellipsis());
+                ellipsisEnd = true;
             }
         }
-
-        // --- "Next" Button ---
-        paginationControls.appendChild(createButton(currentPage + 1, 'Next >', currentPage === totalPages));
+        pagination.appendChild(createButton(state.page + 1, 'Next >', state.page === totalPages));
     };
-    // --- END OF NEW FUNCTION ---
 
-
-    const applyFilters = () => {
+    // ---------- render ----------
+    const render = () => {
         const kibanaVersion = getKibanaVersion();
         const prerelease = getPrerelease();
 
-        // --- MODIFIED: Add dynamic title logic ---
-        let titleText = 'All Integrations'; // Default title
-        if (activeFilters.type === 'content') {
-            titleText = 'Dashboard & Content';
-        } else if (activeFilters.type === 'integration') {
-            titleText = 'Integrations';
-        }
-        // Set the title text, including prerelease status
+        const types = state.selected.type;
+        let titleText = types.size === 1 ? (TITLES[[...types][0]] || 'All Integrations') : 'All Integrations';
+        if (state.category) titleText = tree.titleOf(state.category);
         title.textContent = `${titleText} (${describeVersion(kibanaVersion)}${prerelease ? ', Pre-releases' : ''})`;
-        // --- END MODIFICATION ---
 
-        const filteredPackages = allPackages.filter(pkg => {
-            const textMatch = matchesText(pkg, activeFilters.text);
-            const categoryMatch = activeFilters.categories.size === 0 || (pkg.categories && pkg.categories.some(cat => activeFilters.categories.has(cat)));
-            const ownerMatch = activeFilters.owner === 'all' || (pkg.owner && pkg.owner.type === activeFilters.owner);
-            const typeMatch = activeFilters.type === 'all' || (pkg.type && pkg.type === activeFilters.type);
-            return textMatch && categoryMatch && ownerMatch && typeMatch;
-        });
+        const matching = allPackages.filter(p => matches(p)).sort(byCommunityThenTitle);
+        const totalPages = Math.max(1, Math.ceil(matching.length / PAGE_SIZE));
+        state.page = Math.min(state.page, totalPages);
+        const start = (state.page - 1) * PAGE_SIZE;
+        const pageItems = matching.slice(start, start + PAGE_SIZE);
 
-        // --- 3. Slicing Logic ---
-        const start = (activeFilters.currentPage - 1) * activeFilters.itemsPerPage;
-        const end = start + activeFilters.itemsPerPage;
-        const paginatedPackages = filteredPackages.slice(start, end);
+        updateFacets();
+        updateChips();
+        clearBtn.hidden = !hasActiveFilter(state);
 
-        // grid.innerHTML = '';
-        // if (filteredPackages.length === 0) {
-        //     grid.innerHTML = '<p>No integrations match your filters.</p>';
-        //     return;
-        // }
-        // filteredPackages.forEach(pkg => {
-        //     grid.innerHTML += createIntegrationCard(pkg, kibanaVersion);
-        // });
-        // --- 4. Render Logic (Updated) ---
-        grid.innerHTML = '';
-        if (filteredPackages.length === 0) {
+        if (matching.length === 0) {
+            countLine.textContent = 'No package matches your filters.';
             grid.innerHTML = '<p>No integrations match your filters.</p>';
         } else {
-            paginatedPackages.forEach(pkg => {
-                grid.innerHTML += createIntegrationCard(pkg, kibanaVersion);
-            });
+            countLine.textContent = matching.length === 1
+                ? 'Showing 1 package'
+                : `Showing ${start + 1}-${start + pageItems.length} of ${matching.length} packages`;
+            grid.innerHTML = pageItems.map(pkg => createIntegrationCard(pkg, kibanaVersion)).join('');
         }
-        
-        // --- 5. Render Pagination (NEW) ---
-        renderPagination(filteredPackages.length);
+        renderPagination(matching.length);
+        writeUrl(state);
     };
 
-    // Fetches the package list for the current Kibana version and pre-release state.
-    // No kibana.version is sent for "All versions".
-    const fetchPackages = async () => {
-        const apiUrl = buildSearchUrl({ kibanaVersion: getKibanaVersion(), prerelease: getPrerelease() });
-        const pkgResponse = await fetch(apiUrl);
-        // --- ADDED: Check if response is OK ---
-        if (!pkgResponse.ok) {
-            throw new Error(`Failed to fetch package list: ${pkgResponse.status}`);
+    // ---------- events ----------
+    facetsBox.addEventListener('change', e => {
+        const input = e.target;
+        if (!input.dataset) return;
+        if (input.dataset.facet) {
+            const selected = state.selected[input.dataset.facet];
+            if (input.checked) selected.add(input.value);
+            else selected.delete(input.value);
+        } else if (input.name === 'category') {
+            state.category = input.value;
+            state.subs.clear();
+        } else {
+            return;
         }
-        allPackages = await parseApiResponse(await pkgResponse.json());
-        allPackages.sort((a, b) => (a.title || a.name).localeCompare(b.title || b.name));
-    };
-
-    const buildOwnerFilters = () => {
-        // --- Owner Filters ---
-        const ownerTypes = ['all', ...new Set(allPackages.map(pkg => pkg.owner ? pkg.owner.type : null).filter(Boolean))];
-        // A refetch can drop an owner type, fall back to "all" then
-        if (!ownerTypes.includes(activeFilters.owner)) activeFilters.owner = 'all';
-        ownerFilterContainer.innerHTML = '';
-        ownerTypes.forEach(ownerType => {
-            const capitalizedOwner = ownerType.charAt(0).toUpperCase() + ownerType.slice(1);
-            const itemHTML = `
-                <div class="owner-filter-item">
-                    <input type="radio" id="owner-${ownerType}" name="owner-filter" value="${ownerType}" ${ownerType === activeFilters.owner ? 'checked' : ''}>
-                    <label for="owner-${ownerType}">${capitalizedOwner}</label>
-                </div>
-            `;
-            ownerFilterContainer.innerHTML += itemHTML;
-        });
-        ownerFilterContainer.querySelectorAll('input[type="radio"]').forEach(radio => {
-            radio.addEventListener('change', (e) => {
-                activeFilters.owner = e.target.value;
-                activeFilters.currentPage = 1;
-                applyFilters();
-            });
-        });
-    };
-
-    const buildCategoryFilters = () => {
-        // --- Category Filters ---
-        const allCategories = [...new Set(allPackages.flatMap(p => p.categories || []))].sort();
-        // Drop ticked categories that the new list no longer has
-        activeFilters.categories.forEach(c => { if (!allCategories.includes(c)) activeFilters.categories.delete(c); });
-        const contentItem = document.createElement('div');
-        contentItem.className = 'category-filter-item';
-        contentItem.innerHTML = `
-            <input type="checkbox" id="cat-content" value="content" ${preselectedType === 'content' ? 'checked' : ''}>
-            <label for="cat-content">Content</label>
-        `;
-        categoryFilters.appendChild(contentItem); 
-        categoryFilters.innerHTML = '';
-        allCategories.forEach(cat => {
-            const item = document.createElement('div');
-            item.className = 'category-filter-item';
-            item.innerHTML = `
-                <input type="checkbox" id="cat-${cat}" value="${cat}" ${activeFilters.categories.has(cat) ? 'checked' : ''}>
-                <label for="cat-${cat}">${cat}</label>
-            `;
-            categoryFilters.appendChild(item);
-        });
-        categoryFilters.querySelectorAll('input[type="checkbox"]').forEach(checkbox => {
-            checkbox.addEventListener('change', (e) => {
-                if (e.target.checked) {
-                    activeFilters.categories.add(e.target.value);
-                } else {
-                    activeFilters.categories.delete(e.target.value);
-                }
-                activeFilters.currentPage = 1;
-                applyFilters();
-            });
-        });
-    };
+        state.page = 1;
+        render();
+    });
+    chipsBox.addEventListener('click', e => {
+        const chip = e.target.closest('.subcat-chip');
+        if (!chip) return;
+        const id = chip.dataset.id;
+        if (state.subs.has(id)) state.subs.delete(id);
+        else state.subs.add(id);
+        state.page = 1;
+        render();
+    });
+    textFilter.addEventListener('input', e => {
+        state.text = e.target.value.trim();
+        state.page = 1;
+        render();
+    });
+    clearBtn.addEventListener('click', () => {
+        state.text = '';
+        textFilter.value = '';
+        state.category = '';
+        state.subs.clear();
+        FACETS.forEach(f => state.selected[f.key].clear());
+        state.page = 1;
+        render();
+    });
 
     try {
         await fetchPackages();
-
-        buildOwnerFilters();
-
-        // --- Add listener for Type filters ---
-        document.querySelectorAll('input[name="type-filter"]').forEach(radio => {
-            // Set the default checked state from URL params
-            if (radio.value === activeFilters.type) {
-                radio.checked = true;
-            }
-            
-            radio.addEventListener('change', (e) => {
-                activeFilters.type = e.target.value;
-                activeFilters.currentPage = 1;
-                applyFilters();
-            });
-        });
-
-        buildCategoryFilters();
-        // --- Text Filter ---
-        textFilter.addEventListener('input', (e) => {
-            activeFilters.text = e.target.value.toLowerCase();
-            activeFilters.currentPage = 1;
-            applyFilters();
-        });
-
-        // Initial render
-        applyFilters();
-
-        // Refetch and re-render when the Kibana version or the pre-release toggle changes
-        document.addEventListener('filters:changed', async () => {
-            try {
-                grid.innerHTML = '<p class="loading">Loading integrations...</p>';
-                await fetchPackages();
-                activeFilters.currentPage = 1;
-                buildOwnerFilters();
-                buildCategoryFilters();
-                applyFilters();
-            } catch (error) {
-                grid.innerHTML = '<p class="error">Could not load integrations.</p>';
-                console.error("Error reloading browse page:", error);
-            }
-        });
-
+        tree = await loadCategoryTree(allPackages);
+        pruneSelections();
+        buildFacets();
+        render();
     } catch (error) {
         grid.innerHTML = '<p class="error">Could not load integrations.</p>';
-        console.error("Error loading browse page:", error);
+        console.error('Error loading browse page:', error);
+        return;
     }
+
+    // The Kibana version or the pre-release toggle of the header changed: refetch, keep the selections that still exist
+    document.addEventListener('filters:changed', async () => {
+        try {
+            grid.innerHTML = '<p class="loading">Loading integrations...</p>';
+            await fetchPackages();
+            tree = await loadCategoryTree(allPackages);
+            pruneSelections();
+            state.page = 1;
+            buildFacets();
+            render();
+        } catch (error) {
+            grid.innerHTML = '<p class="error">Could not load integrations.</p>';
+            console.error('Error reloading browse page:', error);
+        }
+    });
 }

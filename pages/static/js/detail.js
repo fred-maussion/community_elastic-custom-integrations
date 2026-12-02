@@ -1,9 +1,51 @@
-// Integration detail page.
+// Integration detail page: left sidebar (identity, download), centre with three tabs
+// (Details = README and data streams, Installation, Version history), right sidebar (screenshots).
 import { getAbsoluteIconUrl, ownerBadge } from './cards.js';
 import { parseApiResponse, buildSearchUrl } from './registry.js';
-import { collapseReadmeSections } from './readme.js';
+import { collapseReadmeSections, renderReadme } from './readme.js';
 import { openLightbox, enableReadmeZoom } from './lightbox.js';
+import { el, escapeHtml } from './dom.js';
+import { createTabs } from './tabs.js';
+import { renderInstall } from './install.js';
+import { renderVersions } from './versions.js';
+import { loadCategoryTree } from './categories.js';
 // `marked` is a global provided by the pinned CDN script in baseof.html.
+
+const TABS = [
+    { id: 'details', label: 'Details' },
+    { id: 'install', label: 'Installation' },
+    { id: 'versions', label: 'Version history' }
+];
+
+async function searchPackages(options) {
+    const response = await fetch(buildSearchUrl(options));
+    if (!response.ok) throw new Error(`The registry answered ${response.status}.`);
+    return parseApiResponse(await response.json());
+}
+
+// The folder of a data stream in the package. The registry gives it as `path` (for example
+// "credential" for the dataset "ovh_okms.credential", or "process_summary" for "system.process.summary").
+function dataStreamFolder(ds) {
+    if (ds.path) return ds.path;
+    return ds.dataset.includes('.') ? ds.dataset.split('.').slice(1).join('.') : ds.dataset;
+}
+
+// The categories of the package, with their official names, each one a link to the catalogue filtered on it.
+// Parents first, then children. A category the site hides, or that is unknown, is left out.
+async function showCategories(box, pkg) {
+    const tree = await loadCategoryTree([pkg]);
+    const ids = (pkg.categories || []).filter(id => tree.byId.has(id));
+    if (!box || ids.length === 0) return;
+    ids.sort((a, b) => (tree.parentOf(a) ? 1 : 0) - (tree.parentOf(b) ? 1 : 0) || tree.titleOf(a).localeCompare(tree.titleOf(b)));
+    box.replaceChildren(
+        el('p', { class: 'detail-categories-label', text: 'Categories' }),
+        el('div', { class: 'detail-categories-list' }, ids.map(id => el('a', {
+            class: 'detail-category',
+            href: `${SITE_BASE_URL}browse/?category=${encodeURIComponent(id)}`,
+            text: tree.titleOf(id)
+        }))));
+    box.hidden = false;
+}
 
 /**
  * 3. DETAIL PAGE: Fetches info for one integration
@@ -21,14 +63,20 @@ export async function loadIntegrationDetails() {
     }
 
     try {
-        // Step 1: Find the correct package version that matches the Kibana version.
-        const searchUrl = buildSearchUrl({ pkg: pkgName, kibanaVersion, prerelease });
-        const searchResponse = await fetch(searchUrl);
-        if (!searchResponse.ok) throw new Error(`Could not find a version of '${pkgName}' compatible with Kibana ${kibanaVersion}.`);
+        // Step 1: Find the version to show: the newest one that matches the Kibana version, if one is selected.
+        let packages = await searchPackages({ pkg: pkgName, kibanaVersion, prerelease });
+        let incompatible = null;
+        if (packages.length === 0 && kibanaVersion) {
+            // Nothing is compatible with that Kibana: show the newest version anyway, with a notice, instead of an error page
+            const anyVersion = await searchPackages({ pkg: pkgName, prerelease });
+            if (anyVersion.length > 0) {
+                packages = anyVersion;
+                incompatible = { kibanaVersion, version: anyVersion[0].version,
+                    requires: anyVersion[0].conditions && anyVersion[0].conditions.kibana && anyVersion[0].conditions.kibana.version };
+            }
+        }
+        if (packages.length === 0) throw new Error(`No version of '${pkgName}' found.`);
 
-        const packages = parseApiResponse(await searchResponse.json());
-        if (packages.length === 0) throw new Error(`No compatible version of '${pkgName}' found.`);
-        
         const basePkg = packages[0];
         const correctVersion = basePkg.version;
 
@@ -43,23 +91,17 @@ export async function loadIntegrationDetails() {
             console.warn(`Could not load detailed info for ${pkgName} v${correctVersion}. Using summary data.`);
             pkg = basePkg;
         }
-        
+
         // --- Build UI ---
         const leftSidebarHTML = `
             <aside class="detail-left-sidebar">
-                <img src="${getAbsoluteIconUrl(pkg.icons)}" alt="${pkg.name} logo" class="detail-icon" onerror="this.style.display='none'">
-                <h1>${pkg.title || pkg.name}</h1>
-                <p class="version-display">v${pkg.version}${ownerBadge(pkg)}</p>
-                <p>${pkg.description}</p>
-                <a href="${EPR_URL}/epr/${pkg.name}/${pkg.name}-${pkg.version}.zip" class="btn-download" download>Download</a>
+                <img src="${escapeHtml(getAbsoluteIconUrl(pkg.icons))}" alt="${escapeHtml(pkg.name)} logo" class="detail-icon" onerror="this.style.display='none'">
+                <h1>${escapeHtml(pkg.title || pkg.name)}</h1>
+                <p class="version-display">v${escapeHtml(pkg.version)}${ownerBadge(pkg)}</p>
+                <p>${escapeHtml(pkg.description)}</p>
+                <div id="detail-categories" class="detail-categories" hidden></div>
+                <a href="${escapeHtml(`${EPR_URL}/epr/${pkg.name}/${pkg.name}-${pkg.version}.zip`)}" class="btn-download" download>Download</a>
             </aside>
-        `;
-
-        const centerContentHTML = `
-            <main class="detail-center-content">
-                <div id="readme-content" class="readme-container"><p class="loading">Loading README...</p></div>
-                <div id="datastreams-section" class="data-streams-list"></div>
-            </main>
         `;
 
         const rightSidebarHTML = `
@@ -68,7 +110,35 @@ export async function loadIntegrationDetails() {
             </aside>
         `;
 
-        detailContainer.innerHTML = leftSidebarHTML + centerContentHTML + rightSidebarHTML;
+        const panelDetails = el('div', { id: 'panel-details', class: 'detail-panel', role: 'tabpanel', 'aria-labelledby': 'tab-details' },
+            el('div', { id: 'readme-content', class: 'readme-container' }, el('p', { class: 'loading', text: 'Loading README...' })),
+            el('div', { id: 'datastreams-section', class: 'data-streams-list' }));
+        const panelInstall = el('div', { id: 'panel-install', class: 'detail-panel', role: 'tabpanel', 'aria-labelledby': 'tab-install', hidden: true });
+        const panelVersions = el('div', { id: 'panel-versions', class: 'detail-panel', role: 'tabpanel', 'aria-labelledby': 'tab-versions', hidden: true });
+
+        const tabs = createTabs(TABS, {
+            onShow: (id, firstTime) => { if (id === 'versions' && firstTime) renderVersions(panelVersions, pkg); }
+        });
+
+        const notice = incompatible
+            ? el('div', { class: 'detail-notice', role: 'status' },
+                `No version of this integration is compatible with Kibana ${incompatible.kibanaVersion}. `,
+                `The newest one, ${incompatible.version}, is shown`,
+                incompatible.requires ? ` (it requires Kibana ${incompatible.requires}). ` : '. ',
+                'The other versions are in the ',
+                el('button', { type: 'button', class: 'install-link', text: 'Version history', onclick: () => tabs.select('versions') }),
+                '.')
+            : null;
+
+        const center = el('main', { class: 'detail-center-content' }, notice, tabs.element, panelDetails, panelInstall, panelVersions);
+
+        detailContainer.innerHTML = leftSidebarHTML;
+        detailContainer.append(center);
+        detailContainer.insertAdjacentHTML('beforeend', rightSidebarHTML);
+
+        showCategories(document.getElementById('detail-categories'), pkg);
+        const install = renderInstall(panelInstall, pkg, { onOpenReadme: () => tabs.select('details', { focus: true }) });
+        tabs.select(urlParams.get('tab') || 'details', { updateUrl: false });
 
         // --- Asynchronously Load and Render Content ---
         if (pkg.screenshots && pkg.screenshots.length > 0) {
@@ -149,43 +219,43 @@ export async function loadIntegrationDetails() {
             .then(res => res.ok ? res.text() : Promise.reject())
             .then(text => {
                 const readme = document.getElementById('readme-content');
-                readme.innerHTML = `<h3>README</h3>${marked.parse(text)}`;
-                collapseReadmeSections(readme);
-                enableReadmeZoom(readme);
+                if (renderReadme(readme, text)) {
+                    collapseReadmeSections(readme);
+                    enableReadmeZoom(readme);
+                }
+                install.setReadme(text);
             }).catch(() => document.getElementById('readme-content').innerHTML = '');
 
         if (pkg.data_streams && pkg.data_streams.length > 0) {
-            let dsHTML = '<h3>Data Streams</h3>';
-            document.getElementById('datastreams-section').innerHTML = dsHTML;
-            pkg.data_streams.forEach(async (ds, index) => {
-                const streamElement = document.createElement('div');
-                streamElement.className = 'data-stream-item';
-                streamElement.innerHTML = `<h4>${ds.title || ds.dataset}</h4><p>Type: ${ds.type} | Dataset: ${ds.dataset}</p><div id="json-viewer-${index}" class="json-viewer" style="display:none;"></div>`;
-                
-                streamElement.addEventListener('click', async () => {
-                    const jsonViewer = document.getElementById(`json-viewer-${index}`);
-                    if (jsonViewer.style.display === 'none') {
-                        try {
-                            const jsonPath = `/package/${pkg.name}/${pkg.version}/data_stream/${ds.dataset}/sample_event.json`;
-                            const res = await fetch(`${EPR_URL}${jsonPath}`);
-                            if (!res.ok) throw new Error();
-                            const json = await res.json();
-                            jsonViewer.innerHTML = `<pre>${JSON.stringify(json, null, 2)}</pre>`;
-                            jsonViewer.style.display = 'block';
-                        } catch {
-                            jsonViewer.innerHTML = '<p class="error">Sample event not available.</p>';
-                            jsonViewer.style.display = 'block';
-                        }
-                    } else {
-                        jsonViewer.style.display = 'none';
+            const section = document.getElementById('datastreams-section');
+            section.append(el('h3', { text: 'Data Streams' }));
+            pkg.data_streams.forEach(ds => {
+                const viewer = el('div', { class: 'json-viewer' });
+                viewer.style.display = 'none';
+                const item = el('div', { class: 'data-stream-item' },
+                    el('h4', { text: ds.title || ds.dataset }),
+                    el('p', { text: `Type: ${ds.type} | Dataset: ${ds.dataset}` }),
+                    viewer);
+
+                item.addEventListener('click', async e => {
+                    if (e.target.closest('.json-viewer')) return; // let the sample event be selected and copied
+                    if (viewer.style.display !== 'none') { viewer.style.display = 'none'; return; }
+                    try {
+                        const res = await fetch(`${EPR_URL}/package/${pkg.name}/${pkg.version}/data_stream/${dataStreamFolder(ds)}/sample_event.json`);
+                        if (!res.ok) throw new Error();
+                        const json = await res.json();
+                        viewer.replaceChildren(el('pre', { text: JSON.stringify(json, null, 2) }));
+                    } catch {
+                        viewer.replaceChildren(el('p', { class: 'error', text: 'Sample event not available.' }));
                     }
+                    viewer.style.display = 'block';
                 });
-                document.getElementById('datastreams-section').appendChild(streamElement);
+                section.append(item);
             });
         }
 
     } catch (error) {
         console.error(`Failed to load integration details for '${pkgName}':`, error);
-        detailContainer.innerHTML = `<p class="error">Could not find integration: ${pkgName}. Details: ${error.message}</p>`;
+        detailContainer.innerHTML = `<p class="error">Could not find integration: ${escapeHtml(pkgName)}. Details: ${escapeHtml(error.message)}</p>`;
     }
 }

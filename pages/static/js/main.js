@@ -4,7 +4,6 @@ import { trackHeaderHeight } from './layout.js';
 import { initCardTooltips } from './tooltip.js';
 import { initSliders } from './carousel.js';
 import { loadHomepageIntegrations } from './home.js';
-import { loadSearchResults } from './search.js';
 import { loadIntegrationDetails } from './detail.js';
 import { loadBrowsePage } from './browse.js';
 
@@ -37,9 +36,6 @@ document.addEventListener('DOMContentLoaded', () => {
         initSliders(); 
     }
 
-    if (document.getElementById('search-results')) {
-        loadSearchResults();
-    }
     
     if (document.getElementById('integration-detail')) {
         loadIntegrationDetails();
@@ -54,8 +50,6 @@ document.addEventListener('DOMContentLoaded', () => {
     document.addEventListener('filters:changed', () => {
         if (document.getElementById('all-integrations')) {
             loadHomepageIntegrations();
-        } else if (document.getElementById('search-results')) {
-            loadSearchResults();
         }
     });
 });
