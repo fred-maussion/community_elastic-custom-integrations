@@ -1348,3 +1348,14 @@ body.lightbox-open { overflow: hidden; }
 }
 .detail-category:hover { background-color: #374151; border-color: #4B5563; color: var(--text-primary); text-decoration: none; }
 .detail-category:focus-visible { outline: 2px solid var(--brand-accent); outline-offset: 2px; }
+
+/* --- Footer credits (issue #44) --- */
+.site-footer {
+    margin-top: 3rem;
+    padding: 1.25rem 1rem;
+    border-top: 1px solid var(--border-color);
+    color: var(--text-secondary);
+    font-size: 0.85rem;
+    text-align: center;
+}
+.site-footer p { margin: 0; }
