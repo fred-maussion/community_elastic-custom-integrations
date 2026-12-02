@@ -4,23 +4,24 @@
 // - The Kibana version is NOT a facet here: it is the selector of the header, shared by every page.
 // - Order: community packages first, then by title.
 // - State (text, facets, page) lives in the URL, so a view can be shared and reloaded.
-import { createIntegrationCard } from './cards.js';
+import { createIntegrationCard, ownerOf } from './cards.js';
 import { parseApiResponse, buildSearchUrl, matchesText } from './registry.js';
 import { getKibanaVersion, getPrerelease, describeVersion } from './state.js';
 
 const PAGE_SIZE = 50;
 const TOP_CATEGORIES = 8; // categories shown before "Show all"
 
+// A package with no subscription condition counts as Basic (decision 2026-12-02)
 const subscriptionOf = pkg => {
     const value = pkg.conditions && pkg.conditions.elastic && pkg.conditions.elastic.subscription;
-    return value || 'none';
+    return value || 'basic';
 };
 
 const FACETS = [
     { key: 'owner', param: 'owner', label: 'Built by',
-      values: p => [(p.owner && p.owner.type) || 'unknown'],
-      labels: { community: 'Community', elastic: 'Elastic', partner: 'Partner', unknown: 'Unknown' },
-      order: ['community', 'elastic', 'partner', 'unknown'] },
+      values: p => [ownerOf(p)],   // no owner type = Elastic
+      labels: { community: 'Community', elastic: 'Elastic', partner: 'Partner' },
+      order: ['community', 'elastic', 'partner'] },
     { key: 'type', param: 'type', label: 'Type',
       values: p => [p.type || 'integration'],
       labels: { integration: 'Integration', content: 'Content', input: 'Input' },
@@ -31,8 +32,8 @@ const FACETS = [
       order: ['ga', 'beta', 'experimental'] },
     { key: 'subscription', param: 'sub', label: 'Subscription',
       values: p => [subscriptionOf(p)],
-      labels: { basic: 'Basic', gold: 'Gold', platinum: 'Platinum', enterprise: 'Enterprise', none: 'None' },
-      order: ['basic', 'gold', 'platinum', 'enterprise', 'none'] },
+      labels: { basic: 'Basic', gold: 'Gold', platinum: 'Platinum', enterprise: 'Enterprise' },
+      order: ['basic', 'gold', 'platinum', 'enterprise'] },
     { key: 'category', param: 'category', label: 'Categories',
       values: p => p.categories || [], labels: {}, order: null, collapsible: true }
 ];
