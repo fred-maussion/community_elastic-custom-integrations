@@ -1,0 +1,18 @@
+wait_for_data_timeout: 1m
+input: cel
+service: cert_fr_alert
+vars:
+  url: http://{{Hostname}}:{{Port}}
+data_stream:
+  vars:
+    interval: 2s
+    initial_interval: 87600h
+    batch_size: 2
+    preserve_original_event: true
+    # The skip notice for the unretrievable reference is an error document: the
+    # system test framework rejects documents carrying error.message, so drop it
+    # here (test only; in production it is indexed and visible).
+    processors: |-
+      - drop_event.when.has_fields: ['error.message']
+assert:
+  hit_count: 6

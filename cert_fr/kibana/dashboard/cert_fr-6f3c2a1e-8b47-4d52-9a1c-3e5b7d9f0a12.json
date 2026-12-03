@@ -1,0 +1,1488 @@
+{
+    "attributes": {
+        "description": "Overview of CERT-FR security advisories (avis), alerts (alertes) and publications (CTI and news): advisory volume and trend, open alerts, SCADA exposure, distinct CVEs, most affected vendors and risk types, and the latest alerts and publications. Scoped to logs-cert_fr.advisory-*, logs-cert_fr.alert-* and logs-cert_fr.publication-*.",
+        "kibanaSavedObjectMeta": {
+            "searchSourceJSON": {
+                "filter": []
+            }
+        },
+        "optionsJSON": {
+            "autoApplyFilters": true,
+            "hidePanelBorders": false,
+            "hidePanelTitles": false,
+            "syncColors": false,
+            "syncCursor": true,
+            "syncTooltips": false,
+            "useMargins": true
+        },
+        "panelsJSON": [
+            {
+                "embeddableConfig": {
+                    "attributes": {
+                        "references": [],
+                        "state": {
+                            "adHocDataViews": {
+                                "logs-cert_fr.advisory-*-@timestamp": {
+                                    "allowNoIndex": false,
+                                    "id": "logs-cert_fr.advisory-*-@timestamp",
+                                    "name": "logs-cert_fr.advisory-*",
+                                    "sourceFilters": [],
+                                    "timeFieldName": "@timestamp",
+                                    "title": "logs-cert_fr.advisory-*",
+                                    "type": "esql"
+                                }
+                            },
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "layer_0": {
+                                            "columns": [
+                                                {
+                                                    "columnId": "metric_accessor_metric",
+                                                    "fieldName": "Advisories",
+                                                    "meta": {
+                                                        "type": "number"
+                                                    },
+                                                    "params": {
+                                                        "format": {
+                                                            "id": "number",
+                                                            "params": {
+                                                                "compact": false,
+                                                                "decimals": 0
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            ],
+                                            "ignoreGlobalFilters": false,
+                                            "index": "logs-cert_fr.advisory-*-@timestamp",
+                                            "query": {
+                                                "esql": "FROM logs-cert_fr.advisory-* | WHERE @timestamp \u003e= ?_tstart AND @timestamp \u003c ?_tend | WHERE event.id IS NOT NULL | STATS `Advisories` = COUNT_DISTINCT(event.id)"
+                                            },
+                                            "timeField": "@timestamp"
+                                        }
+                                    }
+                                }
+                            },
+                            "filters": [],
+                            "internalReferences": [
+                                {
+                                    "id": "logs-cert_fr.advisory-*-@timestamp",
+                                    "name": "indexpattern-datasource-layer-layer_0",
+                                    "type": "index-pattern"
+                                }
+                            ],
+                            "query": {
+                                "esql": "FROM logs-cert_fr.advisory-* | WHERE @timestamp \u003e= ?_tstart AND @timestamp \u003c ?_tend | WHERE event.id IS NOT NULL | STATS `Advisories` = COUNT_DISTINCT(event.id)"
+                            },
+                            "visualization": {
+                                "density": "default",
+                                "layerId": "layer_0",
+                                "layerType": "data",
+                                "metricAccessor": "metric_accessor_metric",
+                                "primaryAlign": "right",
+                                "primaryPosition": "bottom",
+                                "showBar": false,
+                                "titlesTextAlign": "left",
+                                "valueFontMode": "default"
+                            }
+                        },
+                        "title": "",
+                        "version": 3,
+                        "visualizationType": "lnsMetric"
+                    },
+                    "description": "Number of distinct advisories (AVI) with a revision date in the selected time range. A revised advisory is counted once.",
+                    "title": ""
+                },
+                "gridData": {
+                    "h": 5,
+                    "i": "kpi-advisories",
+                    "w": 12,
+                    "x": 0,
+                    "y": 0
+                },
+                "panelIndex": "kpi-advisories",
+                "type": "vis"
+            },
+            {
+                "embeddableConfig": {
+                    "attributes": {
+                        "references": [],
+                        "state": {
+                            "adHocDataViews": {
+                                "logs-cert_fr.alert-*-@timestamp": {
+                                    "allowNoIndex": false,
+                                    "id": "logs-cert_fr.alert-*-@timestamp",
+                                    "name": "logs-cert_fr.alert-*",
+                                    "sourceFilters": [],
+                                    "timeFieldName": "@timestamp",
+                                    "title": "logs-cert_fr.alert-*",
+                                    "type": "esql"
+                                }
+                            },
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "layer_0": {
+                                            "columns": [
+                                                {
+                                                    "columnId": "metric_accessor_metric",
+                                                    "fieldName": "Open alerts",
+                                                    "meta": {
+                                                        "type": "number"
+                                                    },
+                                                    "params": {
+                                                        "format": {
+                                                            "id": "number",
+                                                            "params": {
+                                                                "compact": false,
+                                                                "decimals": 0
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            ],
+                                            "ignoreGlobalFilters": false,
+                                            "index": "logs-cert_fr.alert-*-@timestamp",
+                                            "query": {
+                                                "esql": "FROM logs-cert_fr.alert-* | WHERE @timestamp \u003e= ?_tstart AND @timestamp \u003c ?_tend | WHERE event.id IS NOT NULL | STATS closed_at = MAX(event.end) BY event.id | WHERE closed_at IS NULL | STATS `Open alerts` = COUNT(*)"
+                                            },
+                                            "timeField": "@timestamp"
+                                        }
+                                    }
+                                }
+                            },
+                            "filters": [],
+                            "internalReferences": [
+                                {
+                                    "id": "logs-cert_fr.alert-*-@timestamp",
+                                    "name": "indexpattern-datasource-layer-layer_0",
+                                    "type": "index-pattern"
+                                }
+                            ],
+                            "query": {
+                                "esql": "FROM logs-cert_fr.alert-* | WHERE @timestamp \u003e= ?_tstart AND @timestamp \u003c ?_tend | WHERE event.id IS NOT NULL | STATS closed_at = MAX(event.end) BY event.id | WHERE closed_at IS NULL | STATS `Open alerts` = COUNT(*)"
+                            },
+                            "visualization": {
+                                "density": "default",
+                                "layerId": "layer_0",
+                                "layerType": "data",
+                                "metricAccessor": "metric_accessor_metric",
+                                "primaryAlign": "right",
+                                "primaryPosition": "bottom",
+                                "showBar": false,
+                                "titlesTextAlign": "left",
+                                "valueFontMode": "default"
+                            }
+                        },
+                        "title": "",
+                        "version": 3,
+                        "visualizationType": "lnsMetric"
+                    },
+                    "description": "Number of distinct alerts (ALE) with a revision date in the selected time range whose latest revision in that range is still open (CERT-FR has recorded no closing date). Each alert is counted once, whatever its number of stored revisions.",
+                    "title": ""
+                },
+                "gridData": {
+                    "h": 5,
+                    "i": "kpi-open-alerts",
+                    "w": 12,
+                    "x": 12,
+                    "y": 0
+                },
+                "panelIndex": "kpi-open-alerts",
+                "type": "vis"
+            },
+            {
+                "embeddableConfig": {
+                    "attributes": {
+                        "references": [],
+                        "state": {
+                            "adHocDataViews": {
+                                "logs-cert_fr.advisory-*-@timestamp": {
+                                    "allowNoIndex": false,
+                                    "id": "logs-cert_fr.advisory-*-@timestamp",
+                                    "name": "logs-cert_fr.advisory-*",
+                                    "sourceFilters": [],
+                                    "timeFieldName": "@timestamp",
+                                    "title": "logs-cert_fr.advisory-*",
+                                    "type": "esql"
+                                }
+                            },
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "layer_0": {
+                                            "columns": [
+                                                {
+                                                    "columnId": "metric_accessor_metric",
+                                                    "fieldName": "SCADA advisories",
+                                                    "meta": {
+                                                        "type": "number"
+                                                    },
+                                                    "params": {
+                                                        "format": {
+                                                            "id": "number",
+                                                            "params": {
+                                                                "compact": false,
+                                                                "decimals": 0
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            ],
+                                            "ignoreGlobalFilters": false,
+                                            "index": "logs-cert_fr.advisory-*-@timestamp",
+                                            "query": {
+                                                "esql": "FROM logs-cert_fr.advisory-* | WHERE @timestamp \u003e= ?_tstart AND @timestamp \u003c ?_tend | WHERE event.id IS NOT NULL | WHERE cert_fr.scada == true | STATS `SCADA advisories` = COUNT_DISTINCT(event.id)"
+                                            },
+                                            "timeField": "@timestamp"
+                                        }
+                                    }
+                                }
+                            },
+                            "filters": [],
+                            "internalReferences": [
+                                {
+                                    "id": "logs-cert_fr.advisory-*-@timestamp",
+                                    "name": "indexpattern-datasource-layer-layer_0",
+                                    "type": "index-pattern"
+                                }
+                            ],
+                            "query": {
+                                "esql": "FROM logs-cert_fr.advisory-* | WHERE @timestamp \u003e= ?_tstart AND @timestamp \u003c ?_tend | WHERE event.id IS NOT NULL | WHERE cert_fr.scada == true | STATS `SCADA advisories` = COUNT_DISTINCT(event.id)"
+                            },
+                            "visualization": {
+                                "density": "default",
+                                "layerId": "layer_0",
+                                "layerType": "data",
+                                "metricAccessor": "metric_accessor_metric",
+                                "primaryAlign": "right",
+                                "primaryPosition": "bottom",
+                                "showBar": false,
+                                "titlesTextAlign": "left",
+                                "valueFontMode": "default"
+                            }
+                        },
+                        "title": "",
+                        "version": 3,
+                        "visualizationType": "lnsMetric"
+                    },
+                    "description": "Distinct advisories with a revision date in the selected time range that concern industrial control system (SCADA) vendors (cert_fr.scada is true).",
+                    "title": ""
+                },
+                "gridData": {
+                    "h": 5,
+                    "i": "kpi-scada",
+                    "w": 12,
+                    "x": 24,
+                    "y": 0
+                },
+                "panelIndex": "kpi-scada",
+                "type": "vis"
+            },
+            {
+                "embeddableConfig": {
+                    "attributes": {
+                        "references": [],
+                        "state": {
+                            "adHocDataViews": {
+                                "logs-cert_fr.advisory-*-@timestamp": {
+                                    "allowNoIndex": false,
+                                    "id": "logs-cert_fr.advisory-*-@timestamp",
+                                    "name": "logs-cert_fr.advisory-*",
+                                    "sourceFilters": [],
+                                    "timeFieldName": "@timestamp",
+                                    "title": "logs-cert_fr.advisory-*",
+                                    "type": "esql"
+                                }
+                            },
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "layer_0": {
+                                            "columns": [
+                                                {
+                                                    "columnId": "metric_accessor_metric",
+                                                    "fieldName": "Distinct CVEs",
+                                                    "meta": {
+                                                        "type": "number"
+                                                    },
+                                                    "params": {
+                                                        "format": {
+                                                            "id": "number",
+                                                            "params": {
+                                                                "compact": false,
+                                                                "decimals": 0
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            ],
+                                            "ignoreGlobalFilters": false,
+                                            "index": "logs-cert_fr.advisory-*-@timestamp",
+                                            "query": {
+                                                "esql": "FROM logs-cert_fr.advisory-* | WHERE @timestamp \u003e= ?_tstart AND @timestamp \u003c ?_tend | WHERE event.id IS NOT NULL | STATS `Distinct CVEs` = COUNT_DISTINCT(vulnerability.id)"
+                                            },
+                                            "timeField": "@timestamp"
+                                        }
+                                    }
+                                }
+                            },
+                            "filters": [],
+                            "internalReferences": [
+                                {
+                                    "id": "logs-cert_fr.advisory-*-@timestamp",
+                                    "name": "indexpattern-datasource-layer-layer_0",
+                                    "type": "index-pattern"
+                                }
+                            ],
+                            "query": {
+                                "esql": "FROM logs-cert_fr.advisory-* | WHERE @timestamp \u003e= ?_tstart AND @timestamp \u003c ?_tend | WHERE event.id IS NOT NULL | STATS `Distinct CVEs` = COUNT_DISTINCT(vulnerability.id)"
+                            },
+                            "visualization": {
+                                "density": "default",
+                                "layerId": "layer_0",
+                                "layerType": "data",
+                                "metricAccessor": "metric_accessor_metric",
+                                "primaryAlign": "right",
+                                "primaryPosition": "bottom",
+                                "showBar": false,
+                                "titlesTextAlign": "left",
+                                "valueFontMode": "default"
+                            }
+                        },
+                        "title": "",
+                        "version": 3,
+                        "visualizationType": "lnsMetric"
+                    },
+                    "description": "Approximate number of distinct CVE identifiers (vulnerability.id) cited by advisories with a revision date in the selected time range.",
+                    "title": ""
+                },
+                "gridData": {
+                    "h": 5,
+                    "i": "kpi-cves",
+                    "w": 12,
+                    "x": 36,
+                    "y": 0
+                },
+                "panelIndex": "kpi-cves",
+                "type": "vis"
+            },
+            {
+                "embeddableConfig": {
+                    "attributes": {
+                        "references": [],
+                        "state": {
+                            "adHocDataViews": {
+                                "logs-cert_fr.advisory-*-@timestamp": {
+                                    "allowNoIndex": false,
+                                    "id": "logs-cert_fr.advisory-*-@timestamp",
+                                    "name": "logs-cert_fr.advisory-*",
+                                    "sourceFilters": [],
+                                    "timeFieldName": "@timestamp",
+                                    "title": "logs-cert_fr.advisory-*",
+                                    "type": "esql"
+                                }
+                            },
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "bar_0": {
+                                            "columns": [
+                                                {
+                                                    "columnId": "bar_0_x",
+                                                    "customLabel": true,
+                                                    "fieldName": "BUCKET(@timestamp, 75, ?_tstart, ?_tend)",
+                                                    "label": "Date",
+                                                    "meta": {
+                                                        "type": "date"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "bar_0_y_0",
+                                                    "customLabel": true,
+                                                    "fieldName": "advisories",
+                                                    "label": "Advisories",
+                                                    "meta": {
+                                                        "type": "number"
+                                                    }
+                                                }
+                                            ],
+                                            "ignoreGlobalFilters": false,
+                                            "index": "logs-cert_fr.advisory-*-@timestamp",
+                                            "query": {
+                                                "esql": "FROM logs-cert_fr.advisory-* | WHERE @timestamp \u003e= ?_tstart AND @timestamp \u003c ?_tend | WHERE event.id IS NOT NULL | STATS advisories = COUNT(*) BY BUCKET(@timestamp, 75, ?_tstart, ?_tend)"
+                                            },
+                                            "timeField": "@timestamp"
+                                        }
+                                    }
+                                }
+                            },
+                            "filters": [],
+                            "internalReferences": [
+                                {
+                                    "id": "logs-cert_fr.advisory-*-@timestamp",
+                                    "name": "indexpattern-datasource-layer-bar_0",
+                                    "type": "index-pattern"
+                                }
+                            ],
+                            "query": {
+                                "esql": "FROM logs-cert_fr.advisory-* | WHERE @timestamp \u003e= ?_tstart AND @timestamp \u003c ?_tend | WHERE event.id IS NOT NULL | STATS advisories = COUNT(*) BY BUCKET(@timestamp, 75, ?_tstart, ?_tend)"
+                            },
+                            "visualization": {
+                                "axisTitlesVisibilitySettings": {
+                                    "x": false,
+                                    "yLeft": false,
+                                    "yRight": true
+                                },
+                                "gridlinesVisibilitySettings": {
+                                    "x": true,
+                                    "yLeft": true,
+                                    "yRight": true
+                                },
+                                "hideEndzones": true,
+                                "labelsOrientation": {
+                                    "x": 0,
+                                    "yLeft": 0,
+                                    "yRight": 0
+                                },
+                                "layers": [
+                                    {
+                                        "accessors": [
+                                            "bar_0_y_0"
+                                        ],
+                                        "layerId": "bar_0",
+                                        "layerType": "data",
+                                        "seriesType": "bar",
+                                        "xAccessor": "bar_0_x",
+                                        "yConfig": [
+                                            {
+                                                "axisMode": "left",
+                                                "forAccessor": "bar_0_y_0"
+                                            }
+                                        ]
+                                    }
+                                ],
+                                "legend": {
+                                    "isVisible": false,
+                                    "maxLines": 1,
+                                    "position": "right"
+                                },
+                                "minBarHeight": 1,
+                                "preferredSeriesType": "bar",
+                                "showCurrentTimeMarker": false,
+                                "tickLabelsVisibilitySettings": {
+                                    "x": true,
+                                    "yLeft": true,
+                                    "yRight": true
+                                },
+                                "valueLabels": "hide",
+                                "xExtent": {
+                                    "mode": "dataBounds",
+                                    "niceValues": false
+                                },
+                                "yLeftExtent": {
+                                    "mode": "full",
+                                    "niceValues": true
+                                },
+                                "yLeftScale": "linear"
+                            }
+                        },
+                        "title": "",
+                        "version": 3,
+                        "visualizationType": "lnsXY"
+                    },
+                    "description": "Advisory documents per time bucket, using the last revision date as the timestamp (each stored revision counts). The bucket size adapts to the selected time range. CERT-FR publishes dates only, not times of day.",
+                    "title": "Advisories over time"
+                },
+                "gridData": {
+                    "h": 10,
+                    "i": "ts-advisories",
+                    "w": 24,
+                    "x": 0,
+                    "y": 5
+                },
+                "panelIndex": "ts-advisories",
+                "type": "vis"
+            },
+            {
+                "embeddableConfig": {
+                    "attributes": {
+                        "references": [],
+                        "state": {
+                            "adHocDataViews": {
+                                "logs-cert_fr.alert-*-@timestamp": {
+                                    "allowNoIndex": false,
+                                    "id": "logs-cert_fr.alert-*-@timestamp",
+                                    "name": "logs-cert_fr.alert-*",
+                                    "sourceFilters": [],
+                                    "timeFieldName": "@timestamp",
+                                    "title": "logs-cert_fr.alert-*",
+                                    "type": "esql"
+                                }
+                            },
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "bar_stacked_0": {
+                                            "columns": [
+                                                {
+                                                    "columnId": "bar_stacked_0_x",
+                                                    "customLabel": true,
+                                                    "fieldName": "BUCKET(@timestamp, 75, ?_tstart, ?_tend)",
+                                                    "label": "Date",
+                                                    "meta": {
+                                                        "type": "date"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "bar_stacked_0_y_0",
+                                                    "customLabel": true,
+                                                    "fieldName": "alerts",
+                                                    "label": "Alerts",
+                                                    "meta": {
+                                                        "type": "number"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "bar_stacked_0_breakdown",
+                                                    "fieldName": "status",
+                                                    "meta": {
+                                                        "type": "string"
+                                                    }
+                                                }
+                                            ],
+                                            "ignoreGlobalFilters": false,
+                                            "index": "logs-cert_fr.alert-*-@timestamp",
+                                            "query": {
+                                                "esql": "FROM logs-cert_fr.alert-* | WHERE @timestamp \u003e= ?_tstart AND @timestamp \u003c ?_tend | WHERE event.id IS NOT NULL | EVAL status = CASE(cert_fr.closed == true, \"Closed\", \"Open\") | STATS alerts = COUNT(*) BY BUCKET(@timestamp, 75, ?_tstart, ?_tend), status"
+                                            },
+                                            "timeField": "@timestamp"
+                                        }
+                                    }
+                                }
+                            },
+                            "filters": [],
+                            "internalReferences": [
+                                {
+                                    "id": "logs-cert_fr.alert-*-@timestamp",
+                                    "name": "indexpattern-datasource-layer-bar_stacked_0",
+                                    "type": "index-pattern"
+                                }
+                            ],
+                            "query": {
+                                "esql": "FROM logs-cert_fr.alert-* | WHERE @timestamp \u003e= ?_tstart AND @timestamp \u003c ?_tend | WHERE event.id IS NOT NULL | EVAL status = CASE(cert_fr.closed == true, \"Closed\", \"Open\") | STATS alerts = COUNT(*) BY BUCKET(@timestamp, 75, ?_tstart, ?_tend), status"
+                            },
+                            "visualization": {
+                                "axisTitlesVisibilitySettings": {
+                                    "x": false,
+                                    "yLeft": false,
+                                    "yRight": true
+                                },
+                                "gridlinesVisibilitySettings": {
+                                    "x": true,
+                                    "yLeft": true,
+                                    "yRight": true
+                                },
+                                "hideEndzones": true,
+                                "labelsOrientation": {
+                                    "x": 0,
+                                    "yLeft": 0,
+                                    "yRight": 0
+                                },
+                                "layers": [
+                                    {
+                                        "accessors": [
+                                            "bar_stacked_0_y_0"
+                                        ],
+                                        "colorMapping": {
+                                            "assignments": [],
+                                            "colorMode": {
+                                                "type": "categorical"
+                                            },
+                                            "paletteId": "default",
+                                            "specialAssignments": [
+                                                {
+                                                    "color": {
+                                                        "type": "loop"
+                                                    },
+                                                    "rules": [
+                                                        {
+                                                            "type": "other"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        },
+                                        "layerId": "bar_stacked_0",
+                                        "layerType": "data",
+                                        "seriesType": "bar_stacked",
+                                        "splitAccessors": [
+                                            "bar_stacked_0_breakdown"
+                                        ],
+                                        "xAccessor": "bar_stacked_0_x",
+                                        "yConfig": [
+                                            {
+                                                "axisMode": "left",
+                                                "forAccessor": "bar_stacked_0_y_0"
+                                            }
+                                        ]
+                                    }
+                                ],
+                                "legend": {
+                                    "isVisible": false,
+                                    "maxLines": 1,
+                                    "position": "right"
+                                },
+                                "minBarHeight": 1,
+                                "preferredSeriesType": "bar_stacked",
+                                "showCurrentTimeMarker": false,
+                                "tickLabelsVisibilitySettings": {
+                                    "x": true,
+                                    "yLeft": true,
+                                    "yRight": true
+                                },
+                                "valueLabels": "hide",
+                                "xExtent": {
+                                    "mode": "dataBounds",
+                                    "niceValues": false
+                                },
+                                "yLeftExtent": {
+                                    "mode": "full",
+                                    "niceValues": true
+                                },
+                                "yLeftScale": "linear"
+                            }
+                        },
+                        "title": "",
+                        "version": 3,
+                        "visualizationType": "lnsXY"
+                    },
+                    "description": "Alert documents per time bucket (each stored revision counts), split by the status recorded in that revision: open or closed (cert_fr.closed). The timestamp is the alert's revision date.",
+                    "title": "Alerts over time by status"
+                },
+                "gridData": {
+                    "h": 10,
+                    "i": "ts-alerts",
+                    "w": 24,
+                    "x": 24,
+                    "y": 5
+                },
+                "panelIndex": "ts-alerts",
+                "type": "vis"
+            },
+            {
+                "embeddableConfig": {
+                    "attributes": {
+                        "references": [],
+                        "state": {
+                            "adHocDataViews": {
+                                "logs-cert_fr.advisory-*-@timestamp": {
+                                    "allowNoIndex": false,
+                                    "id": "logs-cert_fr.advisory-*-@timestamp",
+                                    "name": "logs-cert_fr.advisory-*",
+                                    "sourceFilters": [],
+                                    "timeFieldName": "@timestamp",
+                                    "title": "logs-cert_fr.advisory-*",
+                                    "type": "esql"
+                                }
+                            },
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "bar_horizontal_0": {
+                                            "columns": [
+                                                {
+                                                    "columnId": "bar_horizontal_0_x",
+                                                    "customLabel": true,
+                                                    "fieldName": "vendor",
+                                                    "label": "vendor",
+                                                    "meta": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "bar_horizontal_0_y_0",
+                                                    "customLabel": true,
+                                                    "fieldName": "advisories",
+                                                    "label": "Advisories",
+                                                    "meta": {
+                                                        "type": "number"
+                                                    }
+                                                }
+                                            ],
+                                            "ignoreGlobalFilters": false,
+                                            "index": "logs-cert_fr.advisory-*-@timestamp",
+                                            "query": {
+                                                "esql": "FROM logs-cert_fr.advisory-* | WHERE @timestamp \u003e= ?_tstart AND @timestamp \u003c ?_tend | WHERE event.id IS NOT NULL | MV_EXPAND cert_fr.affected_systems.vendor.name | STATS advisories = COUNT_DISTINCT(event.id) BY vendor = cert_fr.affected_systems.vendor.name | SORT advisories DESC | LIMIT 10"
+                                            },
+                                            "timeField": "@timestamp"
+                                        }
+                                    }
+                                }
+                            },
+                            "filters": [],
+                            "internalReferences": [
+                                {
+                                    "id": "logs-cert_fr.advisory-*-@timestamp",
+                                    "name": "indexpattern-datasource-layer-bar_horizontal_0",
+                                    "type": "index-pattern"
+                                }
+                            ],
+                            "query": {
+                                "esql": "FROM logs-cert_fr.advisory-* | WHERE @timestamp \u003e= ?_tstart AND @timestamp \u003c ?_tend | WHERE event.id IS NOT NULL | MV_EXPAND cert_fr.affected_systems.vendor.name | STATS advisories = COUNT_DISTINCT(event.id) BY vendor = cert_fr.affected_systems.vendor.name | SORT advisories DESC | LIMIT 10"
+                            },
+                            "visualization": {
+                                "axisTitlesVisibilitySettings": {
+                                    "x": false,
+                                    "yLeft": false,
+                                    "yRight": true
+                                },
+                                "gridlinesVisibilitySettings": {
+                                    "x": true,
+                                    "yLeft": true,
+                                    "yRight": true
+                                },
+                                "hideEndzones": true,
+                                "labelsOrientation": {
+                                    "x": 0,
+                                    "yLeft": 0,
+                                    "yRight": 0
+                                },
+                                "layers": [
+                                    {
+                                        "accessors": [
+                                            "bar_horizontal_0_y_0"
+                                        ],
+                                        "layerId": "bar_horizontal_0",
+                                        "layerType": "data",
+                                        "seriesType": "bar_horizontal",
+                                        "xAccessor": "bar_horizontal_0_x",
+                                        "yConfig": [
+                                            {
+                                                "axisMode": "left",
+                                                "forAccessor": "bar_horizontal_0_y_0"
+                                            }
+                                        ]
+                                    }
+                                ],
+                                "legend": {
+                                    "isVisible": false,
+                                    "maxLines": 1,
+                                    "position": "right"
+                                },
+                                "minBarHeight": 1,
+                                "preferredSeriesType": "bar_horizontal",
+                                "showCurrentTimeMarker": false,
+                                "tickLabelsVisibilitySettings": {
+                                    "x": true,
+                                    "yLeft": true,
+                                    "yRight": true
+                                },
+                                "valueLabels": "hide",
+                                "xExtent": {
+                                    "mode": "dataBounds",
+                                    "niceValues": false
+                                },
+                                "yLeftExtent": {
+                                    "mode": "full",
+                                    "niceValues": true
+                                },
+                                "yLeftScale": "linear"
+                            }
+                        },
+                        "title": "",
+                        "version": 3,
+                        "visualizationType": "lnsXY"
+                    },
+                    "description": "The 10 vendors named most often in advisories (cert_fr.affected_systems.vendor.name) with a revision date in the selected time range. Each advisory is counted once per vendor, however many of its products or revisions are listed.",
+                    "title": "Top affected vendors"
+                },
+                "gridData": {
+                    "h": 10,
+                    "i": "top-vendors",
+                    "w": 16,
+                    "x": 0,
+                    "y": 15
+                },
+                "panelIndex": "top-vendors",
+                "type": "vis"
+            },
+            {
+                "embeddableConfig": {
+                    "attributes": {
+                        "references": [],
+                        "state": {
+                            "adHocDataViews": {
+                                "logs-cert_fr.advisory-*-@timestamp": {
+                                    "allowNoIndex": false,
+                                    "id": "logs-cert_fr.advisory-*-@timestamp",
+                                    "name": "logs-cert_fr.advisory-*",
+                                    "sourceFilters": [],
+                                    "timeFieldName": "@timestamp",
+                                    "title": "logs-cert_fr.advisory-*",
+                                    "type": "esql"
+                                }
+                            },
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "bar_horizontal_0": {
+                                            "columns": [
+                                                {
+                                                    "columnId": "bar_horizontal_0_x",
+                                                    "customLabel": true,
+                                                    "fieldName": "risk",
+                                                    "label": "risk",
+                                                    "meta": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "bar_horizontal_0_y_0",
+                                                    "customLabel": true,
+                                                    "fieldName": "advisories",
+                                                    "label": "Advisories",
+                                                    "meta": {
+                                                        "type": "number"
+                                                    }
+                                                }
+                                            ],
+                                            "ignoreGlobalFilters": false,
+                                            "index": "logs-cert_fr.advisory-*-@timestamp",
+                                            "query": {
+                                                "esql": "FROM logs-cert_fr.advisory-* | WHERE @timestamp \u003e= ?_tstart AND @timestamp \u003c ?_tend | WHERE event.id IS NOT NULL | MV_EXPAND cert_fr.risks | STATS advisories = COUNT_DISTINCT(event.id) BY risk = cert_fr.risks | SORT advisories DESC | LIMIT 10"
+                                            },
+                                            "timeField": "@timestamp"
+                                        }
+                                    }
+                                }
+                            },
+                            "filters": [],
+                            "internalReferences": [
+                                {
+                                    "id": "logs-cert_fr.advisory-*-@timestamp",
+                                    "name": "indexpattern-datasource-layer-bar_horizontal_0",
+                                    "type": "index-pattern"
+                                }
+                            ],
+                            "query": {
+                                "esql": "FROM logs-cert_fr.advisory-* | WHERE @timestamp \u003e= ?_tstart AND @timestamp \u003c ?_tend | WHERE event.id IS NOT NULL | MV_EXPAND cert_fr.risks | STATS advisories = COUNT_DISTINCT(event.id) BY risk = cert_fr.risks | SORT advisories DESC | LIMIT 10"
+                            },
+                            "visualization": {
+                                "axisTitlesVisibilitySettings": {
+                                    "x": false,
+                                    "yLeft": false,
+                                    "yRight": true
+                                },
+                                "gridlinesVisibilitySettings": {
+                                    "x": true,
+                                    "yLeft": true,
+                                    "yRight": true
+                                },
+                                "hideEndzones": true,
+                                "labelsOrientation": {
+                                    "x": 0,
+                                    "yLeft": 0,
+                                    "yRight": 0
+                                },
+                                "layers": [
+                                    {
+                                        "accessors": [
+                                            "bar_horizontal_0_y_0"
+                                        ],
+                                        "layerId": "bar_horizontal_0",
+                                        "layerType": "data",
+                                        "seriesType": "bar_horizontal",
+                                        "xAccessor": "bar_horizontal_0_x",
+                                        "yConfig": [
+                                            {
+                                                "axisMode": "left",
+                                                "forAccessor": "bar_horizontal_0_y_0"
+                                            }
+                                        ]
+                                    }
+                                ],
+                                "legend": {
+                                    "isVisible": false,
+                                    "maxLines": 1,
+                                    "position": "right"
+                                },
+                                "minBarHeight": 1,
+                                "preferredSeriesType": "bar_horizontal",
+                                "showCurrentTimeMarker": false,
+                                "tickLabelsVisibilitySettings": {
+                                    "x": true,
+                                    "yLeft": true,
+                                    "yRight": true
+                                },
+                                "valueLabels": "hide",
+                                "xExtent": {
+                                    "mode": "dataBounds",
+                                    "niceValues": false
+                                },
+                                "yLeftExtent": {
+                                    "mode": "full",
+                                    "niceValues": true
+                                },
+                                "yLeftScale": "linear"
+                            }
+                        },
+                        "title": "",
+                        "version": 3,
+                        "visualizationType": "lnsXY"
+                    },
+                    "description": "The 10 risk categories mentioned most often in advisories (cert_fr.risks) with a revision date in the selected time range, as worded by CERT-FR in French. Each advisory is counted once per risk it mentions, however many revisions it has.",
+                    "title": "Top risk types"
+                },
+                "gridData": {
+                    "h": 10,
+                    "i": "top-risks",
+                    "w": 16,
+                    "x": 16,
+                    "y": 15
+                },
+                "panelIndex": "top-risks",
+                "type": "vis"
+            },
+            {
+                "embeddableConfig": {
+                    "attributes": {
+                        "references": [],
+                        "state": {
+                            "adHocDataViews": {
+                                "logs-cert_fr.alert-*-@timestamp": {
+                                    "allowNoIndex": false,
+                                    "id": "logs-cert_fr.alert-*-@timestamp",
+                                    "name": "logs-cert_fr.alert-*",
+                                    "sourceFilters": [],
+                                    "timeFieldName": "@timestamp",
+                                    "title": "logs-cert_fr.alert-*",
+                                    "type": "esql"
+                                }
+                            },
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "layer_0": {
+                                            "columns": [
+                                                {
+                                                    "columnId": "partition_value_accessor_metric_0",
+                                                    "fieldName": "alerts",
+                                                    "meta": {
+                                                        "type": "number"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "partition_value_accessor_group_by_0",
+                                                    "fieldName": "status",
+                                                    "meta": {
+                                                        "type": "string"
+                                                    }
+                                                }
+                                            ],
+                                            "ignoreGlobalFilters": false,
+                                            "index": "logs-cert_fr.alert-*-@timestamp",
+                                            "query": {
+                                                "esql": "FROM logs-cert_fr.alert-* | WHERE @timestamp \u003e= ?_tstart AND @timestamp \u003c ?_tend | WHERE event.id IS NOT NULL | STATS closed_at = MAX(event.end) BY event.id | EVAL status = CASE(closed_at IS NULL, \"Open\", \"Closed\") | STATS alerts = COUNT(*) BY status"
+                                            },
+                                            "timeField": "@timestamp"
+                                        }
+                                    }
+                                }
+                            },
+                            "filters": [],
+                            "internalReferences": [
+                                {
+                                    "id": "logs-cert_fr.alert-*-@timestamp",
+                                    "name": "indexpattern-datasource-layer-layer_0",
+                                    "type": "index-pattern"
+                                }
+                            ],
+                            "query": {
+                                "esql": "FROM logs-cert_fr.alert-* | WHERE @timestamp \u003e= ?_tstart AND @timestamp \u003c ?_tend | WHERE event.id IS NOT NULL | STATS closed_at = MAX(event.end) BY event.id | EVAL status = CASE(closed_at IS NULL, \"Open\", \"Closed\") | STATS alerts = COUNT(*) BY status"
+                            },
+                            "visualization": {
+                                "layers": [
+                                    {
+                                        "allowMultipleMetrics": false,
+                                        "categoryDisplay": "default",
+                                        "colorMapping": {
+                                            "assignments": [],
+                                            "colorMode": {
+                                                "type": "categorical"
+                                            },
+                                            "paletteId": "default",
+                                            "specialAssignments": [
+                                                {
+                                                    "color": {
+                                                        "type": "loop"
+                                                    },
+                                                    "rules": [
+                                                        {
+                                                            "type": "other"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        },
+                                        "emptySizeRatio": 0.54,
+                                        "layerId": "layer_0",
+                                        "layerType": "data",
+                                        "legendDisplay": "default",
+                                        "legendMaxLines": 1,
+                                        "legendPosition": "right",
+                                        "metrics": [
+                                            "partition_value_accessor_metric_0"
+                                        ],
+                                        "nestedLegend": false,
+                                        "numberDisplay": "percent",
+                                        "percentDecimals": 2,
+                                        "primaryGroups": [
+                                            "partition_value_accessor_group_by_0"
+                                        ],
+                                        "truncateLegend": true
+                                    }
+                                ],
+                                "shape": "donut"
+                            }
+                        },
+                        "title": "",
+                        "version": 3,
+                        "visualizationType": "lnsPie"
+                    },
+                    "description": "Share of open and closed alerts with a revision date in the selected time range. One count per alert, based on its latest revision in that range: closed if CERT-FR has recorded a closing date.",
+                    "title": "Alerts open vs closed"
+                },
+                "gridData": {
+                    "h": 10,
+                    "i": "alerts-status",
+                    "w": 16,
+                    "x": 32,
+                    "y": 15
+                },
+                "panelIndex": "alerts-status",
+                "type": "vis"
+            },
+            {
+                "embeddableConfig": {
+                    "attributes": {
+                        "references": [],
+                        "state": {
+                            "adHocDataViews": {
+                                "logs-cert_fr.alert-*-@timestamp": {
+                                    "allowNoIndex": false,
+                                    "id": "logs-cert_fr.alert-*-@timestamp",
+                                    "name": "logs-cert_fr.alert-*",
+                                    "sourceFilters": [],
+                                    "timeFieldName": "@timestamp",
+                                    "title": "logs-cert_fr.alert-*",
+                                    "type": "esql"
+                                }
+                            },
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "layer_0": {
+                                            "columns": [
+                                                {
+                                                    "columnId": "datatable_accessor_row_0",
+                                                    "fieldName": "Reference",
+                                                    "meta": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "datatable_accessor_metric_0",
+                                                    "fieldName": "Title",
+                                                    "inMetricDimension": true,
+                                                    "meta": {
+                                                        "type": "number"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "datatable_accessor_metric_1",
+                                                    "fieldName": "First published",
+                                                    "inMetricDimension": true,
+                                                    "meta": {
+                                                        "type": "number"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "datatable_accessor_metric_2",
+                                                    "fieldName": "Last revision",
+                                                    "inMetricDimension": true,
+                                                    "meta": {
+                                                        "type": "number"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "datatable_accessor_metric_3",
+                                                    "fieldName": "Status",
+                                                    "inMetricDimension": true,
+                                                    "meta": {
+                                                        "type": "number"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "datatable_accessor_metric_4",
+                                                    "fieldName": "CVEs",
+                                                    "inMetricDimension": true,
+                                                    "meta": {
+                                                        "type": "number"
+                                                    }
+                                                }
+                                            ],
+                                            "ignoreGlobalFilters": false,
+                                            "index": "logs-cert_fr.alert-*-@timestamp",
+                                            "query": {
+                                                "esql": "FROM logs-cert_fr.alert-* | WHERE @timestamp \u003e= ?_tstart AND @timestamp \u003c ?_tend | WHERE event.id IS NOT NULL | STATS `Last revision` = MAX(@timestamp), `First published` = MIN(event.start), Closed = MAX(event.end), Title = LAST(message, @timestamp), CVEs = LAST(vulnerability.id, @timestamp) BY Reference = event.id | EVAL Status = CASE(Closed IS NULL, \"Open\", \"Closed\") | SORT `Last revision` DESC | LIMIT 20 | KEEP Reference, Title, `First published`, `Last revision`, Status, CVEs"
+                                            },
+                                            "timeField": "@timestamp"
+                                        }
+                                    }
+                                }
+                            },
+                            "filters": [],
+                            "internalReferences": [
+                                {
+                                    "id": "logs-cert_fr.alert-*-@timestamp",
+                                    "name": "indexpattern-datasource-layer-layer_0",
+                                    "type": "index-pattern"
+                                }
+                            ],
+                            "query": {
+                                "esql": "FROM logs-cert_fr.alert-* | WHERE @timestamp \u003e= ?_tstart AND @timestamp \u003c ?_tend | WHERE event.id IS NOT NULL | STATS `Last revision` = MAX(@timestamp), `First published` = MIN(event.start), Closed = MAX(event.end), Title = LAST(message, @timestamp), CVEs = LAST(vulnerability.id, @timestamp) BY Reference = event.id | EVAL Status = CASE(Closed IS NULL, \"Open\", \"Closed\") | SORT `Last revision` DESC | LIMIT 20 | KEEP Reference, Title, `First published`, `Last revision`, Status, CVEs"
+                            },
+                            "visualization": {
+                                "columns": [
+                                    {
+                                        "alignment": "left",
+                                        "columnId": "datatable_accessor_row_0",
+                                        "hidden": false,
+                                        "isMetric": false,
+                                        "isTransposed": false,
+                                        "oneClickFilter": false
+                                    },
+                                    {
+                                        "alignment": "left",
+                                        "columnId": "datatable_accessor_metric_0",
+                                        "hidden": false,
+                                        "isMetric": true,
+                                        "isTransposed": false
+                                    },
+                                    {
+                                        "alignment": "left",
+                                        "columnId": "datatable_accessor_metric_1",
+                                        "hidden": false,
+                                        "isMetric": true,
+                                        "isTransposed": false
+                                    },
+                                    {
+                                        "alignment": "left",
+                                        "columnId": "datatable_accessor_metric_2",
+                                        "hidden": false,
+                                        "isMetric": true,
+                                        "isTransposed": false
+                                    },
+                                    {
+                                        "alignment": "left",
+                                        "columnId": "datatable_accessor_metric_3",
+                                        "hidden": false,
+                                        "isMetric": true,
+                                        "isTransposed": false
+                                    },
+                                    {
+                                        "alignment": "left",
+                                        "columnId": "datatable_accessor_metric_4",
+                                        "hidden": false,
+                                        "isMetric": true,
+                                        "isTransposed": false
+                                    }
+                                ],
+                                "layerId": "layer_0",
+                                "layerType": "data"
+                            }
+                        },
+                        "title": "",
+                        "version": 3,
+                        "visualizationType": "lnsDatatable"
+                    },
+                    "description": "The 20 alerts with the most recent revision in the selected time range, one row per alert showing its latest revision: reference, title, first publication date, last revision date, status and CVEs.",
+                    "title": "Latest alerts"
+                },
+                "gridData": {
+                    "h": 12,
+                    "i": "tbl-alerts",
+                    "w": 48,
+                    "x": 0,
+                    "y": 25
+                },
+                "panelIndex": "tbl-alerts",
+                "type": "vis"
+            },
+            {
+                "embeddableConfig": {
+                    "attributes": {
+                        "references": [],
+                        "state": {
+                            "adHocDataViews": {
+                                "logs-cert_fr.publication-*-@timestamp": {
+                                    "allowNoIndex": false,
+                                    "id": "logs-cert_fr.publication-*-@timestamp",
+                                    "name": "logs-cert_fr.publication-*",
+                                    "sourceFilters": [],
+                                    "timeFieldName": "@timestamp",
+                                    "title": "logs-cert_fr.publication-*",
+                                    "type": "esql"
+                                }
+                            },
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "layer_0": {
+                                            "columns": [
+                                                {
+                                                    "columnId": "partition_value_accessor_metric_0",
+                                                    "fieldName": "publications",
+                                                    "meta": {
+                                                        "type": "number"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "partition_value_accessor_group_by_0",
+                                                    "fieldName": "type",
+                                                    "meta": {
+                                                        "type": "string"
+                                                    }
+                                                }
+                                            ],
+                                            "ignoreGlobalFilters": false,
+                                            "index": "logs-cert_fr.publication-*-@timestamp",
+                                            "query": {
+                                                "esql": "FROM logs-cert_fr.publication-* | WHERE @timestamp \u003e= ?_tstart AND @timestamp \u003c ?_tend | WHERE event.id IS NOT NULL | WHERE cert_fr.type IS NOT NULL | EVAL type = CASE(cert_fr.type == \"cti\", \"Threat report (CTI)\", \"Weekly bulletin\") | STATS publications = COUNT(*) BY type"
+                                            },
+                                            "timeField": "@timestamp"
+                                        }
+                                    }
+                                }
+                            },
+                            "filters": [],
+                            "internalReferences": [
+                                {
+                                    "id": "logs-cert_fr.publication-*-@timestamp",
+                                    "name": "indexpattern-datasource-layer-layer_0",
+                                    "type": "index-pattern"
+                                }
+                            ],
+                            "query": {
+                                "esql": "FROM logs-cert_fr.publication-* | WHERE @timestamp \u003e= ?_tstart AND @timestamp \u003c ?_tend | WHERE event.id IS NOT NULL | WHERE cert_fr.type IS NOT NULL | EVAL type = CASE(cert_fr.type == \"cti\", \"Threat report (CTI)\", \"Weekly bulletin\") | STATS publications = COUNT(*) BY type"
+                            },
+                            "visualization": {
+                                "layers": [
+                                    {
+                                        "allowMultipleMetrics": false,
+                                        "categoryDisplay": "default",
+                                        "colorMapping": {
+                                            "assignments": [],
+                                            "colorMode": {
+                                                "type": "categorical"
+                                            },
+                                            "paletteId": "default",
+                                            "specialAssignments": [
+                                                {
+                                                    "color": {
+                                                        "type": "loop"
+                                                    },
+                                                    "rules": [
+                                                        {
+                                                            "type": "other"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        },
+                                        "emptySizeRatio": 0.54,
+                                        "layerId": "layer_0",
+                                        "layerType": "data",
+                                        "legendDisplay": "default",
+                                        "legendMaxLines": 1,
+                                        "legendPosition": "right",
+                                        "metrics": [
+                                            "partition_value_accessor_metric_0"
+                                        ],
+                                        "nestedLegend": false,
+                                        "numberDisplay": "percent",
+                                        "percentDecimals": 2,
+                                        "primaryGroups": [
+                                            "partition_value_accessor_group_by_0"
+                                        ],
+                                        "truncateLegend": true
+                                    }
+                                ],
+                                "shape": "donut"
+                            }
+                        },
+                        "title": "",
+                        "version": 3,
+                        "visualizationType": "lnsPie"
+                    },
+                    "description": "Number of CERT-FR threat reports (CTI) and weekly bulletins published in the selected time range.",
+                    "title": "Publications by type"
+                },
+                "gridData": {
+                    "h": 12,
+                    "i": "pub-by-type",
+                    "w": 14,
+                    "x": 0,
+                    "y": 37
+                },
+                "panelIndex": "pub-by-type",
+                "type": "vis"
+            },
+            {
+                "embeddableConfig": {
+                    "attributes": {
+                        "references": [],
+                        "state": {
+                            "adHocDataViews": {
+                                "logs-cert_fr.publication-*-@timestamp": {
+                                    "allowNoIndex": false,
+                                    "id": "logs-cert_fr.publication-*-@timestamp",
+                                    "name": "logs-cert_fr.publication-*",
+                                    "sourceFilters": [],
+                                    "timeFieldName": "@timestamp",
+                                    "title": "logs-cert_fr.publication-*",
+                                    "type": "esql"
+                                }
+                            },
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "layer_0": {
+                                            "columns": [
+                                                {
+                                                    "columnId": "datatable_accessor_row_0",
+                                                    "fieldName": "Reference",
+                                                    "meta": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "datatable_accessor_metric_0",
+                                                    "fieldName": "Title",
+                                                    "inMetricDimension": true,
+                                                    "meta": {
+                                                        "type": "number"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "datatable_accessor_metric_1",
+                                                    "fieldName": "Type",
+                                                    "inMetricDimension": true,
+                                                    "meta": {
+                                                        "type": "number"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "datatable_accessor_metric_2",
+                                                    "fieldName": "Published",
+                                                    "inMetricDimension": true,
+                                                    "meta": {
+                                                        "type": "number"
+                                                    }
+                                                }
+                                            ],
+                                            "ignoreGlobalFilters": false,
+                                            "index": "logs-cert_fr.publication-*-@timestamp",
+                                            "query": {
+                                                "esql": "FROM logs-cert_fr.publication-* | WHERE @timestamp \u003e= ?_tstart AND @timestamp \u003c ?_tend | WHERE event.id IS NOT NULL | WHERE cert_fr.type IS NOT NULL | SORT @timestamp DESC | LIMIT 20 | EVAL Type = CASE(cert_fr.type == \"cti\", \"Threat report (CTI)\", \"Weekly bulletin\") | RENAME event.id AS `Reference`, message AS `Title`, @timestamp AS `Published` | KEEP `Reference`, `Title`, `Type`, `Published`"
+                                            },
+                                            "timeField": "@timestamp"
+                                        }
+                                    }
+                                }
+                            },
+                            "filters": [],
+                            "internalReferences": [
+                                {
+                                    "id": "logs-cert_fr.publication-*-@timestamp",
+                                    "name": "indexpattern-datasource-layer-layer_0",
+                                    "type": "index-pattern"
+                                }
+                            ],
+                            "query": {
+                                "esql": "FROM logs-cert_fr.publication-* | WHERE @timestamp \u003e= ?_tstart AND @timestamp \u003c ?_tend | WHERE event.id IS NOT NULL | WHERE cert_fr.type IS NOT NULL | SORT @timestamp DESC | LIMIT 20 | EVAL Type = CASE(cert_fr.type == \"cti\", \"Threat report (CTI)\", \"Weekly bulletin\") | RENAME event.id AS `Reference`, message AS `Title`, @timestamp AS `Published` | KEEP `Reference`, `Title`, `Type`, `Published`"
+                            },
+                            "visualization": {
+                                "columns": [
+                                    {
+                                        "alignment": "left",
+                                        "columnId": "datatable_accessor_row_0",
+                                        "hidden": false,
+                                        "isMetric": false,
+                                        "isTransposed": false,
+                                        "oneClickFilter": false
+                                    },
+                                    {
+                                        "alignment": "left",
+                                        "columnId": "datatable_accessor_metric_0",
+                                        "hidden": false,
+                                        "isMetric": true,
+                                        "isTransposed": false
+                                    },
+                                    {
+                                        "alignment": "left",
+                                        "columnId": "datatable_accessor_metric_1",
+                                        "hidden": false,
+                                        "isMetric": true,
+                                        "isTransposed": false
+                                    },
+                                    {
+                                        "alignment": "left",
+                                        "columnId": "datatable_accessor_metric_2",
+                                        "hidden": false,
+                                        "isMetric": true,
+                                        "isTransposed": false
+                                    }
+                                ],
+                                "layerId": "layer_0",
+                                "layerType": "data"
+                            }
+                        },
+                        "title": "",
+                        "version": 3,
+                        "visualizationType": "lnsDatatable"
+                    },
+                    "description": "The most recent threat reports (CTI) and weekly bulletins published in the selected time range, with reference, title, type and publication date.",
+                    "title": "Latest publications"
+                },
+                "gridData": {
+                    "h": 12,
+                    "i": "tbl-pubs",
+                    "w": 34,
+                    "x": 14,
+                    "y": 37
+                },
+                "panelIndex": "tbl-pubs",
+                "type": "vis"
+            }
+        ],
+        "timeFrom": "now-1y",
+        "timeRestore": true,
+        "timeTo": "now",
+        "title": "[Logs CERT-FR] Overview"
+    },
+    "coreMigrationVersion": "8.8.0",
+    "created_at": "2026-11-04T23:04:00.518Z",
+    "id": "cert_fr-6f3c2a1e-8b47-4d52-9a1c-3e5b7d9f0a12",
+    "references": [
+        {
+            "id": "cert_fr-security-solution-default",
+            "name": "tag-ref-security-solution-default",
+            "type": "tag"
+        }
+    ],
+    "type": "dashboard",
+    "typeMigrationVersion": "10.3.0"
+}

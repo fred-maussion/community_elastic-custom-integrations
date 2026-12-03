@@ -1,0 +1,164 @@
+interval: {{interval}}
+resource.tracer:
+  enabled: {{enable_request_tracer}}
+  filename: "../../logs/cel/http-request-trace-*.ndjson"
+  maxbackups: 5
+{{#if proxy_url}}
+resource.proxy_url: {{proxy_url}}
+{{/if}}
+{{#if ssl}}
+resource.ssl: {{ssl}}
+{{/if}}
+{{#if http_client_timeout}}
+resource.timeout: {{http_client_timeout}}
+{{/if}}
+resource.url: {{url}}
+resource.headers:
+  Accept: application/json
+  User-Agent: elastic-agent-cert_fr
+resource.rate_limit.limit: 10
+resource.rate_limit.burst: 5
+state:
+  batch_size: {{batch_size}}
+  initial_interval: {{initial_interval}}
+# Detail-fetch failure handling (trade-off):
+# - Transient failures (5xx, 429, network errors) return a single-object error: the
+#   cursor is not advanced and the same reference is retried on the next interval.
+# - References the portal will not serve (404, 410, or 200 with a non-JSON
+#   Content-Type, which is how the portal answers unknown references) are retried
+#   too, with a consecutive-failure counter kept in the cursor (cursor.fail = {ref, n}).
+#   A single failure is never skipped, because a portal maintenance page may answer
+#   200 text/html for every reference and must not silently drop a whole batch.
+#   After 3 consecutive failed attempts the reference is skipped: an array-shaped
+#   error event is emitted (the pipeline terminates it, so the failure stays visible
+#   as an error document), the reference is added to cursor.seen and the worklist
+#   moves on. Any successful detail fetch drops cursor.fail, which resets the counter.
+#   A worst-case batch fully hit by such a page therefore costs 3 intervals per
+#   reference before it is skipped.
+redact:
+  fields: ~
+program: |-
+  {
+    "since": state.?cursor.watermark.orValue(
+      (now - duration(state.initial_interval)).format("2006-01-02")
+    ),
+    "seen": state.?cursor.seen.orValue([]),
+    "fail": state.?cursor.fail.orValue({"ref": "", "n": 0}),
+    "work": state.?worklist.orValue([]),
+  }.as(cur,
+    (size(cur.work) == 0) ?
+      state.with(
+        request("GET", state.url.trim_right("/") + "/avis/json/").do_request().as(resp,
+          (resp.StatusCode == 200) ?
+            resp.Body.decode_json().map(i,
+              {
+                "reference": string(i.reference),
+                "date": string(i.last_revision_date).substring(0, 10),
+              }
+            ).filter(i,
+              i.date > cur.since || i.date == cur.since && !(i.reference in cur.seen)
+            ).as(cand,
+              {
+                "events": (size(cand) > 0) ? [{"retry": true}] : [],
+                "worklist": cand,
+                "budget": int(state.batch_size),
+                "want_more": size(cand) > 0,
+              }
+            )
+          :
+            {
+              "events": {
+                "error": {
+                  "code": string(resp.StatusCode),
+                  "id": string(resp.Status),
+                  "message": "GET /avis/json/: " + ((size(resp.Body) != 0 && size(resp.Body) <= 512) ? string(resp.Body) : string(resp.Status)),
+                },
+              },
+              "want_more": false,
+            }
+        )
+      )
+    :
+      cur.work.map(i, i.date).min().as(day,
+        cur.work.filter(i, i.date == day).map(i, i.reference).min().as(ref,
+          state.with(
+            request("GET", state.url.trim_right("/") + "/avis/" + ref + "/json/").do_request().as(resp,
+              (
+                (resp.StatusCode == 200 && resp.Header[?"Content-Type"].orValue([""]).exists(v, v.contains("json"))) ?
+                  "ok"
+                : (resp.StatusCode in [200, 404, 410]) ?
+                  ((cur.fail.ref == ref && int(cur.fail.n) >= 2) ? "skip" : "retry")
+                :
+                  "error"
+              ).as(kind,
+                (kind == "ok" || kind == "skip") ?
+                  {
+                    "events": [
+                      (kind == "ok") ?
+                        dyn({"message": string(resp.Body)})
+                      :
+                        {
+                          "error": {
+                            "code": string(resp.StatusCode),
+                            "id": string(resp.Status),
+                            "message": "GET /avis/" + ref + "/json/: skipping reference after 3 consecutive failed attempts (" + ((resp.StatusCode == 200) ? "response is not JSON" : string(resp.Status)) + ")",
+                          },
+                        },
+                    ],
+                    "cursor": {
+                      "watermark": day,
+                      "seen": ((day == cur.since) ? cur.seen : []) + [ref],
+                    },
+                    "worklist": (int(state.budget) > 1) ?
+                      cur.work.filter(i, i.reference != ref || i.date != day)
+                    :
+                      [],
+                    "budget": int(state.budget) - 1,
+                    "want_more": int(state.budget) > 1 && size(cur.work) > 1,
+                  }
+                : (kind == "retry") ?
+                  {
+                    "events": [{"retry": true}],
+                    "cursor": {
+                      "watermark": cur.since,
+                      "seen": cur.seen,
+                      "fail": {
+                        "ref": ref,
+                        "n": ((cur.fail.ref == ref) ? int(cur.fail.n) : 0) + 1,
+                      },
+                    },
+                    "want_more": false,
+                  }
+                :
+                  {
+                    "events": {
+                      "error": {
+                        "code": string(resp.StatusCode),
+                        "id": string(resp.Status),
+                        "message": "GET /avis/" + ref + "/json/: " + ((size(resp.Body) != 0 &&
+                        size(resp.Body) <= 512) ? string(resp.Body) : string(resp.Status)),
+                      },
+                    },
+                    "want_more": false,
+                  }
+              )
+            )
+          )
+        )
+      )
+  )
+tags:
+{{#if preserve_original_event}}
+  - preserve_original_event
+{{/if}}
+{{#each tags as |tag|}}
+  - {{tag}}
+{{/each}}
+{{#contains "forwarded" tags}}
+publisher_pipeline.disable_host: true
+{{/contains}}
+processors:
+- drop_event.when.equals.retry: true
+{{#if processors}}
+{{processors}}
+{{/if}}

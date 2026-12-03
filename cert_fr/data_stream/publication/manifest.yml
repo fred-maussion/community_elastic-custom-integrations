@@ -1,0 +1,92 @@
+title: "Publications (CTI and ACT)"
+type: logs
+streams:
+  - input: cel
+    title: "CERT-FR threat reports and weekly bulletins"
+    description: |-
+      Collect CERT-FR threat reports (CTI) and weekly news bulletins (ACT) from the public RSS feeds. One event is produced per publication, and again when the feed description of an already collected publication changes.
+    template_path: cel.yml.hbs
+    vars:
+      - name: interval
+        type: text
+        title: Interval
+        description: |-
+          How often the RSS feeds are polled. These publications are low volume and the portal feeds refresh about hourly, so polling faster than hourly yields nothing new. Supported units are `s`, `m` and `h`.
+        required: true
+        show_user: true
+        default: 1h
+      - name: publication_types
+        type: text
+        title: Publication types
+        multi: true
+        description: |-
+          Publication types to collect. Allowed values are `cti` (threat reports, feed `/cti/feed/`) and `actualite` (weekly bulletins, feed `/actualite/feed/`). Other values are ignored.
+        required: true
+        show_user: true
+        default:
+          - cti
+          - actualite
+      - name: http_client_timeout
+        type: text
+        title: HTTP client timeout
+        description: |-
+          Timeout for each HTTP request. The feeds are small, but a generous value is kept for slow links.
+        required: false
+        show_user: false
+        default: 60s
+      - name: proxy_url
+        type: text
+        title: Proxy URL
+        description: |-
+          URL of the proxy to use when connecting to the CERT-FR portal. Example: `http://proxy.example.com:3128`.
+        required: false
+        show_user: false
+      - name: ssl
+        type: yaml
+        title: SSL configuration
+        description: |-
+          SSL configuration options. See [documentation](https://www.elastic.co/guide/en/beats/filebeat/current/configuration-ssl.html#ssl-common-config) for details.
+        required: false
+        show_user: false
+        default: |
+          #certificate_authorities:
+          #  - |
+          #    -----BEGIN CERTIFICATE-----
+          #    MIIDCjCCAfKgAwIBAgITJ706Mu2wJlKckpIvkWxEHvEyijANBgkqhkiG9w0BAQsF
+          #    ADAUMRIwEAYDVQQDDAlsb2NhbGhvc3QwIBcNMTkwNzIyMTkyOTA0WhgPMjExOTA2
+          #    -----END CERTIFICATE-----
+      - name: tags
+        type: text
+        title: Tags
+        multi: true
+        required: true
+        show_user: false
+        default:
+          - forwarded
+          - cert_fr
+      - name: preserve_original_event
+        type: bool
+        title: Preserve original event
+        description: Preserves a raw copy of the original event, added to the field `event.original`.
+        required: true
+        show_user: true
+        default: false
+      - name: enable_request_tracer
+        type: bool
+        title: Enable request tracing
+        description: |-
+          The request tracer logs HTTP requests and responses to the agent's local file-system for debugging configurations. Enabling this request tracing compromises security and should only be used for debugging. See [documentation](https://www.elastic.co/guide/en/beats/filebeat/current/filebeat-input-cel.html#_resource_tracer_filename) for details.
+        required: false
+        show_user: false
+        default: false
+      - name: processors
+        type: yaml
+        title: Processors
+        description: |-
+          Processors are used to reduce the number of fields in the exported event or to enhance the event with metadata. This executes in the agent before the logs are parsed. See [Processors](https://www.elastic.co/guide/en/beats/filebeat/current/filtering-and-enhancing-data.html) for details.
+        required: false
+        show_user: false
+elasticsearch:
+  index_template:
+    mappings:
+      subobjects: false

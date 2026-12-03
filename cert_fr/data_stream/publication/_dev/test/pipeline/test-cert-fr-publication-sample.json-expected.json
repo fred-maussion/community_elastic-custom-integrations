@@ -1,0 +1,381 @@
+{
+    "expected": [
+        {
+            "@timestamp": "2026-10-01T00:00:00.000Z",
+            "cert_fr": {
+                "description": "Rapport synthétique sur le mode opératoire du groupe fictif Example Group. Ce texte est entièrement fictif et sert uniquement aux tests...",
+                "type": "cti",
+                "updated": false
+            },
+            "ecs": {
+                "version": "9.3.0"
+            },
+            "event": {
+                "category": [
+                    "vulnerability"
+                ],
+                "id": "CERTFR-2026-CTI-901",
+                "kind": "event",
+                "original": "<item><title>Le groupe Example Group (rapport synthétique) (01 octobre 2026)</title><link>https://www.cert.cyber.gouv.fr/cti/CERTFR-2026-CTI-901/</link><description>Rapport synthétique sur le mode opératoire du groupe fictif Example Group. Ce texte est entièrement fictif et sert uniquement aux tests...</description><guid isPermaLink=\"true\">https://www.cert.cyber.gouv.fr/cti/CERTFR-2026-CTI-901/</guid><pubDate>Thu, 01 Oct 2026 00:00:00 +0000</pubDate></item>",
+                "provider": "CERT-FR",
+                "reference": "https://www.cert.cyber.gouv.fr/cti/CERTFR-2026-CTI-901/",
+                "start": "2026-10-01T00:00:00.000Z",
+                "type": [
+                    "info"
+                ]
+            },
+            "message": "Le groupe Example Group (rapport synthétique)",
+            "tags": [
+                "preserve_original_event"
+            ],
+            "url": {
+                "domain": "www.cert.cyber.gouv.fr",
+                "path": "/cti/CERTFR-2026-CTI-901/",
+                "scheme": "https"
+            }
+        },
+        {
+            "@timestamp": "2026-10-05T00:00:00.000Z",
+            "cert_fr": {
+                "description": "1 - Rappel des vulnérabilités récentes Example Widget et Example Gateway. Contenu synthétique pour les tests du connecteur...",
+                "type": "actualite",
+                "updated": false
+            },
+            "ecs": {
+                "version": "9.3.0"
+            },
+            "event": {
+                "category": [
+                    "vulnerability"
+                ],
+                "id": "CERTFR-2026-ACT-901",
+                "kind": "event",
+                "original": "<item><title>Bulletin d'actualité CERTFR-2026-ACT-901 (05 octobre 2026)</title><link>https://www.cert.cyber.gouv.fr/actualite/CERTFR-2026-ACT-901/</link><description>1 - Rappel des vulnérabilités récentes Example Widget et Example Gateway. Contenu synthétique pour les tests du connecteur...</description><guid isPermaLink=\"true\">https://www.cert.cyber.gouv.fr/actualite/CERTFR-2026-ACT-901/</guid><pubDate>Mon, 05 Oct 2026 00:00:00 +0000</pubDate></item>",
+                "provider": "CERT-FR",
+                "reference": "https://www.cert.cyber.gouv.fr/actualite/CERTFR-2026-ACT-901/",
+                "start": "2026-10-05T00:00:00.000Z",
+                "type": [
+                    "info"
+                ]
+            },
+            "message": "Bulletin d'actualité CERTFR-2026-ACT-901",
+            "tags": [
+                "preserve_original_event"
+            ],
+            "url": {
+                "domain": "www.cert.cyber.gouv.fr",
+                "path": "/actualite/CERTFR-2026-ACT-901/",
+                "scheme": "https"
+            }
+        },
+        {
+            "@timestamp": "2026-10-08T00:00:00.000Z",
+            "cert_fr": {
+                "description": "Ajout d'une annexe sur les indicateurs de compromission fictifs. Évaluation fictive de la menace visant le secteur Example Sector...",
+                "type": "cti",
+                "update_date": "2026-10-20T00:00:00.000Z",
+                "updated": true
+            },
+            "ecs": {
+                "version": "9.3.0"
+            },
+            "event": {
+                "category": [
+                    "vulnerability"
+                ],
+                "id": "CERTFR-2026-CTI-902",
+                "kind": "event",
+                "original": "<item><title>Menace informatique contre le secteur Example Sector (08 octobre 2026)</title><link>https://www.cert.cyber.gouv.fr/cti/CERTFR-2026-CTI-902/</link><description>\\[Mise à jour du 20 octobre 2026\\] Ajout d'une annexe sur les indicateurs de compromission fictifs. Évaluation fictive de la menace visant le secteur Example Sector...</description><guid isPermaLink=\"true\">https://www.cert.cyber.gouv.fr/cti/CERTFR-2026-CTI-902/</guid><pubDate>Thu, 08 Oct 2026 00:00:00 +0000</pubDate></item>",
+                "provider": "CERT-FR",
+                "reference": "https://www.cert.cyber.gouv.fr/cti/CERTFR-2026-CTI-902/",
+                "start": "2026-10-08T00:00:00.000Z",
+                "type": [
+                    "info"
+                ]
+            },
+            "message": "Menace informatique contre le secteur Example Sector",
+            "tags": [
+                "preserve_original_event"
+            ],
+            "url": {
+                "domain": "www.cert.cyber.gouv.fr",
+                "path": "/cti/CERTFR-2026-CTI-902/",
+                "scheme": "https"
+            }
+        },
+        {
+            "@timestamp": "2026-10-15T00:00:00.000Z",
+            "cert_fr": {
+                "description": "Analyse fictive du rançongiciel Example Locker et de ses variantes. Contenu synthétique pour les tests du connecteur...",
+                "type": "cti",
+                "updated": false
+            },
+            "ecs": {
+                "version": "9.3.0"
+            },
+            "event": {
+                "category": [
+                    "vulnerability"
+                ],
+                "id": "CERTFR-2026-CTI-903",
+                "kind": "event",
+                "original": "<item><title>Rançongiciel Example Locker</title><link>https://www.cert.cyber.gouv.fr/cti/CERTFR-2026-CTI-903/</link><description>Analyse fictive du rançongiciel Example Locker et de ses variantes. Contenu synthétique pour les tests du connecteur...</description><guid isPermaLink=\"true\">https://www.cert.cyber.gouv.fr/cti/CERTFR-2026-CTI-903/</guid><pubDate>Thu, 15 Oct 2026 00:00:00 +0000</pubDate></item>",
+                "provider": "CERT-FR",
+                "reference": "https://www.cert.cyber.gouv.fr/cti/CERTFR-2026-CTI-903/",
+                "start": "2026-10-15T00:00:00.000Z",
+                "type": [
+                    "info"
+                ]
+            },
+            "message": "Rançongiciel Example Locker",
+            "tags": [
+                "preserve_original_event"
+            ],
+            "url": {
+                "domain": "www.cert.cyber.gouv.fr",
+                "path": "/cti/CERTFR-2026-CTI-903/",
+                "scheme": "https"
+            }
+        },
+        {
+            "@timestamp": "2026-10-12T00:00:00.000Z",
+            "cert_fr": {
+                "description": "1 - Vulnérabilités dans Example_Mail *Server* (CVE-2026-0101) & Example <Gateway> - accès à l'API #1...",
+                "type": "actualite",
+                "update_date": "2026-08-03T00:00:00.000Z",
+                "updated": true
+            },
+            "ecs": {
+                "version": "9.3.0"
+            },
+            "event": {
+                "category": [
+                    "vulnerability"
+                ],
+                "id": "CERTFR-2026-ACT-902",
+                "kind": "event",
+                "original": "<item><title>Bulletin d&amp;actualité &lt;critique&gt; &quot;Example&quot; (1er décembre 2026)</title><link>https://www.cert.cyber.gouv.fr/actualite/CERTFR-2026-ACT-902/</link><description>\\[Mise à jour du 3 août 2026\\] 1 - Vulnérabilités dans Example\\_Mail \\*Server\\* \\(CVE-2026-0101\\) &amp; Example &lt;Gateway&gt; \\- accès à l'API \\#1...</description><guid isPermaLink=\"true\">https://www.cert.cyber.gouv.fr/actualite/CERTFR-2026-ACT-902/</guid><pubDate>Mon, 12 Oct 2026 00:00:00 +0000</pubDate></item>",
+                "provider": "CERT-FR",
+                "reference": "https://www.cert.cyber.gouv.fr/actualite/CERTFR-2026-ACT-902/",
+                "start": "2026-10-12T00:00:00.000Z",
+                "type": [
+                    "info"
+                ]
+            },
+            "message": "Bulletin d&actualité <critique> \"Example\"",
+            "tags": [
+                "preserve_original_event"
+            ],
+            "url": {
+                "domain": "www.cert.cyber.gouv.fr",
+                "path": "/actualite/CERTFR-2026-ACT-902/",
+                "scheme": "https"
+            }
+        },
+        {
+            "@timestamp": "2026-10-22T00:00:00.000Z",
+            "cert_fr": {
+                "description": "Synthèse fictive d'une campagne d'attaques nommée Example Campaign. Contenu synthétique pour les tests du connecteur...",
+                "type": "cti",
+                "updated": false
+            },
+            "ecs": {
+                "version": "9.3.0"
+            },
+            "event": {
+                "category": [
+                    "vulnerability"
+                ],
+                "id": "CERTFR-2026-CTI-904",
+                "kind": "event",
+                "original": "<item><title>Campagne Example Campaign (22 octobre 2026)</title><link>https://www.cert.cyber.gouv.fr/cti/CERTFR-2026-CTI-904/</link><description>Synthèse fictive d'une campagne d'attaques nommée Example Campaign. Contenu synthétique pour les tests du connecteur...</description><guid isPermaLink=\"true\">https://www.cert.cyber.gouv.fr/cti/CERTFR-2026-CTI-904/</guid><pubDate>Thu, 22 Oct 2026 00:00:00 +0000</pubDate></item>",
+                "provider": "CERT-FR",
+                "reference": "https://www.cert.cyber.gouv.fr/cti/CERTFR-2026-CTI-904/",
+                "start": "2026-10-22T00:00:00.000Z",
+                "type": [
+                    "info"
+                ]
+            },
+            "message": "Campagne Example Campaign",
+            "tags": [
+                "preserve_original_event"
+            ],
+            "url": {
+                "domain": "www.cert.cyber.gouv.fr",
+                "path": "/cti/CERTFR-2026-CTI-904/",
+                "scheme": "https"
+            }
+        },
+        {
+            "@timestamp": "2026-10-22T00:00:00.000Z",
+            "cert_fr": {
+                "description": "Description fictive.",
+                "type": "cti",
+                "updated": false
+            },
+            "ecs": {
+                "version": "9.3.0"
+            },
+            "event": {
+                "category": [
+                    "vulnerability"
+                ],
+                "id": "CERTFR-2026-CTI-910",
+                "kind": "event",
+                "original": "<item><title>Rapport avec type de flux inconnu (22 octobre 2026)</title><link>https://www.cert.cyber.gouv.fr/cti/CERTFR-2026-CTI-910/</link><description>Description fictive.</description><guid isPermaLink=\"true\">https://www.cert.cyber.gouv.fr/cti/CERTFR-2026-CTI-910/</guid><pubDate>Thu, 22 Oct 2026 00:00:00 +0000</pubDate></item>",
+                "provider": "CERT-FR",
+                "reference": "https://www.cert.cyber.gouv.fr/cti/CERTFR-2026-CTI-910/",
+                "start": "2026-10-22T00:00:00.000Z",
+                "type": [
+                    "info"
+                ]
+            },
+            "message": "Rapport avec type de flux inconnu",
+            "tags": [
+                "preserve_original_event"
+            ],
+            "url": {
+                "domain": "www.cert.cyber.gouv.fr",
+                "path": "/cti/CERTFR-2026-CTI-910/",
+                "scheme": "https"
+            }
+        },
+        {
+            "@timestamp": "2026-10-22T00:00:00.000Z",
+            "cert_fr": {
+                "description": "Description fictive.",
+                "type": "actualite",
+                "updated": false
+            },
+            "ecs": {
+                "version": "9.3.0"
+            },
+            "event": {
+                "category": [
+                    "vulnerability"
+                ],
+                "id": "CERTFR-2026-ACT-910",
+                "kind": "event",
+                "original": "<item><title>Rapport sans type de flux (23 octobre 2026)</title><link>https://www.cert.cyber.gouv.fr/actualite/CERTFR-2026-ACT-910/</link><description>Description fictive.</description><guid isPermaLink=\"true\">https://www.cert.cyber.gouv.fr/actualite/CERTFR-2026-ACT-910/</guid><pubDate>Thu, 22 Oct 2026 00:00:00 +0000</pubDate></item>",
+                "provider": "CERT-FR",
+                "reference": "https://www.cert.cyber.gouv.fr/actualite/CERTFR-2026-ACT-910/",
+                "start": "2026-10-22T00:00:00.000Z",
+                "type": [
+                    "info"
+                ]
+            },
+            "message": "Rapport sans type de flux",
+            "tags": [
+                "preserve_original_event"
+            ],
+            "url": {
+                "domain": "www.cert.cyber.gouv.fr",
+                "path": "/actualite/CERTFR-2026-ACT-910/",
+                "scheme": "https"
+            }
+        },
+        {
+            "@timestamp": "2026-10-22T00:00:00.000Z",
+            "cert_fr": {
+                "description": "Description fictive.",
+                "type": "cti",
+                "updated": false
+            },
+            "ecs": {
+                "version": "9.3.0"
+            },
+            "event": {
+                "category": [
+                    "vulnerability"
+                ],
+                "id": "CERTFR-2026-CTI-911",
+                "kind": "event",
+                "original": "<item><title>Rapport sans suffixe de date</title><link>https://www.cert.cyber.gouv.fr/cti/CERTFR-2026-CTI-911/</link><description>Description fictive.</description><guid isPermaLink=\"true\">https://www.cert.cyber.gouv.fr/cti/CERTFR-2026-CTI-911/</guid><pubDate>Thu, 22 Oct 2026 00:00:00 +0000</pubDate></item>",
+                "provider": "CERT-FR",
+                "reference": "https://www.cert.cyber.gouv.fr/cti/CERTFR-2026-CTI-911/",
+                "start": "2026-10-22T00:00:00.000Z",
+                "type": [
+                    "info"
+                ]
+            },
+            "message": "Rapport sans suffixe de date",
+            "tags": [
+                "preserve_original_event"
+            ],
+            "url": {
+                "domain": "www.cert.cyber.gouv.fr",
+                "path": "/cti/CERTFR-2026-CTI-911/",
+                "scheme": "https"
+            }
+        },
+        {
+            "@timestamp": "2026-10-22T00:00:00.000Z",
+            "cert_fr": {
+                "description": "Texte CDATA fictif.",
+                "type": "cti",
+                "update_date": "2026-11-05T00:00:00.000Z",
+                "updated": true
+            },
+            "ecs": {
+                "version": "9.3.0"
+            },
+            "event": {
+                "category": [
+                    "vulnerability"
+                ],
+                "id": "CERTFR-2026-CTI-912",
+                "kind": "event",
+                "original": "<item><title><![CDATA[Rapport CDATA (Example) (3 novembre 2026)]]></title><link>https://www.cert.cyber.gouv.fr/cti/CERTFR-2026-CTI-912/</link><description><![CDATA[\\[Mise à jour du 5 novembre 2026\\] Texte CDATA fictif.]]></description><guid isPermaLink=\"true\">https://www.cert.cyber.gouv.fr/cti/CERTFR-2026-CTI-912/</guid><pubDate>Thu, 22 Oct 2026 00:00:00 +0000</pubDate></item>",
+                "provider": "CERT-FR",
+                "reference": "https://www.cert.cyber.gouv.fr/cti/CERTFR-2026-CTI-912/",
+                "start": "2026-10-22T00:00:00.000Z",
+                "type": [
+                    "info"
+                ]
+            },
+            "message": "Rapport CDATA (Example)",
+            "tags": [
+                "preserve_original_event"
+            ],
+            "url": {
+                "domain": "www.cert.cyber.gouv.fr",
+                "path": "/cti/CERTFR-2026-CTI-912/",
+                "scheme": "https"
+            }
+        },
+        {
+            "@timestamp": "2026-11-04T00:00:00.000Z",
+            "cert_fr": {
+                "description": "Première ligne fictive.\nDeuxième ligne fictive.",
+                "type": "cti",
+                "updated": false
+            },
+            "ecs": {
+                "version": "9.3.0"
+            },
+            "event": {
+                "category": [
+                    "vulnerability"
+                ],
+                "id": "CERTFR-2026-CTI-913",
+                "kind": "event",
+                "original": "<item>\n  <title>Rapport multiligne (4 novembre 2026)</title>\n  <link>https://www.cert.cyber.gouv.fr/cti/CERTFR-2026-CTI-913/</link>\n  <description>Première ligne fictive.\nDeuxième ligne fictive.</description>\n  <guid isPermaLink=\"true\">https://www.cert.cyber.gouv.fr/cti/CERTFR-2026-CTI-913/</guid>\n  <pubDate>Wed, 4 Nov 2026 00:00:00 +0000</pubDate>\n</item>",
+                "provider": "CERT-FR",
+                "reference": "https://www.cert.cyber.gouv.fr/cti/CERTFR-2026-CTI-913/",
+                "start": "2026-11-04T00:00:00.000Z",
+                "type": [
+                    "info"
+                ]
+            },
+            "message": "Rapport multiligne",
+            "tags": [
+                "preserve_original_event"
+            ],
+            "url": {
+                "domain": "www.cert.cyber.gouv.fr",
+                "path": "/cti/CERTFR-2026-CTI-913/",
+                "scheme": "https"
+            }
+        }
+    ]
+}

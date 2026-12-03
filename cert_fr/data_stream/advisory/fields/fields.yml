@@ -1,0 +1,60 @@
+- name: cert_fr
+  type: group
+  fields:
+    - name: risks
+      type: keyword
+      description: Risk categories (closed French vocabulary) listed by CERT-FR for the advisory.
+    - name: scada
+      type: boolean
+      description: Whether at least one affected vendor is flagged as SCADA/industrial control by CERT-FR.
+    - name: affected_systems
+      type: group
+      fields:
+        - name: description
+          type: text
+          description: Free-text description of the affected system, including version ranges.
+        - name: product.name
+          type: keyword
+          description: Affected product name. The `N/A` null sentinel of the source is dropped by the pipeline.
+        - name: vendor.name
+          type: keyword
+          description: Affected product vendor name.
+        - name: vendor.scada
+          type: boolean
+          description: Whether the vendor is flagged as SCADA by CERT-FR.
+    - name: affected_systems_content
+      type: text
+      description: Additional affected systems information (HTML or plain text).
+    - name: content
+      type: text
+      description: Advisory body in Markdown (solutions, workarounds).
+    - name: links
+      type: group
+      fields:
+        - name: title
+          type: keyword
+          description: Title of a related link.
+        - name: url
+          type: keyword
+          description: URL of a related link. Can be relative to the CERT-FR portal.
+    - name: revisions
+      type: group
+      fields:
+        - name: description
+          type: text
+          description: Free-text description of the revision.
+        - name: date
+          type: date
+          description: Revision date (day granularity; the source has no time zone, UTC is assumed).
+    - name: vendor_advisories
+      type: group
+      fields:
+        - name: published_at
+          type: date
+          description: Publication date of the vendor advisory (day granularity).
+        - name: title
+          type: keyword
+          description: Title of the vendor advisory.
+        - name: url
+          type: keyword
+          description: URL of the vendor advisory. Can be relative to the CERT-FR portal.

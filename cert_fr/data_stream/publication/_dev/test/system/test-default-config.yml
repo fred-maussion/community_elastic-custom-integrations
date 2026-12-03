@@ -1,0 +1,11 @@
+wait_for_data_timeout: 1m
+input: cel
+service: cert_fr_publication
+vars:
+  url: http://{{Hostname}}:{{Port}}
+data_stream:
+  vars:
+    interval: 2s
+    preserve_original_event: true
+assert:
+  hit_count: 9

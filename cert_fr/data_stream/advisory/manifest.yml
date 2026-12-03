@@ -1,0 +1,97 @@
+title: "Security advisories (AVI)"
+type: logs
+streams:
+  - input: cel
+    title: "CERT-FR security advisories"
+    description: |-
+      Collect CERT-FR security advisories (AVI) from the public JSON API. One event is produced per advisory revision.
+    template_path: cel.yml.hbs
+    vars:
+      - name: interval
+        type: text
+        title: Interval
+        description: |-
+          How often the advisory index is polled. The portal refreshes about hourly, so polling faster yields nothing new. Supported units are `s`, `m` and `h`.
+        required: true
+        show_user: true
+        default: 1h
+      - name: initial_interval
+        type: text
+        title: Initial interval
+        description: |-
+          How far back, based on the advisory last revision date, to collect on the first run (for example `720h`). The portal only exposes dates, so the lookback has day granularity. Supported units are `s`, `m` and `h`.
+        required: true
+        show_user: true
+        default: 720h
+      - name: batch_size
+        type: integer
+        title: Batch size
+        description: |-
+          Maximum number of advisories fetched per polling cycle. Remaining advisories are collected on the following cycles, oldest first, so the first run stays polite to the portal.
+        required: true
+        show_user: true
+        default: 50
+      - name: http_client_timeout
+        type: text
+        title: HTTP client timeout
+        description: |-
+          Timeout for each HTTP request. The advisory index is about 3.7 MB, so keep a generous value.
+        required: false
+        show_user: false
+        default: 60s
+      - name: proxy_url
+        type: text
+        title: Proxy URL
+        description: |-
+          URL of the proxy to use when connecting to the CERT-FR portal. Example: `http://proxy.example.com:3128`.
+        required: false
+        show_user: false
+      - name: ssl
+        type: yaml
+        title: SSL configuration
+        description: |-
+          SSL configuration options. See [documentation](https://www.elastic.co/guide/en/beats/filebeat/current/configuration-ssl.html#ssl-common-config) for details.
+        required: false
+        show_user: false
+        default: |
+          #certificate_authorities:
+          #  - |
+          #    -----BEGIN CERTIFICATE-----
+          #    MIIDCjCCAfKgAwIBAgITJ706Mu2wJlKckpIvkWxEHvEyijANBgkqhkiG9w0BAQsF
+          #    ADAUMRIwEAYDVQQDDAlsb2NhbGhvc3QwIBcNMTkwNzIyMTkyOTA0WhgPMjExOTA2
+          #    -----END CERTIFICATE-----
+      - name: tags
+        type: text
+        title: Tags
+        multi: true
+        required: true
+        show_user: false
+        default:
+          - forwarded
+          - cert_fr
+      - name: preserve_original_event
+        type: bool
+        title: Preserve original event
+        description: Preserves a raw copy of the original event, added to the field `event.original`.
+        required: true
+        show_user: true
+        default: false
+      - name: enable_request_tracer
+        type: bool
+        title: Enable request tracing
+        description: |-
+          The request tracer logs HTTP requests and responses to the agent's local file-system for debugging configurations. Enabling this request tracing compromises security and should only be used for debugging. See [documentation](https://www.elastic.co/guide/en/beats/filebeat/current/filebeat-input-cel.html#_resource_tracer_filename) for details.
+        required: false
+        show_user: false
+        default: false
+      - name: processors
+        type: yaml
+        title: Processors
+        description: |-
+          Processors are used to reduce the number of fields in the exported event or to enhance the event with metadata. This executes in the agent before the logs are parsed. See [Processors](https://www.elastic.co/guide/en/beats/filebeat/current/filtering-and-enhancing-data.html) for details.
+        required: false
+        show_user: false
+elasticsearch:
+  index_template:
+    mappings:
+      subobjects: false

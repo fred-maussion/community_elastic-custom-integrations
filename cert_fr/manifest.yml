@@ -1,0 +1,40 @@
+format_version: "3.4.2"
+name: cert_fr
+title: "CERT-FR"
+version: 1.0.0
+source:
+  license: "Apache-2.0"
+description: "Collect security advisories, alerts, threat reports and weekly bulletins published by CERT-FR (ANSSI) through its public JSON API and RSS feeds."
+type: integration
+categories:
+  - security
+  - threat_intel
+conditions:
+  kibana:
+    version: "^9.5.0"
+  elastic:
+    subscription: "basic"
+icons:
+  - src: /img/cert-fr-logo.svg
+    title: CERT-FR logo
+    size: 32x32
+    type: image/svg+xml
+policy_templates:
+  - name: cert_fr
+    title: CERT-FR
+    description: Collect publications from the CERT-FR portal
+    inputs:
+      - type: cel
+        title: Collect CERT-FR publications via API and RSS
+        description: Collecting advisories, alerts, threat reports and bulletins from the public CERT-FR portal (no authentication required).
+        vars:
+          - name: url
+            type: url
+            title: CERT-FR base URL
+            description: Base URL of the CERT-FR portal. The legacy www.cert.ssi.gouv.fr host only redirects to this one.
+            default: https://www.cert.cyber.gouv.fr
+            show_user: true
+            required: true
+owner:
+  github: fred-maussion/community_elastic-custom-integrations
+  type: community
