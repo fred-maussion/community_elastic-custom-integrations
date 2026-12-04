@@ -1,0 +1,6 @@
+fields:
+  tags:
+    - preserve_original_event
+  data_stream.type: logs
+  data_stream.dataset: cloudflare_zero_wire.briefing
+  data_stream.namespace: ep

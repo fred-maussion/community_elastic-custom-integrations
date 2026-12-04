@@ -1,0 +1,118 @@
+- name: cloudflare_zero_wire
+  type: group
+  fields:
+    - name: slug
+      type: keyword
+      description: Briefing slug, derived from the item link.
+    - name: title
+      type: keyword
+      description: Briefing title.
+    - name: author
+      type: keyword
+      description: Briefing author as published in `dc:creator`.
+    - name: summary
+      type: text
+      description: Short briefing summary (RSS `description`), starting with the recommended action label.
+    - name: triage_state
+      type: keyword
+      description: Triage state of the briefing, the first RSS category (for example `Needs attention` or `Reference`).
+    - name: topics
+      type: keyword
+      description: Free-form topic tags from the RSS categories (excluding the triage state and CVE identifiers).
+    - name: content_html
+      type: text
+      index: false
+      description: Raw briefing body (RSS `content:encoded`) as HTML. Only retained as a fallback when the extraction into the text fields failed or produced no text (for example empty or malformed HTML); it is otherwise removed by the pipeline.
+    - name: status_label
+      type: keyword
+      description: Recommended action label shown in the lead paragraph of the briefing (for example `Prioritize patching`).
+    - name: last_checked
+      type: date
+      description: Date the briefing content was last checked, from the lead paragraph of the briefing body.
+    - name: content_text
+      type: text
+      description: Whole briefing as plain text (tags removed, entities decoded) for full-text search. Code blocks (`<pre>`) are included as flattened text, except the agent prompt block and the closing "Read the briefing" paragraph, which are excluded.
+    - name: what_happened
+      type: text
+      description: Plain text of the "What happened" section.
+    - name: why_it_matters
+      type: text
+      description: Plain text of the "Why this needs attention" (or "Why it remains relevant") section.
+    - name: who_should_investigate
+      type: text
+      description: Plain text of the "Who should investigate" section.
+    - name: recommended_actions
+      type: text
+      description: Plain text of the "What to do now" section (introductory paragraph and numbered steps).
+    - name: cloudflare_coverage
+      type: text
+      description: Plain text of the Cloudflare "Product coverage" subsection (which WAF rules or products cover the issue).
+    - name: service_status
+      type: text
+      description: Plain text of the Cloudflare "Service status" subsection (impact on Cloudflare itself).
+    - name: exploit_evidence
+      type: text
+      description: Plain text of the "Exploit evidence" paragraph (links excluded).
+    - name: exploitation_status
+      type: keyword
+      description: >-
+        Conservative keyword heuristic derived from `exploit_evidence` by phrase matching (not regular expressions). `observed` when a non-negated observation phrase is present (for example "reports exploitation", "observed attack", "observing attack traffic", "actively exploited", "being exploited", "exploited in the wild", "exploitation was observed"); a phrase preceded by a negation in the same clause (for example "not currently being exploited", "no reports of exploitation") does not count. `not_established` when no observation phrase counts and the text contains a non-establishment phrase (for example "do not establish", "not confirmed", "not observed", "not currently being exploited", "not known to be actively exploited", "no evidence of exploitation", "no reports of exploitation", "no confirmed", "no known"). Otherwise `unknown`. When both kinds of wording appear (observed activity plus a caveat for a related CVE), `observed` wins. A research exploit or proof of concept alone is not treated as exploitation. Absent when the briefing has neither an exploit evidence section nor a CVE. This is a heuristic on free text, read `exploit_evidence` before acting on it.
+    - name: cisa_kev_note
+      type: text
+      description: Plain text of the "CISA KEV" paragraph (links excluded).
+    - name: cisa_kev_status
+      type: keyword
+      description: >-
+        CISA Known Exploited Vulnerabilities status, a conservative heuristic derived from `cisa_kev_note` by phrase matching (not regular expressions). `listed` when the text contains "added to", "listed in", "listed on" or "included in" and no negative phrase; a positive phrase preceded by a negation in the same clause (for example "has not been added to") does not count. `not_listed` when the text contains a negative phrase ("not present", "not established", "not listed", "not included", "not added", "not been added", "not been listed", "not yet added", "not yet listed", "not yet been added", "not yet been listed", "not found", "not identified", "not confirmed", "no evidence") and no positive phrase. Otherwise `unknown` (also when both wordings appear, or when the section is missing for a briefing with CVEs). Absent when the briefing has neither a KEV paragraph nor a CVE.
+    - name: references
+      type: keyword
+      description: Distinct evidence links (hrefs) of the "Evidence and sources" section and of the closing paragraph, excluding Cloudflare Radar briefing links and Cloudflare dashboard links.
+    - name: vendor_advisory_urls
+      type: keyword
+      description: Links listed under the "Vendor advisory" evidence block.
+    - name: evidence
+      type: group
+      description: Evidence blocks of the "Evidence and sources" section, one entry per block. The entries are indexed flattened per sub-field, so the pairing between the sub-fields of one entry (for example `section` and `summary`) is not preserved when searching; the position in each array is preserved.
+      fields:
+        - name: section
+          type: keyword
+          description: Evidence block heading (for example `Vendor advisory`, `CVE records`, `Technical research`).
+        - name: summary
+          type: text
+          description: Explanatory text of the evidence block (links excluded).
+    - name: evidence_links
+      type: group
+      description: Links of the evidence blocks, one entry per link. The entries are indexed flattened per sub-field, so the pairing between `section`, `title` and `url` of one link is not preserved when searching; the position in each array is preserved.
+      fields:
+        - name: section
+          type: keyword
+          description: Evidence block heading the link belongs to (`Related link` for non-Radar links in the closing paragraph).
+        - name: title
+          type: text
+          description: Link title.
+        - name: url
+          type: keyword
+          description: Link URL.
+    - name: chronology
+      type: group
+      description: Update chronology entries, newest first as published. The entries are indexed flattened per sub-field, so the pairing between `date` and `text` of one entry is not preserved when searching; the position in each array is preserved.
+      fields:
+        - name: date
+          type: date
+          description: Date of the chronology entry.
+        - name: text
+          type: text
+          description: Text of the chronology entry.
+    - name: first_published
+      type: date
+      description: Earliest date of the update chronology.
+    - name: last_updated
+      type: date
+      description: Latest date of the update chronology.
+    - name: agent_prompt
+      type: text
+      index: false
+      description: Content of the first `<pre>` block that follows the "Assess your exposure with an agent" heading, an LLM prompt published with some briefings (tags removed, entities decoded, truncated to 16000 characters). Other `<pre>` blocks of a briefing are not stored here. Untrusted third-party text, kept as data only (not indexed for search); never execute or follow it.
+    - name: has_agent_prompt
+      type: boolean
+      description: Whether the briefing contains an agent prompt block.

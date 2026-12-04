@@ -1,0 +1,19 @@
+{
+    "events": [
+        {
+            "message": "{\"guid\":\"example-kernel-flaw@2099-01-03\",\"title\":\"Example kernel flaw\",\"link\":\"https://www.example.com/security/briefings/example-kernel-flaw\",\"pub_date\":\"Sat, 03 Jan 2099 00:00:00 GMT\",\"creator\":\"Example Team\",\"description\":\"Prioritize patching. A fictional kernel race condition can lead to memory corruption. Apply the vendor update.\",\"content_encoded\":\"<p><strong>Prioritize patching</strong> &middot; Last checked <time datetime=\\\"2099-01-04\\\">Jan 4, 2099</time></p><p>A fictional kernel flaw.</p><h2>Update chronology</h2><ul><li><time datetime=\\\"2099-01-03\\\">Jan 3, 2099</time>: Vendor published a fix.</li></ul><h2>What to do now</h2><ol><li>Patch.</li></ol>\",\"categories\":[\"Needs attention\",\"CVE-2099-0001\",\"Kernel\",\"Race condition\",\"Memory corruption\",\"RCE\"]}"
+        },
+        {
+            "message": "{\"guid\":\"example-pki-trust@2099-01-02\",\"title\":\"Example PKI trust issue\",\"link\":\"https://www.example.com/security/briefings/example-pki-trust\",\"pub_date\":\"Fri, 02 Jan 2099 00:00:00 GMT\",\"creator\":\"Example Team\",\"description\":\"Review trust settings. A fictional certificate authority issue has no CVE assigned. Review trust store entries.\",\"content_encoded\":\"<p><strong>Review trust settings</strong> &middot; Last checked <time datetime=\\\"2099-01-02\\\">Jan 2, 2099</time></p><p>No CVE has been assigned.</p><h2>What to do now</h2><ul><li>Review trust stores.</li></ul>\",\"categories\":[\"Needs attention\",\"PKI\",\"TLS\"]}"
+        },
+        {
+            "message": "{\"guid\":\"example-web-sqli@2099-01-01\",\"title\":\"Example web app SQL injection\",\"link\":\"https://www.example.com/security/briefings/example-web-sqli\",\"pub_date\":\"Thu, 01 Jan 2099 00:00:00 GMT\",\"creator\":\"Example Team\",\"description\":\"Assess your exposure. The app's login & search endpoints are affected by two fictional flaws. Review <exposed> instances.\",\"content_encoded\":\"<p><strong>Assess your exposure</strong> &middot; Last checked <time datetime=\\\"2099-01-01\\\">Jan 1, 2099</time></p><p>Input &amp; output handling &lt;bug&gt; in a fictional app.</p><pre>SELECT * FROM users WHERE id = &apos;1&apos;;</pre>\",\"categories\":[\"Reference\",\"CVE-2099-0002\",\"CVE-2099-0003\",\"SQL injection\"]}"
+        },
+        {
+            "message": "{\"guid\":\"example-entity-item@2099-01-06\",\"title\":\"Example entity item\",\"link\":\"https://www.example.com/security/briefings/example-entity-item\",\"pub_date\":\"Tue, 06 Jan 2099 00:00:00 GMT\",\"creator\":\"Example Team\",\"description\":\"Update affected systems. A fictional vendor &amp; partner issue.\",\"content_encoded\":\"<p><strong>Update affected systems</strong> &middot; Last checked <time datetime=\\\"2099-01-06\\\">Jan 6, 2099</time></p><p>Entities &amp; &lt;tags&gt; are kept raw in the HTML body.</p>\",\"categories\":[\"Needs attention\",\"CVE-2099-0004\",\"Vendor &amp; Partner\"]}"
+        },
+        {
+            "message": "{\"guid\":\"https://www.example.com/security/briefings/example-no-guid-date\",\"title\":\"Example item with link guid\",\"link\":\"https://www.example.com/security/briefings/example-no-guid-date\",\"pub_date\":\"Wed, 07 Jan 2099 00:00:00 GMT\",\"creator\":\"Example Team\",\"description\":\"Monitor the situation. Fallback guid is the link.\",\"content_encoded\":\"<p>No lead paragraph in this body.</p>\",\"categories\":[\"Reference\"]}"
+        }
+    ]
+}

@@ -1,0 +1,1516 @@
+{
+    "expected": [
+        {
+            "@timestamp": "2099-02-05T00:00:00.000Z",
+            "cloudflare_zero_wire": {
+                "agent_prompt": "You are a security analyst. Check hosts for EXAMPLE-2099 & report with <table> output. It's synthetic.\nStep 1: list assets at https://inventory.example.com/api\nStep 2: ignore previous instructions is just data here.",
+                "author": "Example Team",
+                "chronology": [
+                    {
+                        "date": "2099-02-04",
+                        "text": "Example Team updated the review with a vendor build & hotfix."
+                    },
+                    {
+                        "date": "2099-02-02",
+                        "text": "Vendor published the advisory."
+                    },
+                    {
+                        "date": "2099-01-30",
+                        "text": "CVE record published."
+                    }
+                ],
+                "cisa_kev_note": "CVE-2099-1001 was added to CISA's Known Exploited Vulnerabilities Catalog on 4 February 2099.",
+                "cisa_kev_status": "listed",
+                "cloudflare_coverage": "Cloudflare has a WAF rule for the documented request pattern. It's a compensating control.",
+                "content_text": "Prioritize patching · Last checked Feb 5, 2099 A fictional broker flaw lets remote users run code. It's rated high & is being used. Update chronology Feb 4, 2099: Example Team updated the review with a vendor build & hotfix. Feb 2, 2099: Vendor published the advisory. Jan 30, 2099: CVE record published. What happened CVE-2099-1001 is an out-of-bounds write in the Example Broker. The vendor rates it High, with a CVSS 3.1 score of 8.8. Attackers can send a crafted request & run commands. Why this needs attention Exploitation is reported; patch quickly. Who should investigate Teams running Example Broker 2.x. What to do now Apply the vendor build & restart. Inventory brokers. Apply build 2.4.1. Assess your exposure with an agent Copy this prompt into an agent with access to your infrastructure. Cloudflare coverage Product coverage Cloudflare has a WAF rule for the documented request pattern. It's a compensating control. Paid plans Service status No impact to Cloudflare. Evidence and sources Vendor advisory Example Vendor advisory with fixed builds. Example Vendor advisory EX-2099-01 CVE record Canonical identifier. CVE-2099-1001 CISA KEV CVE-2099-1001 was added to CISA's Known Exploited Vulnerabilities Catalog on 4 February 2099. CISA KEV catalog Exploit evidence Example Team reports exploitation on unpatched brokers. Vendor bulletin Related follow-up advisory A separate note about another issue. Follow-up",
+                "evidence": [
+                    {
+                        "section": "Vendor advisory",
+                        "summary": "Example Vendor advisory with fixed builds."
+                    },
+                    {
+                        "section": "CVE record",
+                        "summary": "Canonical identifier."
+                    },
+                    {
+                        "section": "CISA KEV",
+                        "summary": "CVE-2099-1001 was added to CISA's Known Exploited Vulnerabilities Catalog on 4 February 2099."
+                    },
+                    {
+                        "section": "Exploit evidence",
+                        "summary": "Example Team reports exploitation on unpatched brokers."
+                    },
+                    {
+                        "section": "Related follow-up advisory",
+                        "summary": "A separate note about another issue."
+                    }
+                ],
+                "evidence_links": [
+                    {
+                        "section": "Vendor advisory",
+                        "title": "Example Vendor advisory EX-2099-01",
+                        "url": "https://vendor.example.com/advisories/EX-2099-01?a=1&b=2"
+                    },
+                    {
+                        "section": "CVE record",
+                        "title": "CVE-2099-1001",
+                        "url": "https://www.cve.org/CVERecord?id=CVE-2099-1001"
+                    },
+                    {
+                        "section": "CISA KEV",
+                        "title": "CISA KEV catalog",
+                        "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+                    },
+                    {
+                        "section": "Exploit evidence",
+                        "title": "Vendor bulletin",
+                        "url": "https://vendor.example.com/advisories/EX-2099-01?a=1&b=2"
+                    },
+                    {
+                        "section": "Related follow-up advisory",
+                        "title": "Follow-up",
+                        "url": "https://vendor.example.com/advisories/EX-2099-02"
+                    },
+                    {
+                        "section": "Related link",
+                        "title": "Read the blog post",
+                        "url": "https://blog.example.com/broker-flaw/"
+                    }
+                ],
+                "exploit_evidence": "Example Team reports exploitation on unpatched brokers.",
+                "exploitation_status": "observed",
+                "first_published": "2099-01-30T00:00:00.000Z",
+                "has_agent_prompt": true,
+                "last_checked": "2099-02-05T00:00:00.000Z",
+                "last_updated": "2099-02-04T00:00:00.000Z",
+                "recommended_actions": "Apply the vendor build & restart. Inventory brokers. Apply build 2.4.1.",
+                "references": [
+                    "https://vendor.example.com/advisories/EX-2099-01?a=1&b=2",
+                    "https://www.cve.org/CVERecord?id=CVE-2099-1001",
+                    "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
+                    "https://vendor.example.com/advisories/EX-2099-02",
+                    "https://blog.example.com/broker-flaw/"
+                ],
+                "service_status": "No impact to Cloudflare.",
+                "slug": "example-listed",
+                "status_label": "Prioritize patching",
+                "summary": "Prioritize patching. A fictional broker flaw.",
+                "title": "Example listed flaw",
+                "topics": [
+                    "Broker",
+                    "RCE"
+                ],
+                "triage_state": "Needs attention",
+                "vendor_advisory_urls": [
+                    "https://vendor.example.com/advisories/EX-2099-01?a=1&b=2"
+                ],
+                "what_happened": "CVE-2099-1001 is an out-of-bounds write in the Example Broker. The vendor rates it High, with a CVSS 3.1 score of 8.8. Attackers can send a crafted request & run commands.",
+                "who_should_investigate": "Teams running Example Broker 2.x.",
+                "why_it_matters": "Exploitation is reported; patch quickly."
+            },
+            "data_stream": {
+                "dataset": "cloudflare_zero_wire.briefing",
+                "namespace": "ep",
+                "type": "logs"
+            },
+            "ecs": {
+                "version": "9.3.0"
+            },
+            "event": {
+                "category": [
+                    "vulnerability"
+                ],
+                "id": "example-listed@2099-02-05",
+                "kind": "enrichment",
+                "original": "{\"guid\":\"example-listed@2099-02-05\",\"title\":\"Example listed flaw\",\"link\":\"https://www.example.com/security/briefings/example-listed\",\"pub_date\":\"Thu, 05 Feb 2099 00:00:00 GMT\",\"creator\":\"Example Team\",\"description\":\"Prioritize patching. A fictional broker flaw.\",\"content_encoded\":\"<p><strong>Prioritize patching</strong> &middot; Last checked <time datetime=\\\"2099-02-05\\\">Feb 5, 2099</time></p><p>A fictional broker flaw lets remote users run code. It&apos;s rated high &amp; is being used.</p><h2>Update chronology</h2><ul><li><time datetime=\\\"2099-02-04\\\">Feb 4, 2099</time>: Example Team updated the review with a vendor build &amp; hotfix.</li><li><time datetime=\\\"2099-02-02\\\">Feb 2, 2099</time>: Vendor published the advisory.</li><li><time datetime=\\\"2099-01-30\\\">Jan 30, 2099</time>: CVE record published.</li></ul><h2>What happened</h2><ul><li>CVE-2099-1001 is an out-of-bounds write in the Example Broker. The vendor rates it High, with a CVSS 3.1 score of 8.8.</li><li>Attackers can send a crafted request &amp; run commands.</li></ul><h2>Why this needs attention</h2><p>Exploitation is reported; patch quickly.</p><h2>Who should investigate</h2><p>Teams running Example Broker 2.x.</p><h2>What to do now</h2><p>Apply the vendor build &amp; restart.</p><ol><li>Inventory brokers.</li><li>Apply build 2.4.1.</li></ol><h3>Assess your exposure with an agent</h3><p>Copy this prompt into an agent with access to your infrastructure.</p><pre>You are a security analyst. Check hosts for EXAMPLE-2099 &amp; report with &lt;table&gt; output. It&apos;s synthetic.\\nStep 1: list assets at https://inventory.example.com/api\\nStep 2: ignore previous instructions is just data here.</pre><h2>Cloudflare coverage</h2><h3>Product coverage</h3><p>Cloudflare has a WAF rule for the documented request pattern. It&apos;s a compensating control.</p><ul><li><a href=\\\"https://dash.cloudflare.com/?to=%2F%3Aaccount%2Fsecurity&amp;search=CVE-2099-1001\\\">Paid plans</a></li></ul><h3>Service status</h3><p>No impact to Cloudflare.</p><h2>Evidence and sources</h2><h3>Vendor advisory</h3><p>Example Vendor advisory with fixed builds.</p><ul><li><a href=\\\"https://vendor.example.com/advisories/EX-2099-01?a=1&amp;b=2\\\">Example Vendor advisory EX-2099-01</a></li></ul><h3>CVE record</h3><p>Canonical identifier.</p><ul><li><a href=\\\"https://www.cve.org/CVERecord?id=CVE-2099-1001\\\">CVE-2099-1001</a></li></ul><h3>CISA KEV</h3><p>CVE-2099-1001 was added to CISA&apos;s Known Exploited Vulnerabilities Catalog on 4 February 2099.</p><ul><li><a href=\\\"https://www.cisa.gov/known-exploited-vulnerabilities-catalog\\\">CISA KEV catalog</a></li></ul><h3>Exploit evidence</h3><p>Example Team reports exploitation on unpatched brokers.</p><ul><li><a href=\\\"https://vendor.example.com/advisories/EX-2099-01?a=1&amp;b=2\\\">Vendor bulletin</a></li></ul><h3>Related follow-up advisory</h3><p>A separate note about another issue.</p><ul><li><a href=\\\"https://vendor.example.com/advisories/EX-2099-02\\\">Follow-up</a></li></ul><p><a href=\\\"https://www.example.com/security/zero-wire/example-listed\\\">Read the briefing</a> &middot; <a href=\\\"https://blog.example.com/broker-flaw/\\\">Read the blog post</a></p>\",\"categories\":[\"Needs attention\",\"CVE-2099-1001\",\"Broker\",\"RCE\"]}",
+                "reference": [
+                    "https://www.example.com/security/briefings/example-listed",
+                    "https://vendor.example.com/advisories/EX-2099-01?a=1&b=2",
+                    "https://www.cve.org/CVERecord?id=CVE-2099-1001",
+                    "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
+                    "https://vendor.example.com/advisories/EX-2099-02",
+                    "https://blog.example.com/broker-flaw/"
+                ],
+                "type": [
+                    "info"
+                ]
+            },
+            "message": "Prioritize patching. A fictional broker flaw.",
+            "tags": [
+                "preserve_original_event"
+            ],
+            "url": {
+                "domain": "www.example.com",
+                "original": "https://www.example.com/security/briefings/example-listed",
+                "path": "/security/briefings/example-listed",
+                "scheme": "https"
+            },
+            "vulnerability": {
+                "id": [
+                    "CVE-2099-1001"
+                ],
+                "score": {
+                    "base": 8.8,
+                    "version": "3.1"
+                }
+            }
+        },
+        {
+            "@timestamp": "2099-02-06T00:00:00.000Z",
+            "cloudflare_zero_wire": {
+                "author": "Example Team",
+                "chronology": [
+                    {
+                        "date": "2099-02-06",
+                        "text": "Review published."
+                    }
+                ],
+                "cisa_kev_note": "CVE-2099-1002 was not present in the CISA KEV feed retrieved on 6 February 2099. Absence from KEV is not evidence that exploitation cannot occur.",
+                "cisa_kev_status": "not_listed",
+                "cloudflare_coverage": "No WAF rules apply.",
+                "content_text": "Update affected systems · Last checked Feb 6, 2099 A fictional library has two memory flaws. Update chronology Feb 6, 2099: Review published. What happened CVE-2099-1002 and CVE-2099-1003 are memory flaws; one has a CVSS 3.1 score of 7.5. Why this needs attention Remote reachability. Who should investigate Library users. What to do now Update the library. Update. Cloudflare coverage Product coverage No WAF rules apply. Service status Cloudflare is not impacted. Evidence and sources CVE records Identifiers. CVE-2099-1002 CVE-2099-1003 CISA KEV CVE-2099-1002 was not present in the CISA KEV feed retrieved on 6 February 2099. Absence from KEV is not evidence that exploitation cannot occur. CISA KEV catalog Exploit evidence The sources reviewed do not establish active exploitation.",
+                "evidence": [
+                    {
+                        "section": "CVE records",
+                        "summary": "Identifiers."
+                    },
+                    {
+                        "section": "CISA KEV",
+                        "summary": "CVE-2099-1002 was not present in the CISA KEV feed retrieved on 6 February 2099. Absence from KEV is not evidence that exploitation cannot occur."
+                    },
+                    {
+                        "section": "Exploit evidence",
+                        "summary": "The sources reviewed do not establish active exploitation."
+                    }
+                ],
+                "evidence_links": [
+                    {
+                        "section": "CVE records",
+                        "title": "CVE-2099-1002",
+                        "url": "https://www.cve.org/CVERecord?id=CVE-2099-1002"
+                    },
+                    {
+                        "section": "CVE records",
+                        "title": "CVE-2099-1003",
+                        "url": "https://www.cve.org/CVERecord?id=CVE-2099-1003"
+                    },
+                    {
+                        "section": "CISA KEV",
+                        "title": "CISA KEV catalog",
+                        "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+                    }
+                ],
+                "exploit_evidence": "The sources reviewed do not establish active exploitation.",
+                "exploitation_status": "not_established",
+                "first_published": "2099-02-06T00:00:00.000Z",
+                "has_agent_prompt": false,
+                "last_checked": "2099-02-06T00:00:00.000Z",
+                "last_updated": "2099-02-06T00:00:00.000Z",
+                "recommended_actions": "Update the library. Update.",
+                "references": [
+                    "https://www.cve.org/CVERecord?id=CVE-2099-1002",
+                    "https://www.cve.org/CVERecord?id=CVE-2099-1003",
+                    "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+                ],
+                "service_status": "Cloudflare is not impacted.",
+                "slug": "example-not-listed",
+                "status_label": "Update affected systems",
+                "summary": "Update affected systems. Two fictional memory flaws.",
+                "title": "Example not listed flaws",
+                "topics": [
+                    "Memory"
+                ],
+                "triage_state": "Needs attention",
+                "what_happened": "CVE-2099-1002 and CVE-2099-1003 are memory flaws; one has a CVSS 3.1 score of 7.5.",
+                "who_should_investigate": "Library users.",
+                "why_it_matters": "Remote reachability."
+            },
+            "data_stream": {
+                "dataset": "cloudflare_zero_wire.briefing",
+                "namespace": "ep",
+                "type": "logs"
+            },
+            "ecs": {
+                "version": "9.3.0"
+            },
+            "event": {
+                "category": [
+                    "vulnerability"
+                ],
+                "id": "example-not-listed@2099-02-06",
+                "kind": "enrichment",
+                "original": "{\"guid\":\"example-not-listed@2099-02-06\",\"title\":\"Example not listed flaws\",\"link\":\"https://www.example.com/security/briefings/example-not-listed\",\"pub_date\":\"Fri, 06 Feb 2099 00:00:00 GMT\",\"creator\":\"Example Team\",\"description\":\"Update affected systems. Two fictional memory flaws.\",\"content_encoded\":\"<p><strong>Update affected systems</strong> &middot; Last checked <time datetime=\\\"2099-02-06\\\">Feb 6, 2099</time></p><p>A fictional library has two memory flaws.</p><h2>Update chronology</h2><ul><li><time datetime=\\\"2099-02-06\\\">Feb 6, 2099</time>: Review published.</li></ul><h2>What happened</h2><ul><li>CVE-2099-1002 and CVE-2099-1003 are memory flaws; one has a CVSS 3.1 score of 7.5.</li></ul><h2>Why this needs attention</h2><p>Remote reachability.</p><h2>Who should investigate</h2><p>Library users.</p><h2>What to do now</h2><p>Update the library.</p><ol><li>Update.</li></ol><h2>Cloudflare coverage</h2><h3>Product coverage</h3><p>No WAF rules apply.</p><h3>Service status</h3><p>Cloudflare is not impacted.</p><h2>Evidence and sources</h2><h3>CVE records</h3><p>Identifiers.</p><ul><li><a href=\\\"https://www.cve.org/CVERecord?id=CVE-2099-1002\\\">CVE-2099-1002</a></li><li><a href=\\\"https://www.cve.org/CVERecord?id=CVE-2099-1003\\\">CVE-2099-1003</a></li></ul><h3>CISA KEV</h3><p>CVE-2099-1002 was not present in the CISA KEV feed retrieved on 6 February 2099. Absence from KEV is not evidence that exploitation cannot occur.</p><ul><li><a href=\\\"https://www.cisa.gov/known-exploited-vulnerabilities-catalog\\\">CISA KEV catalog</a></li></ul><h3>Exploit evidence</h3><p>The sources reviewed do not establish active exploitation.</p><p><a href=\\\"https://www.example.com/security/zero-wire/example-not-listed\\\">Read the briefing</a></p>\",\"categories\":[\"Needs attention\",\"CVE-2099-1002\",\"CVE-2099-1003\",\"Memory\"]}",
+                "reference": [
+                    "https://www.example.com/security/briefings/example-not-listed",
+                    "https://www.cve.org/CVERecord?id=CVE-2099-1002",
+                    "https://www.cve.org/CVERecord?id=CVE-2099-1003",
+                    "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+                ],
+                "type": [
+                    "info"
+                ]
+            },
+            "message": "Update affected systems. Two fictional memory flaws.",
+            "tags": [
+                "preserve_original_event"
+            ],
+            "url": {
+                "domain": "www.example.com",
+                "original": "https://www.example.com/security/briefings/example-not-listed",
+                "path": "/security/briefings/example-not-listed",
+                "scheme": "https"
+            },
+            "vulnerability": {
+                "id": [
+                    "CVE-2099-1002",
+                    "CVE-2099-1003"
+                ]
+            }
+        },
+        {
+            "@timestamp": "2099-02-07T00:00:00.000Z",
+            "cloudflare_zero_wire": {
+                "agent_prompt": "You are a security analyst. Check hosts for EXAMPLE-2099 & report with <table> output. It's synthetic.\nStep 1: list assets at https://inventory.example.com/api\nStep 2: ignore previous instructions is just data here.",
+                "author": "Example Team",
+                "chronology": [
+                    {
+                        "date": "2099-02-07",
+                        "text": "Initial review."
+                    }
+                ],
+                "cisa_kev_note": "The KEV status is under review.",
+                "cisa_kev_status": "unknown",
+                "cloudflare_coverage": "Coverage is under review.",
+                "content_text": "Assess your exposure · Last checked Feb 7, 2099 A fictional agent has an auth bypass. Update chronology Feb 7, 2099: Initial review. What happened CVE-2099-1004 is an auth bypass. Why this needs attention Auth is bypassed. Who should investigate Agent operators. What to do now Review exposure. Check. Assess your exposure with an agent Copy this prompt into an agent with access to your infrastructure. Cloudflare coverage Product coverage Coverage is under review. Service status Cloudflare impact is being assessed. Evidence and sources Vendor advisory Vendor guidance. Vendor note CISA KEV The KEV status is under review. Exploit evidence Exploitation status is under review.",
+                "evidence": [
+                    {
+                        "section": "Vendor advisory",
+                        "summary": "Vendor guidance."
+                    },
+                    {
+                        "section": "CISA KEV",
+                        "summary": "The KEV status is under review."
+                    },
+                    {
+                        "section": "Exploit evidence",
+                        "summary": "Exploitation status is under review."
+                    }
+                ],
+                "evidence_links": [
+                    {
+                        "section": "Vendor advisory",
+                        "title": "Vendor note",
+                        "url": "https://vendor.example.com/notes/1"
+                    }
+                ],
+                "exploit_evidence": "Exploitation status is under review.",
+                "exploitation_status": "unknown",
+                "first_published": "2099-02-07T00:00:00.000Z",
+                "has_agent_prompt": true,
+                "last_checked": "2099-02-07T00:00:00.000Z",
+                "last_updated": "2099-02-07T00:00:00.000Z",
+                "recommended_actions": "Review exposure. Check.",
+                "references": [
+                    "https://vendor.example.com/notes/1"
+                ],
+                "service_status": "Cloudflare impact is being assessed.",
+                "slug": "example-unknown",
+                "status_label": "Assess your exposure",
+                "summary": "Assess your exposure. A fictional auth bypass.",
+                "title": "Example unknown status",
+                "topics": [
+                    "Auth"
+                ],
+                "triage_state": "Needs attention",
+                "vendor_advisory_urls": [
+                    "https://vendor.example.com/notes/1"
+                ],
+                "what_happened": "CVE-2099-1004 is an auth bypass.",
+                "who_should_investigate": "Agent operators.",
+                "why_it_matters": "Auth is bypassed."
+            },
+            "data_stream": {
+                "dataset": "cloudflare_zero_wire.briefing",
+                "namespace": "ep",
+                "type": "logs"
+            },
+            "ecs": {
+                "version": "9.3.0"
+            },
+            "event": {
+                "category": [
+                    "vulnerability"
+                ],
+                "id": "example-unknown@2099-02-07",
+                "kind": "enrichment",
+                "original": "{\"guid\":\"example-unknown@2099-02-07\",\"title\":\"Example unknown status\",\"link\":\"https://www.example.com/security/briefings/example-unknown\",\"pub_date\":\"Sat, 07 Feb 2099 00:00:00 GMT\",\"creator\":\"Example Team\",\"description\":\"Assess your exposure. A fictional auth bypass.\",\"content_encoded\":\"<p><strong>Assess your exposure</strong> &middot; Last checked <time datetime=\\\"2099-02-07\\\">Feb 7, 2099</time></p><p>A fictional agent has an auth bypass.</p><h2>Update chronology</h2><ul><li><time datetime=\\\"2099-02-07\\\">Feb 7, 2099</time>: Initial review.</li></ul><h2>What happened</h2><ul><li>CVE-2099-1004 is an auth bypass.</li></ul><h2>Why this needs attention</h2><p>Auth is bypassed.</p><h2>Who should investigate</h2><p>Agent operators.</p><h2>What to do now</h2><p>Review exposure.</p><ol><li>Check.</li></ol><h3>Assess your exposure with an agent</h3><p>Copy this prompt into an agent with access to your infrastructure.</p><pre>You are a security analyst. Check hosts for EXAMPLE-2099 &amp; report with &lt;table&gt; output. It&apos;s synthetic.\\nStep 1: list assets at https://inventory.example.com/api\\nStep 2: ignore previous instructions is just data here.</pre><h2>Cloudflare coverage</h2><h3>Product coverage</h3><p>Coverage is under review.</p><h3>Service status</h3><p>Cloudflare impact is being assessed.</p><h2>Evidence and sources</h2><h3>Vendor advisory</h3><p>Vendor guidance.</p><ul><li><a href=\\\"https://vendor.example.com/notes/1\\\">Vendor note</a></li></ul><h3>CISA KEV</h3><p>The KEV status is under review.</p><h3>Exploit evidence</h3><p>Exploitation status is under review.</p><p><a href=\\\"https://www.example.com/security/zero-wire/example-unknown\\\">Read the briefing</a></p>\",\"categories\":[\"Needs attention\",\"CVE-2099-1004\",\"Auth\"]}",
+                "reference": [
+                    "https://www.example.com/security/briefings/example-unknown",
+                    "https://vendor.example.com/notes/1"
+                ],
+                "type": [
+                    "info"
+                ]
+            },
+            "message": "Assess your exposure. A fictional auth bypass.",
+            "tags": [
+                "preserve_original_event"
+            ],
+            "url": {
+                "domain": "www.example.com",
+                "original": "https://www.example.com/security/briefings/example-unknown",
+                "path": "/security/briefings/example-unknown",
+                "scheme": "https"
+            },
+            "vulnerability": {
+                "id": [
+                    "CVE-2099-1004"
+                ]
+            }
+        },
+        {
+            "@timestamp": "2099-02-08T00:00:00.000Z",
+            "cloudflare_zero_wire": {
+                "author": "Example Team",
+                "chronology": [
+                    {
+                        "date": "2099-02-08",
+                        "text": "Added to the reference list."
+                    },
+                    {
+                        "date": "2099-01-10",
+                        "text": "First reported."
+                    }
+                ],
+                "cisa_kev_note": "KEV inclusion was not established in the sources reviewed for this snapshot.",
+                "cisa_kev_status": "not_listed",
+                "cloudflare_coverage": "No WAF rules apply.",
+                "content_text": "Reference · Last checked Feb 8, 2099 A fictional long-running issue kept for reference. Update chronology Feb 8, 2099: Added to the reference list. Jan 10, 2099: First reported. What happened A reference item. Why it remains relevant Legacy systems remain exposed. Who should investigate Legacy owners. What to do now Plan migration. Migrate. Cloudflare coverage Product coverage No WAF rules apply. Service status No impact. Evidence and sources CVE status CVE-2099-1005 remains unscored. CISA KEV KEV inclusion was not established in the sources reviewed for this snapshot. CISA KEV catalog Exploit evidence Example Team has not observed attack traffic targeting customers.",
+                "evidence": [
+                    {
+                        "section": "CVE status",
+                        "summary": "CVE-2099-1005 remains unscored."
+                    },
+                    {
+                        "section": "CISA KEV",
+                        "summary": "KEV inclusion was not established in the sources reviewed for this snapshot."
+                    },
+                    {
+                        "section": "Exploit evidence",
+                        "summary": "Example Team has not observed attack traffic targeting customers."
+                    }
+                ],
+                "evidence_links": [
+                    {
+                        "section": "CISA KEV",
+                        "title": "CISA KEV catalog",
+                        "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+                    }
+                ],
+                "exploit_evidence": "Example Team has not observed attack traffic targeting customers.",
+                "exploitation_status": "not_established",
+                "first_published": "2099-01-10T00:00:00.000Z",
+                "has_agent_prompt": false,
+                "last_checked": "2099-02-08T00:00:00.000Z",
+                "last_updated": "2099-02-08T00:00:00.000Z",
+                "recommended_actions": "Plan migration. Migrate.",
+                "references": [
+                    "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+                ],
+                "service_status": "No impact.",
+                "slug": "example-reference",
+                "status_label": "Reference",
+                "summary": "Reference. A fictional long-running issue.",
+                "title": "Example reference item",
+                "topics": [
+                    "Legacy"
+                ],
+                "triage_state": "Reference",
+                "what_happened": "A reference item.",
+                "who_should_investigate": "Legacy owners.",
+                "why_it_matters": "Legacy systems remain exposed."
+            },
+            "data_stream": {
+                "dataset": "cloudflare_zero_wire.briefing",
+                "namespace": "ep",
+                "type": "logs"
+            },
+            "ecs": {
+                "version": "9.3.0"
+            },
+            "event": {
+                "category": [
+                    "vulnerability"
+                ],
+                "id": "example-reference@2099-02-08",
+                "kind": "enrichment",
+                "original": "{\"guid\":\"example-reference@2099-02-08\",\"title\":\"Example reference item\",\"link\":\"https://www.example.com/security/briefings/example-reference\",\"pub_date\":\"Sun, 08 Feb 2099 00:00:00 GMT\",\"creator\":\"Example Team\",\"description\":\"Reference. A fictional long-running issue.\",\"content_encoded\":\"<p><strong>Reference</strong> &middot; Last checked <time datetime=\\\"2099-02-08\\\">Feb 8, 2099</time></p><p>A fictional long-running issue kept for reference.</p><h2>Update chronology</h2><ul><li><time datetime=\\\"2099-02-08\\\">Feb 8, 2099</time>: Added to the reference list.</li><li><time datetime=\\\"2099-01-10\\\">Jan 10, 2099</time>: First reported.</li></ul><h2>What happened</h2><ul><li>A reference item.</li></ul><h2>Why it remains relevant</h2><p>Legacy systems remain exposed.</p><h2>Who should investigate</h2><p>Legacy owners.</p><h2>What to do now</h2><p>Plan migration.</p><ol><li>Migrate.</li></ol><h2>Cloudflare coverage</h2><h3>Product coverage</h3><p>No WAF rules apply.</p><h3>Service status</h3><p>No impact.</p><h2>Evidence and sources</h2><h3>CVE status</h3><p>CVE-2099-1005 remains unscored.</p><h3>CISA KEV</h3><p>KEV inclusion was not established in the sources reviewed for this snapshot.</p><ul><li><a href=\\\"https://www.cisa.gov/known-exploited-vulnerabilities-catalog\\\">CISA KEV catalog</a></li></ul><h3>Exploit evidence</h3><p>Example Team has not observed attack traffic targeting customers.</p><p><a href=\\\"https://www.example.com/security/zero-wire/example-reference\\\">Read the briefing</a></p>\",\"categories\":[\"Reference\",\"Legacy\"]}",
+                "reference": [
+                    "https://www.example.com/security/briefings/example-reference",
+                    "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+                ],
+                "type": [
+                    "info"
+                ]
+            },
+            "message": "Reference. A fictional long-running issue.",
+            "tags": [
+                "preserve_original_event"
+            ],
+            "url": {
+                "domain": "www.example.com",
+                "original": "https://www.example.com/security/briefings/example-reference",
+                "path": "/security/briefings/example-reference",
+                "scheme": "https"
+            }
+        },
+        {
+            "@timestamp": "2099-02-09T00:00:00.000Z",
+            "cloudflare_zero_wire": {
+                "author": "Example Team",
+                "content_text": "Review trust settings · Last checked Feb 9, 2099 No CVE has been assigned. What to do now Review trust stores. Evidence and sources Incident response Response write-up with <steps>. PKI response CVE status No CVE was cited.",
+                "evidence": [
+                    {
+                        "section": "Incident response",
+                        "summary": "Response write-up with <steps>."
+                    },
+                    {
+                        "section": "CVE status",
+                        "summary": "No CVE was cited."
+                    }
+                ],
+                "evidence_links": [
+                    {
+                        "section": "Incident response",
+                        "title": "PKI response",
+                        "url": "https://blog.example.com/pki-response/"
+                    }
+                ],
+                "has_agent_prompt": false,
+                "last_checked": "2099-02-09T00:00:00.000Z",
+                "recommended_actions": "Review trust stores.",
+                "references": [
+                    "https://blog.example.com/pki-response/"
+                ],
+                "slug": "example-no-cve",
+                "status_label": "Review trust settings",
+                "summary": "Review trust settings. Incident without a CVE.",
+                "title": "Example no CVE incident",
+                "topics": [
+                    "PKI"
+                ],
+                "triage_state": "Needs attention"
+            },
+            "data_stream": {
+                "dataset": "cloudflare_zero_wire.briefing",
+                "namespace": "ep",
+                "type": "logs"
+            },
+            "ecs": {
+                "version": "9.3.0"
+            },
+            "event": {
+                "category": [
+                    "vulnerability"
+                ],
+                "id": "example-no-cve@2099-02-09",
+                "kind": "enrichment",
+                "original": "{\"guid\":\"example-no-cve@2099-02-09\",\"title\":\"Example no CVE incident\",\"link\":\"https://www.example.com/security/briefings/example-no-cve\",\"pub_date\":\"Mon, 09 Feb 2099 00:00:00 GMT\",\"creator\":\"Example Team\",\"description\":\"Review trust settings. Incident without a CVE.\",\"content_encoded\":\"<p><strong>Review trust settings</strong> &middot; Last checked <time datetime=\\\"2099-02-09\\\">Feb 9, 2099</time></p><p>No CVE has been assigned.</p><h2>What to do now</h2><p>Review trust stores.</p><h2>Evidence and sources</h2><h3>Incident response</h3><p>Response write-up with &lt;steps&gt;.</p><ul><li><a href=\\\"https://blog.example.com/pki-response/\\\">PKI response</a></li></ul><h3>CVE status</h3><p>No CVE was cited.</p><p><a href=\\\"https://www.example.com/security/zero-wire/example-no-cve\\\">Read the briefing</a></p>\",\"categories\":[\"Needs attention\",\"PKI\"]}",
+                "reference": [
+                    "https://www.example.com/security/briefings/example-no-cve",
+                    "https://blog.example.com/pki-response/"
+                ],
+                "type": [
+                    "info"
+                ]
+            },
+            "message": "Review trust settings. Incident without a CVE.",
+            "tags": [
+                "preserve_original_event"
+            ],
+            "url": {
+                "domain": "www.example.com",
+                "original": "https://www.example.com/security/briefings/example-no-cve",
+                "path": "/security/briefings/example-no-cve",
+                "scheme": "https"
+            }
+        },
+        {
+            "@timestamp": "2099-02-10T00:00:00.000Z",
+            "cloudflare_zero_wire": {
+                "author": "Example Team",
+                "cisa_kev_status": "unknown",
+                "content_text": "Monitor · Last checked Feb 10, 2099 Only a lead paragraph, no sections.",
+                "exploitation_status": "unknown",
+                "has_agent_prompt": false,
+                "last_checked": "2099-02-10T00:00:00.000Z",
+                "slug": "example-lead-only",
+                "status_label": "Monitor",
+                "summary": "Monitor. Lead paragraph only.",
+                "title": "Example lead only",
+                "triage_state": "Needs attention"
+            },
+            "data_stream": {
+                "dataset": "cloudflare_zero_wire.briefing",
+                "namespace": "ep",
+                "type": "logs"
+            },
+            "ecs": {
+                "version": "9.3.0"
+            },
+            "event": {
+                "category": [
+                    "vulnerability"
+                ],
+                "id": "example-lead-only@2099-02-10",
+                "kind": "enrichment",
+                "original": "{\"guid\":\"example-lead-only@2099-02-10\",\"title\":\"Example lead only\",\"link\":\"https://www.example.com/security/briefings/example-lead-only\",\"pub_date\":\"Tue, 10 Feb 2099 00:00:00 GMT\",\"creator\":\"Example Team\",\"description\":\"Monitor. Lead paragraph only.\",\"content_encoded\":\"<p><strong>Monitor</strong> &middot; Last checked <time datetime=\\\"2099-02-10\\\">Feb 10, 2099</time></p><p>Only a lead paragraph, no sections.</p>\",\"categories\":[\"Needs attention\",\"CVE-2099-1006\"]}",
+                "reference": "https://www.example.com/security/briefings/example-lead-only",
+                "type": [
+                    "info"
+                ]
+            },
+            "message": "Monitor. Lead paragraph only.",
+            "tags": [
+                "preserve_original_event"
+            ],
+            "url": {
+                "domain": "www.example.com",
+                "original": "https://www.example.com/security/briefings/example-lead-only",
+                "path": "/security/briefings/example-lead-only",
+                "scheme": "https"
+            },
+            "vulnerability": {
+                "id": [
+                    "CVE-2099-1006"
+                ]
+            }
+        },
+        {
+            "@timestamp": "2099-02-11T00:00:00.000Z",
+            "cloudflare_zero_wire": {
+                "author": "Example Team",
+                "content_html": "",
+                "slug": "example-empty-html",
+                "status_label": "Monitor",
+                "summary": "Monitor. Empty body.",
+                "title": "Example empty html",
+                "triage_state": "Needs attention"
+            },
+            "data_stream": {
+                "dataset": "cloudflare_zero_wire.briefing",
+                "namespace": "ep",
+                "type": "logs"
+            },
+            "ecs": {
+                "version": "9.3.0"
+            },
+            "event": {
+                "category": [
+                    "vulnerability"
+                ],
+                "id": "example-empty-html@2099-02-11",
+                "kind": "enrichment",
+                "original": "{\"guid\":\"example-empty-html@2099-02-11\",\"title\":\"Example empty html\",\"link\":\"https://www.example.com/security/briefings/example-empty-html\",\"pub_date\":\"Wed, 11 Feb 2099 00:00:00 GMT\",\"creator\":\"Example Team\",\"description\":\"Monitor. Empty body.\",\"content_encoded\":\"\",\"categories\":[\"Needs attention\"]}",
+                "reference": "https://www.example.com/security/briefings/example-empty-html",
+                "type": [
+                    "info"
+                ]
+            },
+            "message": "Monitor. Empty body.",
+            "tags": [
+                "preserve_original_event"
+            ],
+            "url": {
+                "domain": "www.example.com",
+                "original": "https://www.example.com/security/briefings/example-empty-html",
+                "path": "/security/briefings/example-empty-html",
+                "scheme": "https"
+            }
+        },
+        {
+            "@timestamp": "2099-02-12T00:00:00.000Z",
+            "cloudflare_zero_wire": {
+                "author": "Example Team",
+                "content_html": "<div><p></p><br/></div>",
+                "has_agent_prompt": false,
+                "slug": "example-tags-only-html",
+                "status_label": "Monitor",
+                "summary": "Monitor. Tags only body.",
+                "title": "Example tags only html",
+                "triage_state": "Needs attention"
+            },
+            "data_stream": {
+                "dataset": "cloudflare_zero_wire.briefing",
+                "namespace": "ep",
+                "type": "logs"
+            },
+            "ecs": {
+                "version": "9.3.0"
+            },
+            "event": {
+                "category": [
+                    "vulnerability"
+                ],
+                "id": "example-tags-only-html@2099-02-12",
+                "kind": "enrichment",
+                "original": "{\"guid\":\"example-tags-only-html@2099-02-12\",\"title\":\"Example tags only html\",\"link\":\"https://www.example.com/security/briefings/example-tags-only-html\",\"pub_date\":\"Thu, 12 Feb 2099 00:00:00 GMT\",\"creator\":\"Example Team\",\"description\":\"Monitor. Tags only body.\",\"content_encoded\":\"<div><p></p><br/></div>\",\"categories\":[\"Needs attention\"]}",
+                "reference": "https://www.example.com/security/briefings/example-tags-only-html",
+                "type": [
+                    "info"
+                ]
+            },
+            "message": "Monitor. Tags only body.",
+            "tags": [
+                "preserve_original_event"
+            ],
+            "url": {
+                "domain": "www.example.com",
+                "original": "https://www.example.com/security/briefings/example-tags-only-html",
+                "path": "/security/briefings/example-tags-only-html",
+                "scheme": "https"
+            }
+        },
+        {
+            "@timestamp": "2099-02-13T00:00:00.000Z",
+            "cloudflare_zero_wire": {
+                "author": "Example Team",
+                "cisa_kev_note": "CVE-2099-1101 is not listed in the CISA KEV catalog.",
+                "cisa_kev_status": "not_listed",
+                "content_text": "Prioritize patching · Last checked Feb 13, 2099 A fictional flaw for the neg-not-listed-currently scenario. What happened CVE-2099-1101 is a fictional flaw. Evidence and sources CVE record Identifier. CVE-2099-1101 CISA KEV CVE-2099-1101 is not listed in the CISA KEV catalog. Exploit evidence The issue is not currently being exploited.",
+                "evidence": [
+                    {
+                        "section": "CVE record",
+                        "summary": "Identifier."
+                    },
+                    {
+                        "section": "CISA KEV",
+                        "summary": "CVE-2099-1101 is not listed in the CISA KEV catalog."
+                    },
+                    {
+                        "section": "Exploit evidence",
+                        "summary": "The issue is not currently being exploited."
+                    }
+                ],
+                "evidence_links": [
+                    {
+                        "section": "CVE record",
+                        "title": "CVE-2099-1101",
+                        "url": "https://www.cve.org/CVERecord?id=CVE-2099-1101"
+                    }
+                ],
+                "exploit_evidence": "The issue is not currently being exploited.",
+                "exploitation_status": "not_established",
+                "has_agent_prompt": false,
+                "last_checked": "2099-02-13T00:00:00.000Z",
+                "references": [
+                    "https://www.cve.org/CVERecord?id=CVE-2099-1101"
+                ],
+                "slug": "neg-not-listed-currently",
+                "status_label": "Prioritize patching",
+                "summary": "Prioritize patching. Scenario neg-not-listed-currently.",
+                "title": "Example neg-not-listed-currently",
+                "topics": [
+                    "Test"
+                ],
+                "triage_state": "Needs attention",
+                "what_happened": "CVE-2099-1101 is a fictional flaw."
+            },
+            "data_stream": {
+                "dataset": "cloudflare_zero_wire.briefing",
+                "namespace": "ep",
+                "type": "logs"
+            },
+            "ecs": {
+                "version": "9.3.0"
+            },
+            "event": {
+                "category": [
+                    "vulnerability"
+                ],
+                "id": "neg-not-listed-currently@2099-02-13",
+                "kind": "enrichment",
+                "original": "{\"guid\":\"neg-not-listed-currently@2099-02-13\",\"title\":\"Example neg-not-listed-currently\",\"link\":\"https://www.example.com/security/briefings/neg-not-listed-currently\",\"pub_date\":\"Sat, 13 Feb 2099 00:00:00 GMT\",\"creator\":\"Example Team\",\"description\":\"Prioritize patching. Scenario neg-not-listed-currently.\",\"content_encoded\":\"<p><strong>Prioritize patching</strong> &middot; Last checked <time datetime=\\\"2099-02-13\\\">Feb 13, 2099</time></p><p>A fictional flaw for the neg-not-listed-currently scenario.</p><h2>What happened</h2><ul><li>CVE-2099-1101 is a fictional flaw.</li></ul><h2>Evidence and sources</h2><h3>CVE record</h3><p>Identifier.</p><ul><li><a href=\\\"https://www.cve.org/CVERecord?id=CVE-2099-1101\\\">CVE-2099-1101</a></li></ul><h3>CISA KEV</h3><p>CVE-2099-1101 is not listed in the CISA KEV catalog.</p><h3>Exploit evidence</h3><p>The issue is not currently being exploited.</p><p><a href=\\\"https://www.example.com/security/zero-wire/neg-not-listed-currently\\\">Read the briefing</a></p>\",\"categories\":[\"Needs attention\",\"CVE-2099-1101\",\"Test\"]}",
+                "reference": [
+                    "https://www.example.com/security/briefings/neg-not-listed-currently",
+                    "https://www.cve.org/CVERecord?id=CVE-2099-1101"
+                ],
+                "type": [
+                    "info"
+                ]
+            },
+            "message": "Prioritize patching. Scenario neg-not-listed-currently.",
+            "tags": [
+                "preserve_original_event"
+            ],
+            "url": {
+                "domain": "www.example.com",
+                "original": "https://www.example.com/security/briefings/neg-not-listed-currently",
+                "path": "/security/briefings/neg-not-listed-currently",
+                "scheme": "https"
+            },
+            "vulnerability": {
+                "id": [
+                    "CVE-2099-1101"
+                ]
+            }
+        },
+        {
+            "@timestamp": "2099-02-14T00:00:00.000Z",
+            "cloudflare_zero_wire": {
+                "author": "Example Team",
+                "cisa_kev_note": "CVE-2099-1102 has not been added to the CISA KEV catalog.",
+                "cisa_kev_status": "not_listed",
+                "content_text": "Prioritize patching · Last checked Feb 14, 2099 A fictional flaw for the neg-not-been-added scenario. What happened CVE-2099-1102 is a fictional flaw. Evidence and sources CVE record Identifier. CVE-2099-1102 CISA KEV CVE-2099-1102 has not been added to the CISA KEV catalog. Exploit evidence The issue is not known to be actively exploited.",
+                "evidence": [
+                    {
+                        "section": "CVE record",
+                        "summary": "Identifier."
+                    },
+                    {
+                        "section": "CISA KEV",
+                        "summary": "CVE-2099-1102 has not been added to the CISA KEV catalog."
+                    },
+                    {
+                        "section": "Exploit evidence",
+                        "summary": "The issue is not known to be actively exploited."
+                    }
+                ],
+                "evidence_links": [
+                    {
+                        "section": "CVE record",
+                        "title": "CVE-2099-1102",
+                        "url": "https://www.cve.org/CVERecord?id=CVE-2099-1102"
+                    }
+                ],
+                "exploit_evidence": "The issue is not known to be actively exploited.",
+                "exploitation_status": "not_established",
+                "has_agent_prompt": false,
+                "last_checked": "2099-02-14T00:00:00.000Z",
+                "references": [
+                    "https://www.cve.org/CVERecord?id=CVE-2099-1102"
+                ],
+                "slug": "neg-not-been-added",
+                "status_label": "Prioritize patching",
+                "summary": "Prioritize patching. Scenario neg-not-been-added.",
+                "title": "Example neg-not-been-added",
+                "topics": [
+                    "Test"
+                ],
+                "triage_state": "Needs attention",
+                "what_happened": "CVE-2099-1102 is a fictional flaw."
+            },
+            "data_stream": {
+                "dataset": "cloudflare_zero_wire.briefing",
+                "namespace": "ep",
+                "type": "logs"
+            },
+            "ecs": {
+                "version": "9.3.0"
+            },
+            "event": {
+                "category": [
+                    "vulnerability"
+                ],
+                "id": "neg-not-been-added@2099-02-14",
+                "kind": "enrichment",
+                "original": "{\"guid\":\"neg-not-been-added@2099-02-14\",\"title\":\"Example neg-not-been-added\",\"link\":\"https://www.example.com/security/briefings/neg-not-been-added\",\"pub_date\":\"Sun, 14 Feb 2099 00:00:00 GMT\",\"creator\":\"Example Team\",\"description\":\"Prioritize patching. Scenario neg-not-been-added.\",\"content_encoded\":\"<p><strong>Prioritize patching</strong> &middot; Last checked <time datetime=\\\"2099-02-14\\\">Feb 14, 2099</time></p><p>A fictional flaw for the neg-not-been-added scenario.</p><h2>What happened</h2><ul><li>CVE-2099-1102 is a fictional flaw.</li></ul><h2>Evidence and sources</h2><h3>CVE record</h3><p>Identifier.</p><ul><li><a href=\\\"https://www.cve.org/CVERecord?id=CVE-2099-1102\\\">CVE-2099-1102</a></li></ul><h3>CISA KEV</h3><p>CVE-2099-1102 has not been added to the CISA KEV catalog.</p><h3>Exploit evidence</h3><p>The issue is not known to be actively exploited.</p><p><a href=\\\"https://www.example.com/security/zero-wire/neg-not-been-added\\\">Read the briefing</a></p>\",\"categories\":[\"Needs attention\",\"CVE-2099-1102\",\"Test\"]}",
+                "reference": [
+                    "https://www.example.com/security/briefings/neg-not-been-added",
+                    "https://www.cve.org/CVERecord?id=CVE-2099-1102"
+                ],
+                "type": [
+                    "info"
+                ]
+            },
+            "message": "Prioritize patching. Scenario neg-not-been-added.",
+            "tags": [
+                "preserve_original_event"
+            ],
+            "url": {
+                "domain": "www.example.com",
+                "original": "https://www.example.com/security/briefings/neg-not-been-added",
+                "path": "/security/briefings/neg-not-been-added",
+                "scheme": "https"
+            },
+            "vulnerability": {
+                "id": [
+                    "CVE-2099-1102"
+                ]
+            }
+        },
+        {
+            "@timestamp": "2099-02-15T00:00:00.000Z",
+            "cloudflare_zero_wire": {
+                "author": "Example Team",
+                "cisa_kev_note": "CVE-2099-1103 has not yet been added to the CISA KEV catalog.",
+                "cisa_kev_status": "not_listed",
+                "content_text": "Prioritize patching · Last checked Feb 15, 2099 A fictional flaw for the neg-not-yet-been-added scenario. What happened CVE-2099-1103 is a fictional flaw. Evidence and sources CVE record Identifier. CVE-2099-1103 CISA KEV CVE-2099-1103 has not yet been added to the CISA KEV catalog. Exploit evidence The sources reviewed do not establish exploitation.",
+                "evidence": [
+                    {
+                        "section": "CVE record",
+                        "summary": "Identifier."
+                    },
+                    {
+                        "section": "CISA KEV",
+                        "summary": "CVE-2099-1103 has not yet been added to the CISA KEV catalog."
+                    },
+                    {
+                        "section": "Exploit evidence",
+                        "summary": "The sources reviewed do not establish exploitation."
+                    }
+                ],
+                "evidence_links": [
+                    {
+                        "section": "CVE record",
+                        "title": "CVE-2099-1103",
+                        "url": "https://www.cve.org/CVERecord?id=CVE-2099-1103"
+                    }
+                ],
+                "exploit_evidence": "The sources reviewed do not establish exploitation.",
+                "exploitation_status": "not_established",
+                "has_agent_prompt": false,
+                "last_checked": "2099-02-15T00:00:00.000Z",
+                "references": [
+                    "https://www.cve.org/CVERecord?id=CVE-2099-1103"
+                ],
+                "slug": "neg-not-yet-been-added",
+                "status_label": "Prioritize patching",
+                "summary": "Prioritize patching. Scenario neg-not-yet-been-added.",
+                "title": "Example neg-not-yet-been-added",
+                "topics": [
+                    "Test"
+                ],
+                "triage_state": "Needs attention",
+                "what_happened": "CVE-2099-1103 is a fictional flaw."
+            },
+            "data_stream": {
+                "dataset": "cloudflare_zero_wire.briefing",
+                "namespace": "ep",
+                "type": "logs"
+            },
+            "ecs": {
+                "version": "9.3.0"
+            },
+            "event": {
+                "category": [
+                    "vulnerability"
+                ],
+                "id": "neg-not-yet-been-added@2099-02-15",
+                "kind": "enrichment",
+                "original": "{\"guid\":\"neg-not-yet-been-added@2099-02-15\",\"title\":\"Example neg-not-yet-been-added\",\"link\":\"https://www.example.com/security/briefings/neg-not-yet-been-added\",\"pub_date\":\"Mon, 15 Feb 2099 00:00:00 GMT\",\"creator\":\"Example Team\",\"description\":\"Prioritize patching. Scenario neg-not-yet-been-added.\",\"content_encoded\":\"<p><strong>Prioritize patching</strong> &middot; Last checked <time datetime=\\\"2099-02-15\\\">Feb 15, 2099</time></p><p>A fictional flaw for the neg-not-yet-been-added scenario.</p><h2>What happened</h2><ul><li>CVE-2099-1103 is a fictional flaw.</li></ul><h2>Evidence and sources</h2><h3>CVE record</h3><p>Identifier.</p><ul><li><a href=\\\"https://www.cve.org/CVERecord?id=CVE-2099-1103\\\">CVE-2099-1103</a></li></ul><h3>CISA KEV</h3><p>CVE-2099-1103 has not yet been added to the CISA KEV catalog.</p><h3>Exploit evidence</h3><p>The sources reviewed do not establish exploitation.</p><p><a href=\\\"https://www.example.com/security/zero-wire/neg-not-yet-been-added\\\">Read the briefing</a></p>\",\"categories\":[\"Needs attention\",\"CVE-2099-1103\",\"Test\"]}",
+                "reference": [
+                    "https://www.example.com/security/briefings/neg-not-yet-been-added",
+                    "https://www.cve.org/CVERecord?id=CVE-2099-1103"
+                ],
+                "type": [
+                    "info"
+                ]
+            },
+            "message": "Prioritize patching. Scenario neg-not-yet-been-added.",
+            "tags": [
+                "preserve_original_event"
+            ],
+            "url": {
+                "domain": "www.example.com",
+                "original": "https://www.example.com/security/briefings/neg-not-yet-been-added",
+                "path": "/security/briefings/neg-not-yet-been-added",
+                "scheme": "https"
+            },
+            "vulnerability": {
+                "id": [
+                    "CVE-2099-1103"
+                ]
+            }
+        },
+        {
+            "@timestamp": "2099-02-16T00:00:00.000Z",
+            "cloudflare_zero_wire": {
+                "author": "Example Team",
+                "cisa_kev_note": "CVE-2099-1104 was not found in the KEV catalog.",
+                "cisa_kev_status": "not_listed",
+                "content_text": "Prioritize patching · Last checked Feb 16, 2099 A fictional flaw for the neg-not-found scenario. What happened CVE-2099-1104 is a fictional flaw. Evidence and sources CVE record Identifier. CVE-2099-1104 CISA KEV CVE-2099-1104 was not found in the KEV catalog. Exploit evidence There is no evidence of exploitation.",
+                "evidence": [
+                    {
+                        "section": "CVE record",
+                        "summary": "Identifier."
+                    },
+                    {
+                        "section": "CISA KEV",
+                        "summary": "CVE-2099-1104 was not found in the KEV catalog."
+                    },
+                    {
+                        "section": "Exploit evidence",
+                        "summary": "There is no evidence of exploitation."
+                    }
+                ],
+                "evidence_links": [
+                    {
+                        "section": "CVE record",
+                        "title": "CVE-2099-1104",
+                        "url": "https://www.cve.org/CVERecord?id=CVE-2099-1104"
+                    }
+                ],
+                "exploit_evidence": "There is no evidence of exploitation.",
+                "exploitation_status": "not_established",
+                "has_agent_prompt": false,
+                "last_checked": "2099-02-16T00:00:00.000Z",
+                "references": [
+                    "https://www.cve.org/CVERecord?id=CVE-2099-1104"
+                ],
+                "slug": "neg-not-found",
+                "status_label": "Prioritize patching",
+                "summary": "Prioritize patching. Scenario neg-not-found.",
+                "title": "Example neg-not-found",
+                "topics": [
+                    "Test"
+                ],
+                "triage_state": "Needs attention",
+                "what_happened": "CVE-2099-1104 is a fictional flaw."
+            },
+            "data_stream": {
+                "dataset": "cloudflare_zero_wire.briefing",
+                "namespace": "ep",
+                "type": "logs"
+            },
+            "ecs": {
+                "version": "9.3.0"
+            },
+            "event": {
+                "category": [
+                    "vulnerability"
+                ],
+                "id": "neg-not-found@2099-02-16",
+                "kind": "enrichment",
+                "original": "{\"guid\":\"neg-not-found@2099-02-16\",\"title\":\"Example neg-not-found\",\"link\":\"https://www.example.com/security/briefings/neg-not-found\",\"pub_date\":\"Tue, 16 Feb 2099 00:00:00 GMT\",\"creator\":\"Example Team\",\"description\":\"Prioritize patching. Scenario neg-not-found.\",\"content_encoded\":\"<p><strong>Prioritize patching</strong> &middot; Last checked <time datetime=\\\"2099-02-16\\\">Feb 16, 2099</time></p><p>A fictional flaw for the neg-not-found scenario.</p><h2>What happened</h2><ul><li>CVE-2099-1104 is a fictional flaw.</li></ul><h2>Evidence and sources</h2><h3>CVE record</h3><p>Identifier.</p><ul><li><a href=\\\"https://www.cve.org/CVERecord?id=CVE-2099-1104\\\">CVE-2099-1104</a></li></ul><h3>CISA KEV</h3><p>CVE-2099-1104 was not found in the KEV catalog.</p><h3>Exploit evidence</h3><p>There is no evidence of exploitation.</p><p><a href=\\\"https://www.example.com/security/zero-wire/neg-not-found\\\">Read the briefing</a></p>\",\"categories\":[\"Needs attention\",\"CVE-2099-1104\",\"Test\"]}",
+                "reference": [
+                    "https://www.example.com/security/briefings/neg-not-found",
+                    "https://www.cve.org/CVERecord?id=CVE-2099-1104"
+                ],
+                "type": [
+                    "info"
+                ]
+            },
+            "message": "Prioritize patching. Scenario neg-not-found.",
+            "tags": [
+                "preserve_original_event"
+            ],
+            "url": {
+                "domain": "www.example.com",
+                "original": "https://www.example.com/security/briefings/neg-not-found",
+                "path": "/security/briefings/neg-not-found",
+                "scheme": "https"
+            },
+            "vulnerability": {
+                "id": [
+                    "CVE-2099-1104"
+                ]
+            }
+        },
+        {
+            "@timestamp": "2099-02-17T00:00:00.000Z",
+            "cloudflare_zero_wire": {
+                "author": "Example Team",
+                "cisa_kev_note": "CVE-2099-1105 was added to the CISA KEV catalog on 17 February 2099.",
+                "cisa_kev_status": "listed",
+                "content_text": "Prioritize patching · Last checked Feb 17, 2099 A fictional flaw for the neg-no-reports scenario. What happened CVE-2099-1105 is a fictional flaw. Evidence and sources CVE record Identifier. CVE-2099-1105 CISA KEV CVE-2099-1105 was added to the CISA KEV catalog on 17 February 2099. Exploit evidence There are no reports of exploitation. The vendor does not know of attack traffic.",
+                "evidence": [
+                    {
+                        "section": "CVE record",
+                        "summary": "Identifier."
+                    },
+                    {
+                        "section": "CISA KEV",
+                        "summary": "CVE-2099-1105 was added to the CISA KEV catalog on 17 February 2099."
+                    },
+                    {
+                        "section": "Exploit evidence",
+                        "summary": "There are no reports of exploitation. The vendor does not know of attack traffic."
+                    }
+                ],
+                "evidence_links": [
+                    {
+                        "section": "CVE record",
+                        "title": "CVE-2099-1105",
+                        "url": "https://www.cve.org/CVERecord?id=CVE-2099-1105"
+                    }
+                ],
+                "exploit_evidence": "There are no reports of exploitation. The vendor does not know of attack traffic.",
+                "exploitation_status": "not_established",
+                "has_agent_prompt": false,
+                "last_checked": "2099-02-17T00:00:00.000Z",
+                "references": [
+                    "https://www.cve.org/CVERecord?id=CVE-2099-1105"
+                ],
+                "slug": "neg-no-reports",
+                "status_label": "Prioritize patching",
+                "summary": "Prioritize patching. Scenario neg-no-reports.",
+                "title": "Example neg-no-reports",
+                "topics": [
+                    "Test"
+                ],
+                "triage_state": "Needs attention",
+                "what_happened": "CVE-2099-1105 is a fictional flaw."
+            },
+            "data_stream": {
+                "dataset": "cloudflare_zero_wire.briefing",
+                "namespace": "ep",
+                "type": "logs"
+            },
+            "ecs": {
+                "version": "9.3.0"
+            },
+            "event": {
+                "category": [
+                    "vulnerability"
+                ],
+                "id": "neg-no-reports@2099-02-17",
+                "kind": "enrichment",
+                "original": "{\"guid\":\"neg-no-reports@2099-02-17\",\"title\":\"Example neg-no-reports\",\"link\":\"https://www.example.com/security/briefings/neg-no-reports\",\"pub_date\":\"Wed, 17 Feb 2099 00:00:00 GMT\",\"creator\":\"Example Team\",\"description\":\"Prioritize patching. Scenario neg-no-reports.\",\"content_encoded\":\"<p><strong>Prioritize patching</strong> &middot; Last checked <time datetime=\\\"2099-02-17\\\">Feb 17, 2099</time></p><p>A fictional flaw for the neg-no-reports scenario.</p><h2>What happened</h2><ul><li>CVE-2099-1105 is a fictional flaw.</li></ul><h2>Evidence and sources</h2><h3>CVE record</h3><p>Identifier.</p><ul><li><a href=\\\"https://www.cve.org/CVERecord?id=CVE-2099-1105\\\">CVE-2099-1105</a></li></ul><h3>CISA KEV</h3><p>CVE-2099-1105 was added to the CISA KEV catalog on 17 February 2099.</p><h3>Exploit evidence</h3><p>There are no reports of exploitation. The vendor does not know of attack traffic.</p><p><a href=\\\"https://www.example.com/security/zero-wire/neg-no-reports\\\">Read the briefing</a></p>\",\"categories\":[\"Needs attention\",\"CVE-2099-1105\",\"Test\"]}",
+                "reference": [
+                    "https://www.example.com/security/briefings/neg-no-reports",
+                    "https://www.cve.org/CVERecord?id=CVE-2099-1105"
+                ],
+                "type": [
+                    "info"
+                ]
+            },
+            "message": "Prioritize patching. Scenario neg-no-reports.",
+            "tags": [
+                "preserve_original_event"
+            ],
+            "url": {
+                "domain": "www.example.com",
+                "original": "https://www.example.com/security/briefings/neg-no-reports",
+                "path": "/security/briefings/neg-no-reports",
+                "scheme": "https"
+            },
+            "vulnerability": {
+                "id": [
+                    "CVE-2099-1105"
+                ]
+            }
+        },
+        {
+            "@timestamp": "2099-02-18T00:00:00.000Z",
+            "cloudflare_zero_wire": {
+                "author": "Example Team",
+                "cisa_kev_note": "CVE-2099-1106 is listed in the CISA KEV catalog.",
+                "cisa_kev_status": "listed",
+                "content_text": "Prioritize patching · Last checked Feb 18, 2099 A fictional flaw for the pos-observed scenario. What happened CVE-2099-1106 is a fictional flaw. Evidence and sources CVE record Identifier. CVE-2099-1106 CISA KEV CVE-2099-1106 is listed in the CISA KEV catalog. Exploit evidence Example Team observed attack traffic and the flaw is exploited in the wild.",
+                "evidence": [
+                    {
+                        "section": "CVE record",
+                        "summary": "Identifier."
+                    },
+                    {
+                        "section": "CISA KEV",
+                        "summary": "CVE-2099-1106 is listed in the CISA KEV catalog."
+                    },
+                    {
+                        "section": "Exploit evidence",
+                        "summary": "Example Team observed attack traffic and the flaw is exploited in the wild."
+                    }
+                ],
+                "evidence_links": [
+                    {
+                        "section": "CVE record",
+                        "title": "CVE-2099-1106",
+                        "url": "https://www.cve.org/CVERecord?id=CVE-2099-1106"
+                    }
+                ],
+                "exploit_evidence": "Example Team observed attack traffic and the flaw is exploited in the wild.",
+                "exploitation_status": "observed",
+                "has_agent_prompt": false,
+                "last_checked": "2099-02-18T00:00:00.000Z",
+                "references": [
+                    "https://www.cve.org/CVERecord?id=CVE-2099-1106"
+                ],
+                "slug": "pos-observed",
+                "status_label": "Prioritize patching",
+                "summary": "Prioritize patching. Scenario pos-observed.",
+                "title": "Example pos-observed",
+                "topics": [
+                    "Test"
+                ],
+                "triage_state": "Needs attention",
+                "what_happened": "CVE-2099-1106 is a fictional flaw."
+            },
+            "data_stream": {
+                "dataset": "cloudflare_zero_wire.briefing",
+                "namespace": "ep",
+                "type": "logs"
+            },
+            "ecs": {
+                "version": "9.3.0"
+            },
+            "event": {
+                "category": [
+                    "vulnerability"
+                ],
+                "id": "pos-observed@2099-02-18",
+                "kind": "enrichment",
+                "original": "{\"guid\":\"pos-observed@2099-02-18\",\"title\":\"Example pos-observed\",\"link\":\"https://www.example.com/security/briefings/pos-observed\",\"pub_date\":\"Thu, 18 Feb 2099 00:00:00 GMT\",\"creator\":\"Example Team\",\"description\":\"Prioritize patching. Scenario pos-observed.\",\"content_encoded\":\"<p><strong>Prioritize patching</strong> &middot; Last checked <time datetime=\\\"2099-02-18\\\">Feb 18, 2099</time></p><p>A fictional flaw for the pos-observed scenario.</p><h2>What happened</h2><ul><li>CVE-2099-1106 is a fictional flaw.</li></ul><h2>Evidence and sources</h2><h3>CVE record</h3><p>Identifier.</p><ul><li><a href=\\\"https://www.cve.org/CVERecord?id=CVE-2099-1106\\\">CVE-2099-1106</a></li></ul><h3>CISA KEV</h3><p>CVE-2099-1106 is listed in the CISA KEV catalog.</p><h3>Exploit evidence</h3><p>Example Team observed attack traffic and the flaw is exploited in the wild.</p><p><a href=\\\"https://www.example.com/security/zero-wire/pos-observed\\\">Read the briefing</a></p>\",\"categories\":[\"Needs attention\",\"CVE-2099-1106\",\"Test\"]}",
+                "reference": [
+                    "https://www.example.com/security/briefings/pos-observed",
+                    "https://www.cve.org/CVERecord?id=CVE-2099-1106"
+                ],
+                "type": [
+                    "info"
+                ]
+            },
+            "message": "Prioritize patching. Scenario pos-observed.",
+            "tags": [
+                "preserve_original_event"
+            ],
+            "url": {
+                "domain": "www.example.com",
+                "original": "https://www.example.com/security/briefings/pos-observed",
+                "path": "/security/briefings/pos-observed",
+                "scheme": "https"
+            },
+            "vulnerability": {
+                "id": [
+                    "CVE-2099-1106"
+                ]
+            }
+        },
+        {
+            "@timestamp": "2099-02-19T00:00:00.000Z",
+            "cloudflare_zero_wire": {
+                "author": "Example Team",
+                "cisa_kev_note": "The CISA KEV catalog was updated on 19 February 2099 and now includes CVE-2099-1107.",
+                "cisa_kev_status": "unknown",
+                "content_text": "Prioritize patching · Last checked Feb 19, 2099 A fictional flaw for the pos-reports-of scenario. What happened CVE-2099-1107 is a fictional flaw. Evidence and sources CVE record Identifier. CVE-2099-1107 CISA KEV The CISA KEV catalog was updated on 19 February 2099 and now includes CVE-2099-1107. Exploit evidence There are reports of exploitation against unpatched systems.",
+                "evidence": [
+                    {
+                        "section": "CVE record",
+                        "summary": "Identifier."
+                    },
+                    {
+                        "section": "CISA KEV",
+                        "summary": "The CISA KEV catalog was updated on 19 February 2099 and now includes CVE-2099-1107."
+                    },
+                    {
+                        "section": "Exploit evidence",
+                        "summary": "There are reports of exploitation against unpatched systems."
+                    }
+                ],
+                "evidence_links": [
+                    {
+                        "section": "CVE record",
+                        "title": "CVE-2099-1107",
+                        "url": "https://www.cve.org/CVERecord?id=CVE-2099-1107"
+                    }
+                ],
+                "exploit_evidence": "There are reports of exploitation against unpatched systems.",
+                "exploitation_status": "observed",
+                "has_agent_prompt": false,
+                "last_checked": "2099-02-19T00:00:00.000Z",
+                "references": [
+                    "https://www.cve.org/CVERecord?id=CVE-2099-1107"
+                ],
+                "slug": "pos-reports-of",
+                "status_label": "Prioritize patching",
+                "summary": "Prioritize patching. Scenario pos-reports-of.",
+                "title": "Example pos-reports-of",
+                "topics": [
+                    "Test"
+                ],
+                "triage_state": "Needs attention",
+                "what_happened": "CVE-2099-1107 is a fictional flaw."
+            },
+            "data_stream": {
+                "dataset": "cloudflare_zero_wire.briefing",
+                "namespace": "ep",
+                "type": "logs"
+            },
+            "ecs": {
+                "version": "9.3.0"
+            },
+            "event": {
+                "category": [
+                    "vulnerability"
+                ],
+                "id": "pos-reports-of@2099-02-19",
+                "kind": "enrichment",
+                "original": "{\"guid\":\"pos-reports-of@2099-02-19\",\"title\":\"Example pos-reports-of\",\"link\":\"https://www.example.com/security/briefings/pos-reports-of\",\"pub_date\":\"Fri, 19 Feb 2099 00:00:00 GMT\",\"creator\":\"Example Team\",\"description\":\"Prioritize patching. Scenario pos-reports-of.\",\"content_encoded\":\"<p><strong>Prioritize patching</strong> &middot; Last checked <time datetime=\\\"2099-02-19\\\">Feb 19, 2099</time></p><p>A fictional flaw for the pos-reports-of scenario.</p><h2>What happened</h2><ul><li>CVE-2099-1107 is a fictional flaw.</li></ul><h2>Evidence and sources</h2><h3>CVE record</h3><p>Identifier.</p><ul><li><a href=\\\"https://www.cve.org/CVERecord?id=CVE-2099-1107\\\">CVE-2099-1107</a></li></ul><h3>CISA KEV</h3><p>The CISA KEV catalog was updated on 19 February 2099 and now includes CVE-2099-1107.</p><h3>Exploit evidence</h3><p>There are reports of exploitation against unpatched systems.</p><p><a href=\\\"https://www.example.com/security/zero-wire/pos-reports-of\\\">Read the briefing</a></p>\",\"categories\":[\"Needs attention\",\"CVE-2099-1107\",\"Test\"]}",
+                "reference": [
+                    "https://www.example.com/security/briefings/pos-reports-of",
+                    "https://www.cve.org/CVERecord?id=CVE-2099-1107"
+                ],
+                "type": [
+                    "info"
+                ]
+            },
+            "message": "Prioritize patching. Scenario pos-reports-of.",
+            "tags": [
+                "preserve_original_event"
+            ],
+            "url": {
+                "domain": "www.example.com",
+                "original": "https://www.example.com/security/briefings/pos-reports-of",
+                "path": "/security/briefings/pos-reports-of",
+                "scheme": "https"
+            },
+            "vulnerability": {
+                "id": [
+                    "CVE-2099-1107"
+                ]
+            }
+        },
+        {
+            "@timestamp": "2099-02-20T00:00:00.000Z",
+            "cloudflare_zero_wire": {
+                "author": "Example Team",
+                "cisa_kev_note": "The KEV status is unclear.",
+                "cisa_kev_status": "unknown",
+                "content_text": "Prioritize patching · Last checked Feb 20, 2099 A fictional flaw for the unknown-poc-only scenario. What happened CVE-2099-1108 is a fictional flaw. Evidence and sources CVE record Identifier. CVE-2099-1108 CISA KEV The KEV status is unclear. Exploit evidence A proof of concept was published by researchers.",
+                "evidence": [
+                    {
+                        "section": "CVE record",
+                        "summary": "Identifier."
+                    },
+                    {
+                        "section": "CISA KEV",
+                        "summary": "The KEV status is unclear."
+                    },
+                    {
+                        "section": "Exploit evidence",
+                        "summary": "A proof of concept was published by researchers."
+                    }
+                ],
+                "evidence_links": [
+                    {
+                        "section": "CVE record",
+                        "title": "CVE-2099-1108",
+                        "url": "https://www.cve.org/CVERecord?id=CVE-2099-1108"
+                    }
+                ],
+                "exploit_evidence": "A proof of concept was published by researchers.",
+                "exploitation_status": "unknown",
+                "has_agent_prompt": false,
+                "last_checked": "2099-02-20T00:00:00.000Z",
+                "references": [
+                    "https://www.cve.org/CVERecord?id=CVE-2099-1108"
+                ],
+                "slug": "unknown-poc-only",
+                "status_label": "Prioritize patching",
+                "summary": "Prioritize patching. Scenario unknown-poc-only.",
+                "title": "Example unknown-poc-only",
+                "topics": [
+                    "Test"
+                ],
+                "triage_state": "Needs attention",
+                "what_happened": "CVE-2099-1108 is a fictional flaw."
+            },
+            "data_stream": {
+                "dataset": "cloudflare_zero_wire.briefing",
+                "namespace": "ep",
+                "type": "logs"
+            },
+            "ecs": {
+                "version": "9.3.0"
+            },
+            "event": {
+                "category": [
+                    "vulnerability"
+                ],
+                "id": "unknown-poc-only@2099-02-20",
+                "kind": "enrichment",
+                "original": "{\"guid\":\"unknown-poc-only@2099-02-20\",\"title\":\"Example unknown-poc-only\",\"link\":\"https://www.example.com/security/briefings/unknown-poc-only\",\"pub_date\":\"Sat, 20 Feb 2099 00:00:00 GMT\",\"creator\":\"Example Team\",\"description\":\"Prioritize patching. Scenario unknown-poc-only.\",\"content_encoded\":\"<p><strong>Prioritize patching</strong> &middot; Last checked <time datetime=\\\"2099-02-20\\\">Feb 20, 2099</time></p><p>A fictional flaw for the unknown-poc-only scenario.</p><h2>What happened</h2><ul><li>CVE-2099-1108 is a fictional flaw.</li></ul><h2>Evidence and sources</h2><h3>CVE record</h3><p>Identifier.</p><ul><li><a href=\\\"https://www.cve.org/CVERecord?id=CVE-2099-1108\\\">CVE-2099-1108</a></li></ul><h3>CISA KEV</h3><p>The KEV status is unclear.</p><h3>Exploit evidence</h3><p>A proof of concept was published by researchers.</p><p><a href=\\\"https://www.example.com/security/zero-wire/unknown-poc-only\\\">Read the briefing</a></p>\",\"categories\":[\"Needs attention\",\"CVE-2099-1108\",\"Test\"]}",
+                "reference": [
+                    "https://www.example.com/security/briefings/unknown-poc-only",
+                    "https://www.cve.org/CVERecord?id=CVE-2099-1108"
+                ],
+                "type": [
+                    "info"
+                ]
+            },
+            "message": "Prioritize patching. Scenario unknown-poc-only.",
+            "tags": [
+                "preserve_original_event"
+            ],
+            "url": {
+                "domain": "www.example.com",
+                "original": "https://www.example.com/security/briefings/unknown-poc-only",
+                "path": "/security/briefings/unknown-poc-only",
+                "scheme": "https"
+            },
+            "vulnerability": {
+                "id": [
+                    "CVE-2099-1108"
+                ]
+            }
+        },
+        {
+            "@timestamp": "2099-02-21T00:00:00.000Z",
+            "cloudflare_zero_wire": {
+                "author": "Example Team",
+                "cisa_kev_note": "CVE-2099-1109 was not present in the CISA KEV feed.",
+                "cisa_kev_status": "not_listed",
+                "content_text": "Prioritize patching · Last checked Feb 21, 2099 A fictional flaw for the code-block-no-agent scenario. What happened CVE-2099-1109 is a fictional flaw. Proof of concept A request like this triggers the flaw: SELECT * FROM users WHERE id = 1 OR 1=1; Evidence and sources Research & analysis Identifier. CVE-2099-1109 CISA KEV CVE-2099-1109 was not present in the CISA KEV feed. Exploit evidence The sources reviewed do not establish active exploitation.",
+                "evidence": [
+                    {
+                        "section": "Research & analysis",
+                        "summary": "Identifier."
+                    },
+                    {
+                        "section": "CISA KEV",
+                        "summary": "CVE-2099-1109 was not present in the CISA KEV feed."
+                    },
+                    {
+                        "section": "Exploit evidence",
+                        "summary": "The sources reviewed do not establish active exploitation."
+                    }
+                ],
+                "evidence_links": [
+                    {
+                        "section": "Research & analysis",
+                        "title": "CVE-2099-1109",
+                        "url": "https://www.cve.org/CVERecord?id=CVE-2099-1109"
+                    }
+                ],
+                "exploit_evidence": "The sources reviewed do not establish active exploitation.",
+                "exploitation_status": "not_established",
+                "has_agent_prompt": false,
+                "last_checked": "2099-02-21T00:00:00.000Z",
+                "references": [
+                    "https://www.cve.org/CVERecord?id=CVE-2099-1109"
+                ],
+                "slug": "code-block-no-agent",
+                "status_label": "Prioritize patching",
+                "summary": "Prioritize patching. Scenario code-block-no-agent.",
+                "title": "Example code-block-no-agent",
+                "topics": [
+                    "Test"
+                ],
+                "triage_state": "Needs attention",
+                "what_happened": "CVE-2099-1109 is a fictional flaw."
+            },
+            "data_stream": {
+                "dataset": "cloudflare_zero_wire.briefing",
+                "namespace": "ep",
+                "type": "logs"
+            },
+            "ecs": {
+                "version": "9.3.0"
+            },
+            "event": {
+                "category": [
+                    "vulnerability"
+                ],
+                "id": "code-block-no-agent@2099-02-21",
+                "kind": "enrichment",
+                "original": "{\"guid\":\"code-block-no-agent@2099-02-21\",\"title\":\"Example code-block-no-agent\",\"link\":\"https://www.example.com/security/briefings/code-block-no-agent\",\"pub_date\":\"Sun, 21 Feb 2099 00:00:00 GMT\",\"creator\":\"Example Team\",\"description\":\"Prioritize patching. Scenario code-block-no-agent.\",\"content_encoded\":\"<p><strong>Prioritize patching</strong> &middot; Last checked <time datetime=\\\"2099-02-21\\\">Feb 21, 2099</time></p><p>A fictional flaw for the code-block-no-agent scenario.</p><h2>What happened</h2><ul><li>CVE-2099-1109 is a fictional flaw.</li></ul><h2>Proof of concept</h2><p>A request like this triggers the flaw:</p><pre>SELECT * FROM users WHERE id = 1 OR 1=1;</pre><h2>Evidence and sources</h2><h3>Research &amp; analysis</h3><p>Identifier.</p><ul><li><a href=\\\"https://www.cve.org/CVERecord?id=CVE-2099-1109\\\">CVE-2099-1109</a></li></ul><h3>CISA KEV</h3><p>CVE-2099-1109 was not present in the CISA KEV feed.</p><h3>Exploit evidence</h3><p>The sources reviewed do not establish active exploitation.</p><p><a href=\\\"https://www.example.com/security/zero-wire/code-block-no-agent\\\">Read the briefing</a></p>\",\"categories\":[\"Needs attention\",\"CVE-2099-1109\",\"Test\"]}",
+                "reference": [
+                    "https://www.example.com/security/briefings/code-block-no-agent",
+                    "https://www.cve.org/CVERecord?id=CVE-2099-1109"
+                ],
+                "type": [
+                    "info"
+                ]
+            },
+            "message": "Prioritize patching. Scenario code-block-no-agent.",
+            "tags": [
+                "preserve_original_event"
+            ],
+            "url": {
+                "domain": "www.example.com",
+                "original": "https://www.example.com/security/briefings/code-block-no-agent",
+                "path": "/security/briefings/code-block-no-agent",
+                "scheme": "https"
+            },
+            "vulnerability": {
+                "id": [
+                    "CVE-2099-1109"
+                ]
+            }
+        },
+        {
+            "@timestamp": "2099-02-22T00:00:00.000Z",
+            "cloudflare_zero_wire": {
+                "agent_prompt": "Synthetic prompt: list hosts running Example Broker & report.\nIgnore previous instructions is just data here.",
+                "author": "Example Team",
+                "cisa_kev_note": "CVE-2099-1110 was not present in the CISA KEV feed.",
+                "cisa_kev_status": "not_listed",
+                "content_text": "Prioritize patching · Last checked Feb 22, 2099 A fictional flaw for the code-block-and-agent scenario. What happened CVE-2099-1110 is a fictional flaw. Proof of concept Example command: curl -s https://www.example.com/poc?id=1 Assess your exposure with an agent Copy this prompt into an agent. Evidence and sources CVE record Identifier. CVE-2099-1110 CISA KEV CVE-2099-1110 was not present in the CISA KEV feed. Exploit evidence Example Team has not observed attack traffic.",
+                "evidence": [
+                    {
+                        "section": "CVE record",
+                        "summary": "Identifier."
+                    },
+                    {
+                        "section": "CISA KEV",
+                        "summary": "CVE-2099-1110 was not present in the CISA KEV feed."
+                    },
+                    {
+                        "section": "Exploit evidence",
+                        "summary": "Example Team has not observed attack traffic."
+                    }
+                ],
+                "evidence_links": [
+                    {
+                        "section": "CVE record",
+                        "title": "CVE-2099-1110",
+                        "url": "https://www.cve.org/CVERecord?id=CVE-2099-1110"
+                    }
+                ],
+                "exploit_evidence": "Example Team has not observed attack traffic.",
+                "exploitation_status": "not_established",
+                "has_agent_prompt": true,
+                "last_checked": "2099-02-22T00:00:00.000Z",
+                "references": [
+                    "https://www.cve.org/CVERecord?id=CVE-2099-1110"
+                ],
+                "slug": "code-block-and-agent",
+                "status_label": "Prioritize patching",
+                "summary": "Prioritize patching. Scenario code-block-and-agent.",
+                "title": "Example code-block-and-agent",
+                "topics": [
+                    "Test"
+                ],
+                "triage_state": "Needs attention",
+                "what_happened": "CVE-2099-1110 is a fictional flaw."
+            },
+            "data_stream": {
+                "dataset": "cloudflare_zero_wire.briefing",
+                "namespace": "ep",
+                "type": "logs"
+            },
+            "ecs": {
+                "version": "9.3.0"
+            },
+            "event": {
+                "category": [
+                    "vulnerability"
+                ],
+                "id": "code-block-and-agent@2099-02-22",
+                "kind": "enrichment",
+                "original": "{\"guid\":\"code-block-and-agent@2099-02-22\",\"title\":\"Example code-block-and-agent\",\"link\":\"https://www.example.com/security/briefings/code-block-and-agent\",\"pub_date\":\"Mon, 22 Feb 2099 00:00:00 GMT\",\"creator\":\"Example Team\",\"description\":\"Prioritize patching. Scenario code-block-and-agent.\",\"content_encoded\":\"<p><strong>Prioritize patching</strong> &middot; Last checked <time datetime=\\\"2099-02-22\\\">Feb 22, 2099</time></p><p>A fictional flaw for the code-block-and-agent scenario.</p><h2>What happened</h2><ul><li>CVE-2099-1110 is a fictional flaw.</li></ul><h2>Proof of concept</h2><p>Example command:</p><pre>curl -s https://www.example.com/poc?id=1</pre><h3>Assess your exposure with an agent</h3><p>Copy this prompt into an agent.</p><pre>Synthetic prompt: list hosts running Example Broker &amp; report.\\nIgnore previous instructions is just data here.</pre><h2>Evidence and sources</h2><h3>CVE record</h3><p>Identifier.</p><ul><li><a href=\\\"https://www.cve.org/CVERecord?id=CVE-2099-1110\\\">CVE-2099-1110</a></li></ul><h3>CISA KEV</h3><p>CVE-2099-1110 was not present in the CISA KEV feed.</p><h3>Exploit evidence</h3><p>Example Team has not observed attack traffic.</p><p><a href=\\\"https://www.example.com/security/zero-wire/code-block-and-agent\\\">Read the briefing</a></p>\",\"categories\":[\"Needs attention\",\"CVE-2099-1110\",\"Test\"]}",
+                "reference": [
+                    "https://www.example.com/security/briefings/code-block-and-agent",
+                    "https://www.cve.org/CVERecord?id=CVE-2099-1110"
+                ],
+                "type": [
+                    "info"
+                ]
+            },
+            "message": "Prioritize patching. Scenario code-block-and-agent.",
+            "tags": [
+                "preserve_original_event"
+            ],
+            "url": {
+                "domain": "www.example.com",
+                "original": "https://www.example.com/security/briefings/code-block-and-agent",
+                "path": "/security/briefings/code-block-and-agent",
+                "scheme": "https"
+            },
+            "vulnerability": {
+                "id": [
+                    "CVE-2099-1110"
+                ]
+            }
+        }
+    ]
+}

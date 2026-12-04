@@ -1,0 +1,271 @@
+{
+    "expected": [
+        {
+            "@timestamp": "2099-01-03T00:00:00.000Z",
+            "cloudflare_zero_wire": {
+                "author": "Example Team",
+                "chronology": [
+                    {
+                        "date": "2099-01-03",
+                        "text": "Vendor published a fix."
+                    }
+                ],
+                "cisa_kev_status": "unknown",
+                "content_text": "Prioritize patching · Last checked Jan 4, 2099 A fictional kernel flaw. Update chronology Jan 3, 2099: Vendor published a fix. What to do now Patch.",
+                "exploitation_status": "unknown",
+                "first_published": "2099-01-03T00:00:00.000Z",
+                "has_agent_prompt": false,
+                "last_checked": "2099-01-04T00:00:00.000Z",
+                "last_updated": "2099-01-03T00:00:00.000Z",
+                "recommended_actions": "Patch.",
+                "slug": "example-kernel-flaw",
+                "status_label": "Prioritize patching",
+                "summary": "Prioritize patching. A fictional kernel race condition can lead to memory corruption. Apply the vendor update.",
+                "title": "Example kernel flaw",
+                "topics": [
+                    "Kernel",
+                    "Race condition",
+                    "Memory corruption",
+                    "RCE"
+                ],
+                "triage_state": "Needs attention"
+            },
+            "data_stream": {
+                "dataset": "cloudflare_zero_wire.briefing",
+                "namespace": "ep",
+                "type": "logs"
+            },
+            "ecs": {
+                "version": "9.3.0"
+            },
+            "event": {
+                "category": [
+                    "vulnerability"
+                ],
+                "id": "example-kernel-flaw@2099-01-03",
+                "kind": "enrichment",
+                "original": "{\"guid\":\"example-kernel-flaw@2099-01-03\",\"title\":\"Example kernel flaw\",\"link\":\"https://www.example.com/security/briefings/example-kernel-flaw\",\"pub_date\":\"Sat, 03 Jan 2099 00:00:00 GMT\",\"creator\":\"Example Team\",\"description\":\"Prioritize patching. A fictional kernel race condition can lead to memory corruption. Apply the vendor update.\",\"content_encoded\":\"<p><strong>Prioritize patching</strong> &middot; Last checked <time datetime=\\\"2099-01-04\\\">Jan 4, 2099</time></p><p>A fictional kernel flaw.</p><h2>Update chronology</h2><ul><li><time datetime=\\\"2099-01-03\\\">Jan 3, 2099</time>: Vendor published a fix.</li></ul><h2>What to do now</h2><ol><li>Patch.</li></ol>\",\"categories\":[\"Needs attention\",\"CVE-2099-0001\",\"Kernel\",\"Race condition\",\"Memory corruption\",\"RCE\"]}",
+                "reference": "https://www.example.com/security/briefings/example-kernel-flaw",
+                "type": [
+                    "info"
+                ]
+            },
+            "message": "Prioritize patching. A fictional kernel race condition can lead to memory corruption. Apply the vendor update.",
+            "tags": [
+                "preserve_original_event"
+            ],
+            "url": {
+                "domain": "www.example.com",
+                "original": "https://www.example.com/security/briefings/example-kernel-flaw",
+                "path": "/security/briefings/example-kernel-flaw",
+                "scheme": "https"
+            },
+            "vulnerability": {
+                "id": [
+                    "CVE-2099-0001"
+                ]
+            }
+        },
+        {
+            "@timestamp": "2099-01-02T00:00:00.000Z",
+            "cloudflare_zero_wire": {
+                "author": "Example Team",
+                "content_text": "Review trust settings · Last checked Jan 2, 2099 No CVE has been assigned. What to do now Review trust stores.",
+                "has_agent_prompt": false,
+                "last_checked": "2099-01-02T00:00:00.000Z",
+                "recommended_actions": "Review trust stores.",
+                "slug": "example-pki-trust",
+                "status_label": "Review trust settings",
+                "summary": "Review trust settings. A fictional certificate authority issue has no CVE assigned. Review trust store entries.",
+                "title": "Example PKI trust issue",
+                "topics": [
+                    "PKI",
+                    "TLS"
+                ],
+                "triage_state": "Needs attention"
+            },
+            "data_stream": {
+                "dataset": "cloudflare_zero_wire.briefing",
+                "namespace": "ep",
+                "type": "logs"
+            },
+            "ecs": {
+                "version": "9.3.0"
+            },
+            "event": {
+                "category": [
+                    "vulnerability"
+                ],
+                "id": "example-pki-trust@2099-01-02",
+                "kind": "enrichment",
+                "original": "{\"guid\":\"example-pki-trust@2099-01-02\",\"title\":\"Example PKI trust issue\",\"link\":\"https://www.example.com/security/briefings/example-pki-trust\",\"pub_date\":\"Fri, 02 Jan 2099 00:00:00 GMT\",\"creator\":\"Example Team\",\"description\":\"Review trust settings. A fictional certificate authority issue has no CVE assigned. Review trust store entries.\",\"content_encoded\":\"<p><strong>Review trust settings</strong> &middot; Last checked <time datetime=\\\"2099-01-02\\\">Jan 2, 2099</time></p><p>No CVE has been assigned.</p><h2>What to do now</h2><ul><li>Review trust stores.</li></ul>\",\"categories\":[\"Needs attention\",\"PKI\",\"TLS\"]}",
+                "reference": "https://www.example.com/security/briefings/example-pki-trust",
+                "type": [
+                    "info"
+                ]
+            },
+            "message": "Review trust settings. A fictional certificate authority issue has no CVE assigned. Review trust store entries.",
+            "tags": [
+                "preserve_original_event"
+            ],
+            "url": {
+                "domain": "www.example.com",
+                "original": "https://www.example.com/security/briefings/example-pki-trust",
+                "path": "/security/briefings/example-pki-trust",
+                "scheme": "https"
+            }
+        },
+        {
+            "@timestamp": "2099-01-01T00:00:00.000Z",
+            "cloudflare_zero_wire": {
+                "author": "Example Team",
+                "cisa_kev_status": "unknown",
+                "content_text": "Assess your exposure · Last checked Jan 1, 2099 Input & output handling <bug> in a fictional app. SELECT * FROM users WHERE id = '1';",
+                "exploitation_status": "unknown",
+                "has_agent_prompt": false,
+                "last_checked": "2099-01-01T00:00:00.000Z",
+                "slug": "example-web-sqli",
+                "status_label": "Assess your exposure",
+                "summary": "Assess your exposure. The app's login & search endpoints are affected by two fictional flaws. Review <exposed> instances.",
+                "title": "Example web app SQL injection",
+                "topics": [
+                    "SQL injection"
+                ],
+                "triage_state": "Reference"
+            },
+            "data_stream": {
+                "dataset": "cloudflare_zero_wire.briefing",
+                "namespace": "ep",
+                "type": "logs"
+            },
+            "ecs": {
+                "version": "9.3.0"
+            },
+            "event": {
+                "category": [
+                    "vulnerability"
+                ],
+                "id": "example-web-sqli@2099-01-01",
+                "kind": "enrichment",
+                "original": "{\"guid\":\"example-web-sqli@2099-01-01\",\"title\":\"Example web app SQL injection\",\"link\":\"https://www.example.com/security/briefings/example-web-sqli\",\"pub_date\":\"Thu, 01 Jan 2099 00:00:00 GMT\",\"creator\":\"Example Team\",\"description\":\"Assess your exposure. The app's login & search endpoints are affected by two fictional flaws. Review <exposed> instances.\",\"content_encoded\":\"<p><strong>Assess your exposure</strong> &middot; Last checked <time datetime=\\\"2099-01-01\\\">Jan 1, 2099</time></p><p>Input &amp; output handling &lt;bug&gt; in a fictional app.</p><pre>SELECT * FROM users WHERE id = &apos;1&apos;;</pre>\",\"categories\":[\"Reference\",\"CVE-2099-0002\",\"CVE-2099-0003\",\"SQL injection\"]}",
+                "reference": "https://www.example.com/security/briefings/example-web-sqli",
+                "type": [
+                    "info"
+                ]
+            },
+            "message": "Assess your exposure. The app's login & search endpoints are affected by two fictional flaws. Review <exposed> instances.",
+            "tags": [
+                "preserve_original_event"
+            ],
+            "url": {
+                "domain": "www.example.com",
+                "original": "https://www.example.com/security/briefings/example-web-sqli",
+                "path": "/security/briefings/example-web-sqli",
+                "scheme": "https"
+            },
+            "vulnerability": {
+                "id": [
+                    "CVE-2099-0002",
+                    "CVE-2099-0003"
+                ]
+            }
+        },
+        {
+            "@timestamp": "2099-01-06T00:00:00.000Z",
+            "cloudflare_zero_wire": {
+                "author": "Example Team",
+                "cisa_kev_status": "unknown",
+                "content_text": "Update affected systems · Last checked Jan 6, 2099 Entities & <tags> are kept raw in the HTML body.",
+                "exploitation_status": "unknown",
+                "has_agent_prompt": false,
+                "last_checked": "2099-01-06T00:00:00.000Z",
+                "slug": "example-entity-item",
+                "status_label": "Update affected systems",
+                "summary": "Update affected systems. A fictional vendor &amp; partner issue.",
+                "title": "Example entity item",
+                "topics": [
+                    "Vendor &amp; Partner"
+                ],
+                "triage_state": "Needs attention"
+            },
+            "data_stream": {
+                "dataset": "cloudflare_zero_wire.briefing",
+                "namespace": "ep",
+                "type": "logs"
+            },
+            "ecs": {
+                "version": "9.3.0"
+            },
+            "event": {
+                "category": [
+                    "vulnerability"
+                ],
+                "id": "example-entity-item@2099-01-06",
+                "kind": "enrichment",
+                "original": "{\"guid\":\"example-entity-item@2099-01-06\",\"title\":\"Example entity item\",\"link\":\"https://www.example.com/security/briefings/example-entity-item\",\"pub_date\":\"Tue, 06 Jan 2099 00:00:00 GMT\",\"creator\":\"Example Team\",\"description\":\"Update affected systems. A fictional vendor &amp; partner issue.\",\"content_encoded\":\"<p><strong>Update affected systems</strong> &middot; Last checked <time datetime=\\\"2099-01-06\\\">Jan 6, 2099</time></p><p>Entities &amp; &lt;tags&gt; are kept raw in the HTML body.</p>\",\"categories\":[\"Needs attention\",\"CVE-2099-0004\",\"Vendor &amp; Partner\"]}",
+                "reference": "https://www.example.com/security/briefings/example-entity-item",
+                "type": [
+                    "info"
+                ]
+            },
+            "message": "Update affected systems. A fictional vendor &amp; partner issue.",
+            "tags": [
+                "preserve_original_event"
+            ],
+            "url": {
+                "domain": "www.example.com",
+                "original": "https://www.example.com/security/briefings/example-entity-item",
+                "path": "/security/briefings/example-entity-item",
+                "scheme": "https"
+            },
+            "vulnerability": {
+                "id": [
+                    "CVE-2099-0004"
+                ]
+            }
+        },
+        {
+            "@timestamp": "2099-01-07T00:00:00.000Z",
+            "cloudflare_zero_wire": {
+                "author": "Example Team",
+                "content_text": "No lead paragraph in this body.",
+                "has_agent_prompt": false,
+                "slug": "example-no-guid-date",
+                "status_label": "Monitor the situation",
+                "summary": "Monitor the situation. Fallback guid is the link.",
+                "title": "Example item with link guid",
+                "triage_state": "Reference"
+            },
+            "data_stream": {
+                "dataset": "cloudflare_zero_wire.briefing",
+                "namespace": "ep",
+                "type": "logs"
+            },
+            "ecs": {
+                "version": "9.3.0"
+            },
+            "event": {
+                "category": [
+                    "vulnerability"
+                ],
+                "id": "https://www.example.com/security/briefings/example-no-guid-date",
+                "kind": "enrichment",
+                "original": "{\"guid\":\"https://www.example.com/security/briefings/example-no-guid-date\",\"title\":\"Example item with link guid\",\"link\":\"https://www.example.com/security/briefings/example-no-guid-date\",\"pub_date\":\"Wed, 07 Jan 2099 00:00:00 GMT\",\"creator\":\"Example Team\",\"description\":\"Monitor the situation. Fallback guid is the link.\",\"content_encoded\":\"<p>No lead paragraph in this body.</p>\",\"categories\":[\"Reference\"]}",
+                "reference": "https://www.example.com/security/briefings/example-no-guid-date",
+                "type": [
+                    "info"
+                ]
+            },
+            "message": "Monitor the situation. Fallback guid is the link.",
+            "tags": [
+                "preserve_original_event"
+            ],
+            "url": {
+                "domain": "www.example.com",
+                "original": "https://www.example.com/security/briefings/example-no-guid-date",
+                "path": "/security/briefings/example-no-guid-date",
+                "scheme": "https"
+            }
+        }
+    ]
+}
