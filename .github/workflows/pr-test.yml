@@ -253,7 +253,9 @@ jobs:
           done
 
       - name: Publish Costly Test Results
-        if: env.changed_apps != '' && (github.event_name == 'workflow_dispatch' || github.event.pull_request.draft == false)
+        # always(): without it this step is skipped when the tests fail, which is
+        # exactly when the failure details are needed.
+        if: always() && env.changed_apps != '' && (github.event_name == 'workflow_dispatch' || github.event.pull_request.draft == false)
         uses: EnricoMi/publish-unit-test-result-action@v2
         with:
           check_name: Costly Tests
@@ -263,14 +265,15 @@ jobs:
             build/test-results/*-policy-*.xml
             build/test-results/*-test-*.xml
 
-      - name: Upload mock service logs
+      - name: Upload CI diagnostics
         # The agent logs are excluded on purpose: they can contain enrollment tokens.
         if: always() && env.changed_apps != ''
         uses: actions/upload-artifact@v4
         with:
-          name: container-logs
+          name: ci-diagnostics
           path: |
             build/container-logs/*
             !build/container-logs/elastic-agent-*
+            build/test-results/*.xml
           if-no-files-found: ignore
           retention-days: 7
