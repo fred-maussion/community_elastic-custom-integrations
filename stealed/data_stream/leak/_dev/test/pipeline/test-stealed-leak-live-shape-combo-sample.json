@@ -1,0 +1,7 @@
+{
+    "events": [
+        {
+            "message": "{\"username\":\"mallory.reed@example.com\",\"password\":\"5e1f0c9ab2d4\",\"password_masked\":true,\"password_locked\":false,\"password_format\":\"fingerprint\",\"has_machine\":false,\"types\":[\"Combo\"],\"type\":\"Combo\",\"scope\":\"external\",\"audience\":\"users_personal\",\"first_seen\":\"2026-10-15T03:50:05\",\"last_seen\":\"2026-10-15T03:50:05\",\"host\":\"shop.example.com\",\"domain\":\"shop.example.com\",\"protocol\":\"\",\"email_domain\":\"example.com\",\"root_domain\":\"example.com\",\"upload_date\":\"2026-10-15T03:50:05\",\"log_date\":\"1970-01-01T00:00:00\",\"machine_id\":\"\",\"computer_name\":null,\"hardware_id\":\"\",\"machine_user\":\"\",\"ip_address\":\"\",\"country\":\"\",\"software\":\"\",\"stealer_name\":\"\",\"countries\":[],\"stealers\":[],\"softwares\":[],\"protocols\":[],\"hosts\":[],\"ip_addresses\":[],\"machine_users\":[],\"computer_names\":[],\"machine_ids\":[],\"hardware_ids\":[],\"hash\":\"0a1b2c3d4e5f60718293a4b5c6d7e8f9\",\"source_count\":1,\"sources\":1,\"occurrences\":1,\"files\":1}"
+        }
+    ]
+}

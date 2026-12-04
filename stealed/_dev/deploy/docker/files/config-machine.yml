@@ -1,0 +1,83 @@
+rules:
+  # Snapshot stream: no cursor, so every round replays the SAME three pages (same generated_at).
+  # The page 1 rule counts its own requests (.req_num; a rule's responses list would cycle, not repeat the last one):
+  #   request 1 = round 1, request 2 = round 2 (identical snapshot), request 3+ = empty inventory (no events), which bounds the test.
+  - path: /api/v1/machines
+    methods: [GET]
+    query_params:
+      page: "1"
+      page_size: "2"
+    request_headers:
+      X-Api-Key:
+        - "xxxx"
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - "application/json"
+        body: '{{ if le .req_num 2 }}{"items":[{"machine_hash":"00000000000000000000000000000001","origin_hash":"0000000000000000000000000000f001","computer_name":"WORKSTATION-01","machine_user":"user01","hwid":"hwid-0000-0001","stealer_family":"lumma","country":"FR","city":"Paris","scope":"internal","domain_joined":true,"first_collected":"2026-10-20","last_collected":"2026-10-27","log_date":"2026-10-18","captures":[{"captured_on":"2026-10-18","stealer_family":"lumma"}],"last_captured_on":"2026-10-18","logs":1,"credentials_total":101,"credentials_on_domains":4,"credentials_internal":4,"credentials_external":97,"cookies":2001,"has_live_cookies":true,"software":81,"processes":61,"has_stealer_path":true,"physical_identity":"hw","sources":null},{"machine_hash":"00000000000000000000000000000002","origin_hash":"0000000000000000000000000000f002","computer_name":"WORKSTATION-02","machine_user":"user02","hwid":"hwid-0000-0002","stealer_family":"redline","country":"DE","city":"Berlin","scope":"external","domain_joined":false,"first_collected":"2026-10-20","last_collected":"2026-10-27","log_date":"2026-10-18","captures":[{"captured_on":"2026-10-10","stealer_family":"redline"},{"captured_on":"2026-10-18","stealer_family":"lumma"}],"last_captured_on":"2026-10-18","logs":2,"credentials_total":102,"credentials_on_domains":4,"credentials_internal":4,"credentials_external":98,"cookies":2002,"has_live_cookies":true,"software":82,"processes":62,"has_stealer_path":true,"physical_identity":"mid","sources":null}],"total":5,"page":1,"page_size":2,"total_pages":3,"generated_at":"2026-10-29T03:00:00","refreshed_at":"2026-10-29T02:30:00","computed":true,"source":"routed","redacted":false}{{ else }}{"items":[],"total":0,"page":1,"page_size":2,"total_pages":0,"generated_at":"2026-10-29T03:00:00","refreshed_at":"2026-10-29T02:30:00","computed":true,"source":"routed","redacted":false}{{ end }}'
+  # Page 2 of 3, 2 rows (rounds 1 and 2)
+  - path: /api/v1/machines
+    methods: [GET]
+    query_params:
+      page: "2"
+      page_size: "2"
+    request_headers:
+      X-Api-Key:
+        - "xxxx"
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - "application/json"
+        body: '{"items":[{"machine_hash":"00000000000000000000000000000003","origin_hash":"0000000000000000000000000000f003","computer_name":"WORKSTATION-03","machine_user":"user03","hwid":"hwid-0000-0003","stealer_family":"lumma","country":"DE","city":null,"scope":"internal","domain_joined":true,"first_collected":"2026-10-20","last_collected":"2026-10-27","log_date":"2026-10-18","captures":[{"captured_on":"2026-10-18","stealer_family":"lumma"}],"last_captured_on":"2026-10-18","logs":1,"credentials_total":103,"credentials_on_domains":4,"credentials_internal":4,"credentials_external":99,"cookies":2003,"has_live_cookies":false,"software":83,"processes":63,"has_stealer_path":true,"physical_identity":"mid","sources":null},{"machine_hash":"00000000000000000000000000000004","origin_hash":"0000000000000000000000000000f004","computer_name":"WORKSTATION-04","machine_user":"user04","hwid":null,"stealer_family":"stealc","country":"FR","city":"Paris","scope":"internal","domain_joined":true,"first_collected":"2026-10-20","last_collected":"2026-10-27","log_date":"2026-10-18","captures":[],"last_captured_on":null,"logs":1,"credentials_total":104,"credentials_on_domains":4,"credentials_internal":4,"credentials_external":100,"cookies":2004,"has_live_cookies":true,"software":84,"processes":64,"has_stealer_path":false,"physical_identity":"none","sources":null}],"total":5,"page":2,"page_size":2,"total_pages":3,"generated_at":"2026-10-29T03:00:00","refreshed_at":"2026-10-29T02:30:00","computed":true,"source":"routed","redacted":false}'
+      - status_code: 200
+        headers:
+          Content-Type:
+            - "application/json"
+        body: '{"items":[{"machine_hash":"00000000000000000000000000000003","origin_hash":"0000000000000000000000000000f003","computer_name":"WORKSTATION-03","machine_user":"user03","hwid":"hwid-0000-0003","stealer_family":"lumma","country":"DE","city":null,"scope":"internal","domain_joined":true,"first_collected":"2026-10-20","last_collected":"2026-10-27","log_date":"2026-10-18","captures":[{"captured_on":"2026-10-18","stealer_family":"lumma"}],"last_captured_on":"2026-10-18","logs":1,"credentials_total":103,"credentials_on_domains":4,"credentials_internal":4,"credentials_external":99,"cookies":2003,"has_live_cookies":false,"software":83,"processes":63,"has_stealer_path":true,"physical_identity":"mid","sources":null},{"machine_hash":"00000000000000000000000000000004","origin_hash":"0000000000000000000000000000f004","computer_name":"WORKSTATION-04","machine_user":"user04","hwid":null,"stealer_family":"stealc","country":"FR","city":"Paris","scope":"internal","domain_joined":true,"first_collected":"2026-10-20","last_collected":"2026-10-27","log_date":"2026-10-18","captures":[],"last_captured_on":null,"logs":1,"credentials_total":104,"credentials_on_domains":4,"credentials_internal":4,"credentials_external":100,"cookies":2004,"has_live_cookies":true,"software":84,"processes":64,"has_stealer_path":false,"physical_identity":"none","sources":null}],"total":5,"page":2,"page_size":2,"total_pages":3,"generated_at":"2026-10-29T03:00:00","refreshed_at":"2026-10-29T02:30:00","computed":true,"source":"routed","redacted":false}'
+  # Page 3 of 3, 1 row: terminal page (page >= total_pages)
+  - path: /api/v1/machines
+    methods: [GET]
+    query_params:
+      page: "3"
+      page_size: "2"
+    request_headers:
+      X-Api-Key:
+        - "xxxx"
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - "application/json"
+        body: '{"items":[{"machine_hash":"00000000000000000000000000000005","origin_hash":"0000000000000000000000000000f005","computer_name":"WORKSTATION-05","machine_user":"user05","hwid":"hwid-0000-0005","stealer_family":"lumma","country":"FR","city":"Paris","scope":"external","domain_joined":false,"first_collected":"2026-10-20","last_collected":"2026-10-28","log_date":"2026-10-18","captures":[{"captured_on":"2026-10-18","stealer_family":"lumma"}],"last_captured_on":"2026-10-18","logs":1,"credentials_total":105,"credentials_on_domains":4,"credentials_internal":4,"credentials_external":101,"cookies":2005,"has_live_cookies":true,"software":85,"processes":65,"has_stealer_path":true,"physical_identity":"hw","sources":null}],"total":5,"page":3,"page_size":2,"total_pages":3,"generated_at":"2026-10-29T03:00:00","refreshed_at":"2026-10-29T02:30:00","computed":true,"source":"routed","redacted":false}'
+      - status_code: 200
+        headers:
+          Content-Type:
+            - "application/json"
+        body: '{"items":[{"machine_hash":"00000000000000000000000000000005","origin_hash":"0000000000000000000000000000f005","computer_name":"WORKSTATION-05","machine_user":"user05","hwid":"hwid-0000-0005","stealer_family":"lumma","country":"FR","city":"Paris","scope":"external","domain_joined":false,"first_collected":"2026-10-20","last_collected":"2026-10-28","log_date":"2026-10-18","captures":[{"captured_on":"2026-10-18","stealer_family":"lumma"}],"last_captured_on":"2026-10-18","logs":1,"credentials_total":105,"credentials_on_domains":4,"credentials_internal":4,"credentials_external":101,"cookies":2005,"has_live_cookies":true,"software":85,"processes":65,"has_stealer_path":true,"physical_identity":"hw","sources":null}],"total":5,"page":3,"page_size":2,"total_pages":3,"generated_at":"2026-10-29T03:00:00","refreshed_at":"2026-10-29T02:30:00","computed":true,"source":"routed","redacted":false}'
+  # Regression guard: pages beyond total_pages are never requested by a program that stops on page >= total_pages.
+  # The real API answers an empty items list there; this rule instead returns extra rows so a program that ignores total_pages exceeds hit_count and fails the test.
+  - path: /api/v1/machines
+    methods: [GET]
+    query_params:
+      page: "{page:.*}"
+      page_size: "2"
+    request_headers:
+      X-Api-Key:
+        - "xxxx"
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - "application/json"
+        body: '{"items":[{"machine_hash":"00000000000000000000000000000385","origin_hash":"0000000000000000000000000000f385","computer_name":"REGRESSION-GUARD-1","machine_user":"user901","hwid":"hwid-guard-1","stealer_family":"lumma","country":"FR","city":"Paris","scope":"internal","domain_joined":true,"first_collected":"2026-10-20","last_collected":"2026-10-27","log_date":"2026-10-18","captures":[{"captured_on":"2026-10-18","stealer_family":"lumma"}],"last_captured_on":"2026-10-18","logs":1,"credentials_total":1001,"credentials_on_domains":4,"credentials_internal":4,"credentials_external":997,"cookies":2901,"has_live_cookies":true,"software":981,"processes":961,"has_stealer_path":true,"physical_identity":"hw","sources":null},{"machine_hash":"00000000000000000000000000000386","origin_hash":"0000000000000000000000000000f386","computer_name":"REGRESSION-GUARD-2","machine_user":"user902","hwid":"hwid-guard-2","stealer_family":"lumma","country":"FR","city":"Paris","scope":"internal","domain_joined":true,"first_collected":"2026-10-20","last_collected":"2026-10-27","log_date":"2026-10-18","captures":[{"captured_on":"2026-10-18","stealer_family":"lumma"}],"last_captured_on":"2026-10-18","logs":1,"credentials_total":1002,"credentials_on_domains":4,"credentials_internal":4,"credentials_external":998,"cookies":2902,"has_live_cookies":true,"software":982,"processes":962,"has_stealer_path":true,"physical_identity":"hw","sources":null}],"total":5,"page":4,"page_size":2,"total_pages":3,"generated_at":"2026-10-29T03:00:00","refreshed_at":"2026-10-29T02:30:00","computed":true,"source":"routed","redacted":false}'
+  # Any other machines request (missing/invalid key or unexpected params)
+  - path: /api/v1/machines
+    methods: [GET]
+    responses:
+      - status_code: 401
+        headers:
+          Content-Type:
+            - "application/problem+json"
+        body: '{"type":"about:blank","title":"Unauthorized","status":401,"detail":"Invalid or missing API key","instance":"/api/v1/machines"}'

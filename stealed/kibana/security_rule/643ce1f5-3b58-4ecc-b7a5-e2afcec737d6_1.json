@@ -1,0 +1,70 @@
+{
+    "attributes": {
+        "author": [
+            "Community"
+        ],
+        "description": "Detects the first time in 14 days that leaked credentials for the organization come from infected machines in a given country (`host.geo.country_iso_code`). New geography can indicate a new campaign or travelling staff.",
+        "false_positives": [
+            "Staff travel and remote work, and countries that appear rarely. Only rows collected from infostealer logs carry a country, so combolist rows never trigger this rule."
+        ],
+        "from": "now-2h",
+        "index": [
+            "logs-stealed.leak-*"
+        ],
+        "interval": "1h",
+        "language": "kuery",
+        "license": "Apache-2.0",
+        "name": "Stealed: Leak From a New Country",
+        "note": "## Triage and analysis\n\n> **Disclaimer**:\n> This investigation guide was created using generative AI technology and has been reviewed to improve its accuracy and relevance. While every effort has been made to ensure its quality, we recommend validating the content and adapting it to suit your specific environment and operational needs.\n\n### Investigating Leak From a New Country\n\nFor credentials stolen by an infostealer, Stealed reports the country of the infected machine in `host.geo.country_iso_code`. The detection rule is a new terms rule: it alerts the first time in 14 days that leaked credentials for the organization come from a given country. A new country can reveal a new campaign, travelling or remote staff, or an account shared outside the expected region.\n\n### Possible investigation steps\n\n- Review the alert details to identify the country (`host.geo.country_iso_code`) and the affected accounts (`user.email`).\n- Check whether the user, a contractor or a partner is in or near that country, and whether the account is used from there.\n- Review recent sign-ins for the affected accounts from that country or region and compare them with `host.ip`.\n- Check the stealer family (`threat.software.name`), the browser or application (`stealed.leak.softwares`) and the time of the exposure (`stealed.leak.first_seen`).\n- Prioritize accounts that are privileged or that access sensitive systems.\n\n### False positive analysis\n\n- Business travel, remote work and contractors in other countries are common causes.\n- Only credentials collected from infostealer logs carry a country, so combolist rows never trigger this rule.\n- Countries that appear rarely alert every time they return after 14 days without activity. Create exceptions for countries where the organization legitimately operates.\n\n### Response and remediation\n\n- Reset the password and revoke sessions for the affected accounts.\n- Block or require step-up authentication for sign-ins from the new country unless it is expected.\n- Isolate and reimage the machine when it is a managed device, and run a malware scan.\n- Warn travelling or remote staff to use managed devices and avoid saving credentials in browsers.\n- Document the finding in a case and update the list of expected countries.",
+        "query": "event.dataset:\"stealed.leak\" and host.geo.country_iso_code:*",
+        "references": [
+            "https://docs.stealed.io/api"
+        ],
+        "related_integrations": [
+            {
+                "package": "stealed",
+                "version": "^0.1.0"
+            }
+        ],
+        "required_fields": [],
+        "risk_score": 21,
+        "rule_id": "643ce1f5-3b58-4ecc-b7a5-e2afcec737d6",
+        "setup": "This rule uses data from the Stealed integration. Install and configure the Stealed integration and enable the data stream named in the rule's index pattern. The rule uses `event.ingested` as its timestamp override because `@timestamp` holds Stealed's own last-seen time (or, for the machine data stream, the daily snapshot ingest time).",
+        "severity": "low",
+        "tags": [
+            "Data Source: Stealed",
+            "Use Case: Threat Detection",
+            "Domain: Identity",
+            "Tactic: Initial Access",
+            "Resources: Investigation Guide"
+        ],
+        "threat": [
+            {
+                "framework": "MITRE ATT&CK",
+                "tactic": {
+                    "id": "TA0001",
+                    "name": "Initial Access",
+                    "reference": "https://attack.mitre.org/tactics/TA0001/"
+                },
+                "technique": [
+                    {
+                        "id": "T1078",
+                        "name": "Valid Accounts",
+                        "reference": "https://attack.mitre.org/techniques/T1078/"
+                    }
+                ]
+            }
+        ],
+        "timestamp_override": "event.ingested",
+        "timestamp_override_fallback_disabled": false,
+        "type": "new_terms",
+        "version": 1,
+        "new_terms_fields": [
+            "host.geo.country_iso_code"
+        ],
+        "history_window_start": "now-14d",
+        "max_signals": 100
+    },
+    "id": "643ce1f5-3b58-4ecc-b7a5-e2afcec737d6_1",
+    "type": "security-rule"
+}

@@ -1,0 +1,91 @@
+{
+    "attributes": {
+        "author": [
+            "Community"
+        ],
+        "description": "Detects an internal compromised machine (an employee credential was found on it) whose stolen browser data still includes live session cookies. Live cookies can allow an attacker to take over active sessions without a password or MFA.",
+        "false_positives": [
+            "A machine already remediated but not yet dropped from Stealed's inventory. The inventory is rebuilt nightly, so a cleaned machine can alert for up to a day."
+        ],
+        "from": "now-2h",
+        "index": [
+            "logs-stealed.machine-*"
+        ],
+        "interval": "1h",
+        "language": "kuery",
+        "license": "Apache-2.0",
+        "name": "Stealed: Compromised Internal Machine With Live Session Cookies",
+        "note": "## Triage and analysis\n\n> **Disclaimer**:\n> This investigation guide was created using generative AI technology and has been reviewed to improve its accuracy and relevance. While every effort has been made to ensure its quality, we recommend validating the content and adapting it to suit your specific environment and operational needs.\n\n### Investigating Compromised Internal Machine With Live Session Cookies\n\nInfostealers copy browser data, including session cookies, from infected machines. A cookie that has not expired can let an attacker take over an active session without a password or multi-factor authentication. Stealed lists compromised machines and marks the ones that hold an employee credential as internal (`stealed.machine.scope`). The detection rule alerts on an internal machine whose stolen data still includes live cookies (`stealed.machine.has_live_cookies`). The machine inventory is a daily snapshot, so the alert fires once per machine for seven days.\n\n### Possible investigation steps\n\n- Review the alert details to identify the machine (`host.name`, `host.id`), its user (`stealed.machine.machine_user`) and the stealer family (`threat.software.name`).\n- Check how much was stolen: `stealed.machine.credentials_internal`, `stealed.machine.credentials_total`, `stealed.machine.cookies`, `stealed.machine.software` and `stealed.machine.processes`.\n- Check when the machine was first collected and infected (`stealed.machine.first_collected`, `stealed.machine.last_collected`, `stealed.machine.last_captured_on`) to size the exposure window.\n- Check whether the machine is domain joined (`stealed.machine.domain_joined`) and where it is (`host.geo.country_iso_code`, `host.geo.city_name`).\n- Identify the accounts that used the machine and review their sign-ins since the collection date for unfamiliar IP addresses, devices or countries.\n- Join with the leaks data stream: `stealed.machine.origin_hash` matches `event.id` of a leak document for one representative credential on the machine.\n- Correlate with endpoint telemetry for the same `host.name` to confirm the infection and look for malware execution or persistence.\n\n### False positive analysis\n\n- A machine already cleaned can remain in Stealed's inventory until the next nightly rebuild, so it can alert for up to a day after remediation.\n- Computer names are not unique, so confirm the machine through the user and the network details before acting on a name match.\n- Cookies reported as live may already have been invalidated by the service, for example after a sign-out or password change. Revoke sessions anyway, since the attacker's view of expiry is uncertain.\n\n### Response and remediation\n\n- Revoke active sessions and tokens for every account that used the machine, before any other action.\n- Isolate the machine from the network, run a malware scan, and reimage it. Do not return it to service without rebuilding it.\n- Reset the passwords of all accounts that had credentials on the machine, including personal and third-party accounts used for work.\n- Re-register MFA for the affected users and review recent changes to their MFA methods.\n- Hunt for the stealer family and its delivery method across other endpoints.\n- Escalate to incident response and record the machine, user, stolen counts and actions in a case.",
+        "query": "event.dataset:\"stealed.machine\" and stealed.machine.scope:\"internal\" and stealed.machine.has_live_cookies:true",
+        "references": [
+            "https://docs.stealed.io/api"
+        ],
+        "related_integrations": [
+            {
+                "package": "stealed",
+                "version": "^0.1.0"
+            }
+        ],
+        "required_fields": [],
+        "risk_score": 99,
+        "rule_id": "f9580db6-e617-4c76-aaa9-f048e457c1f3",
+        "setup": "This rule uses data from the Stealed integration. Install and configure the Stealed integration and enable the data stream named in the rule's index pattern. The rule uses `event.ingested` as its timestamp override because `@timestamp` holds Stealed's own last-seen time (or, for the machine data stream, the daily snapshot ingest time).",
+        "severity": "critical",
+        "tags": [
+            "Data Source: Stealed",
+            "Use Case: Threat Detection",
+            "Domain: Identity",
+            "Tactic: Credential Access",
+            "Resources: Investigation Guide"
+        ],
+        "threat": [
+            {
+                "framework": "MITRE ATT&CK",
+                "tactic": {
+                    "id": "TA0006",
+                    "name": "Credential Access",
+                    "reference": "https://attack.mitre.org/tactics/TA0006/"
+                },
+                "technique": [
+                    {
+                        "id": "T1539",
+                        "name": "Steal Web Session Cookie",
+                        "reference": "https://attack.mitre.org/techniques/T1539/"
+                    }
+                ]
+            },
+            {
+                "framework": "MITRE ATT&CK",
+                "tactic": {
+                    "id": "TA0006",
+                    "name": "Credential Access",
+                    "reference": "https://attack.mitre.org/tactics/TA0006/"
+                },
+                "technique": [
+                    {
+                        "id": "T1555",
+                        "name": "Credentials from Password Stores",
+                        "reference": "https://attack.mitre.org/techniques/T1555/"
+                    }
+                ]
+            }
+        ],
+        "timestamp_override": "event.ingested",
+        "timestamp_override_fallback_disabled": false,
+        "type": "query",
+        "version": 1,
+        "alert_suppression": {
+            "group_by": [
+                "host.id"
+            ],
+            "duration": {
+                "value": 168,
+                "unit": "h"
+            },
+            "missing_fields_strategy": "doNotSuppress"
+        },
+        "max_signals": 100
+    },
+    "id": "f9580db6-e617-4c76-aaa9-f048e457c1f3_1",
+    "type": "security-rule"
+}

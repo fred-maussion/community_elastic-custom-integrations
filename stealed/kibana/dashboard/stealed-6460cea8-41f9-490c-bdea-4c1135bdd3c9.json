@@ -1,0 +1,1030 @@
+{
+    "accessControl": {
+        "accessMode": "default",
+        "owner": "u_ns-iZ98BUGs0TCCAcTtsKYrKVLCPcMXGOcSxvEeLfxM_0"
+    },
+    "attributes": {
+        "description": "SOC worklist for Stealed data, highest risk first: P1 internal machines with live session cookies (latest machine snapshot), P2 new internal exposures (last 7 days), P3 credentials stolen by an infostealer. Passwords are never shown.",
+        "esqlApproximation": false,
+        "kibanaSavedObjectMeta": {
+            "searchSourceJSON": {
+                "query": {
+                    "language": "kuery",
+                    "query": ""
+                }
+            }
+        },
+        "optionsJSON": {
+            "autoApplyFilters": true,
+            "hidePanelBorders": false,
+            "hidePanelTitles": false,
+            "syncColors": false,
+            "syncCursor": true,
+            "syncTooltips": false,
+            "useMargins": true
+        },
+        "panelsJSON": [
+            {
+                "embeddableConfig": {
+                    "content": "Stealed: [Exposure overview](/app/dashboards#/view/stealed-c073ee9f-4854-46f0-b9d1-d0b24f0c9f55) \u00b7 [Compromised machines](/app/dashboards#/view/stealed-64de8871-a949-47e6-b7b8-144d10add7c6) \u00b7 SOC triage",
+                    "settings": {
+                        "open_links_in_new_tab": false
+                    }
+                },
+                "gridData": {
+                    "h": 3,
+                    "i": "t-howto",
+                    "w": 48,
+                    "x": 0,
+                    "y": 0
+                },
+                "panelIndex": "t-howto",
+                "type": "markdown"
+            },
+            {
+                "embeddableConfig": {
+                    "attributes": {
+                        "references": [],
+                        "state": {
+                            "adHocDataViews": {
+                                "logs-stealed.machine-*-4bbdde625e12d358a9f799dda73da1d505fcec664773514a8f5d106cde8e5312": {
+                                    "allowNoIndex": false,
+                                    "id": "logs-stealed.machine-*-4bbdde625e12d358a9f799dda73da1d505fcec664773514a8f5d106cde8e5312",
+                                    "name": "logs-stealed.machine-*",
+                                    "sourceFilters": [],
+                                    "title": "logs-stealed.machine-*",
+                                    "type": "esql"
+                                }
+                            },
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "layer_0": {
+                                            "columns": [
+                                                {
+                                                    "columnId": "metric_accessor_metric",
+                                                    "fieldName": "Distinct Host Count",
+                                                    "meta": {
+                                                        "type": "number"
+                                                    }
+                                                }
+                                            ],
+                                            "ignoreGlobalFilters": false,
+                                            "index": "logs-stealed.machine-*-4bbdde625e12d358a9f799dda73da1d505fcec664773514a8f5d106cde8e5312",
+                                            "query": {
+                                                "esql": "FROM logs-stealed.machine-*\n| WHERE event.kind == \"state\" AND @timestamp > NOW() - 25 hours AND stealed.machine.scope == \"internal\" AND stealed.machine.has_live_cookies == true\n| STATS `Distinct Host Count` = COUNT_DISTINCT(host.id)"
+                                            }
+                                        }
+                                    }
+                                }
+                            },
+                            "filters": [],
+                            "internalReferences": [
+                                {
+                                    "id": "logs-stealed.machine-*-4bbdde625e12d358a9f799dda73da1d505fcec664773514a8f5d106cde8e5312",
+                                    "name": "indexpattern-datasource-layer-layer_0",
+                                    "type": "index-pattern"
+                                }
+                            ],
+                            "query": {
+                                "esql": "FROM logs-stealed.machine-*\n| WHERE event.kind == \"state\" AND @timestamp > NOW() - 25 hours AND stealed.machine.scope == \"internal\" AND stealed.machine.has_live_cookies == true\n| STATS `Distinct Host Count` = COUNT_DISTINCT(host.id)"
+                            },
+                            "visualization": {
+                                "density": "default",
+                                "layerId": "layer_0",
+                                "layerType": "data",
+                                "metricAccessor": "metric_accessor_metric",
+                                "primaryAlign": "right",
+                                "primaryPosition": "bottom",
+                                "showBar": false,
+                                "titlesTextAlign": "left",
+                                "valueFontMode": "default"
+                            }
+                        },
+                        "title": "P1 \u00b7 internal machines with live cookies",
+                        "version": 3,
+                        "visualizationType": "lnsMetric"
+                    },
+                    "drilldowns": [],
+                    "title": "P1 \u00b7 internal machines with live cookies"
+                },
+                "gridData": {
+                    "h": 6,
+                    "i": "t-cnt-p1",
+                    "sectionId": "t-counters",
+                    "w": 16,
+                    "x": 0,
+                    "y": 0
+                },
+                "panelIndex": "t-cnt-p1",
+                "type": "vis"
+            },
+            {
+                "embeddableConfig": {
+                    "attributes": {
+                        "references": [],
+                        "state": {
+                            "adHocDataViews": {
+                                "logs-stealed.leak-*-d233f6c532615157b053f5831399569f1a511f8d67f61616e57a6328f9b6d6ea": {
+                                    "allowNoIndex": false,
+                                    "id": "logs-stealed.leak-*-d233f6c532615157b053f5831399569f1a511f8d67f61616e57a6328f9b6d6ea",
+                                    "name": "logs-stealed.leak-*",
+                                    "sourceFilters": [],
+                                    "title": "logs-stealed.leak-*",
+                                    "type": "esql"
+                                }
+                            },
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "layer_0": {
+                                            "columns": [
+                                                {
+                                                    "columnId": "metric_accessor_metric",
+                                                    "fieldName": "Distinct event.id",
+                                                    "meta": {
+                                                        "type": "number"
+                                                    }
+                                                }
+                                            ],
+                                            "ignoreGlobalFilters": false,
+                                            "index": "logs-stealed.leak-*-d233f6c532615157b053f5831399569f1a511f8d67f61616e57a6328f9b6d6ea",
+                                            "query": {
+                                                "esql": "FROM logs-stealed.leak-*\n| WHERE stealed.leak.scope IN (\"internal\",\"both\") AND stealed.leak.audience IN (\"enterprise_accounts\",\"internal_apps\",\"back_office\") AND stealed.leak.first_seen >= NOW() - 7 days\n| STATS `Distinct event.id` = COUNT_DISTINCT(event.id)"
+                                            }
+                                        }
+                                    }
+                                }
+                            },
+                            "filters": [],
+                            "internalReferences": [
+                                {
+                                    "id": "logs-stealed.leak-*-d233f6c532615157b053f5831399569f1a511f8d67f61616e57a6328f9b6d6ea",
+                                    "name": "indexpattern-datasource-layer-layer_0",
+                                    "type": "index-pattern"
+                                }
+                            ],
+                            "query": {
+                                "esql": "FROM logs-stealed.leak-*\n| WHERE stealed.leak.scope IN (\"internal\",\"both\") AND stealed.leak.audience IN (\"enterprise_accounts\",\"internal_apps\",\"back_office\") AND stealed.leak.first_seen >= NOW() - 7 days\n| STATS `Distinct event.id` = COUNT_DISTINCT(event.id)"
+                            },
+                            "visualization": {
+                                "density": "default",
+                                "layerId": "layer_0",
+                                "layerType": "data",
+                                "metricAccessor": "metric_accessor_metric",
+                                "primaryAlign": "right",
+                                "primaryPosition": "bottom",
+                                "showBar": false,
+                                "titlesTextAlign": "left",
+                                "valueFontMode": "default"
+                            }
+                        },
+                        "title": "P2 \u00b7 new internal exposures (7 days)",
+                        "version": 3,
+                        "visualizationType": "lnsMetric"
+                    },
+                    "drilldowns": [],
+                    "title": "P2 \u00b7 new internal exposures (7 days)"
+                },
+                "gridData": {
+                    "h": 6,
+                    "i": "t-cnt-p2",
+                    "sectionId": "t-counters",
+                    "w": 16,
+                    "x": 16,
+                    "y": 0
+                },
+                "panelIndex": "t-cnt-p2",
+                "type": "vis"
+            },
+            {
+                "embeddableConfig": {
+                    "attributes": {
+                        "references": [],
+                        "state": {
+                            "adHocDataViews": {
+                                "logs-stealed.leak-*-37d62f73b863de53a94bbd2b8f837c34afc97c12fc2b8ed7f353acdaffda70d3": {
+                                    "allowNoIndex": false,
+                                    "id": "logs-stealed.leak-*-37d62f73b863de53a94bbd2b8f837c34afc97c12fc2b8ed7f353acdaffda70d3",
+                                    "name": "logs-stealed.leak-*",
+                                    "sourceFilters": [],
+                                    "title": "logs-stealed.leak-*",
+                                    "type": "esql"
+                                }
+                            },
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "layer_0": {
+                                            "columns": [
+                                                {
+                                                    "columnId": "metric_accessor_metric",
+                                                    "fieldName": "Distinct event.id",
+                                                    "meta": {
+                                                        "type": "number"
+                                                    }
+                                                }
+                                            ],
+                                            "ignoreGlobalFilters": false,
+                                            "index": "logs-stealed.leak-*-37d62f73b863de53a94bbd2b8f837c34afc97c12fc2b8ed7f353acdaffda70d3",
+                                            "query": {
+                                                "esql": "FROM logs-stealed.leak-*\n| WHERE stealed.leak.has_machine == true\n| STATS `Distinct event.id` = COUNT_DISTINCT(event.id)"
+                                            }
+                                        }
+                                    }
+                                }
+                            },
+                            "filters": [],
+                            "internalReferences": [
+                                {
+                                    "id": "logs-stealed.leak-*-37d62f73b863de53a94bbd2b8f837c34afc97c12fc2b8ed7f353acdaffda70d3",
+                                    "name": "indexpattern-datasource-layer-layer_0",
+                                    "type": "index-pattern"
+                                }
+                            ],
+                            "query": {
+                                "esql": "FROM logs-stealed.leak-*\n| WHERE stealed.leak.has_machine == true\n| STATS `Distinct event.id` = COUNT_DISTINCT(event.id)"
+                            },
+                            "visualization": {
+                                "density": "default",
+                                "layerId": "layer_0",
+                                "layerType": "data",
+                                "metricAccessor": "metric_accessor_metric",
+                                "primaryAlign": "right",
+                                "primaryPosition": "bottom",
+                                "showBar": false,
+                                "titlesTextAlign": "left",
+                                "valueFontMode": "default"
+                            }
+                        },
+                        "title": "P3 \u00b7 credentials from infostealer logs",
+                        "version": 3,
+                        "visualizationType": "lnsMetric"
+                    },
+                    "drilldowns": [],
+                    "title": "P3 \u00b7 credentials from infostealer logs"
+                },
+                "gridData": {
+                    "h": 6,
+                    "i": "t-cnt-p3",
+                    "sectionId": "t-counters",
+                    "w": 16,
+                    "x": 32,
+                    "y": 0
+                },
+                "panelIndex": "t-cnt-p3",
+                "type": "vis"
+            },
+            {
+                "embeddableConfig": {
+                    "attributes": {
+                        "references": [],
+                        "state": {
+                            "adHocDataViews": {
+                                "logs-stealed.leak-*-c37220c79559df363d0ea9d37c4656bc0bf898fe3268736a5fc13a7736edd63a": {
+                                    "allowNoIndex": false,
+                                    "id": "logs-stealed.leak-*-c37220c79559df363d0ea9d37c4656bc0bf898fe3268736a5fc13a7736edd63a",
+                                    "name": "logs-stealed.leak-*",
+                                    "sourceFilters": [],
+                                    "title": "logs-stealed.leak-*",
+                                    "type": "esql"
+                                }
+                            },
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "bar_0": {
+                                            "columns": [
+                                                {
+                                                    "columnId": "bar_0_x",
+                                                    "fieldName": "day",
+                                                    "meta": {
+                                                        "type": "date"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "bar_0_y_0",
+                                                    "customLabel": true,
+                                                    "fieldName": "distinct_events",
+                                                    "label": "New internal exposures",
+                                                    "meta": {
+                                                        "type": "number"
+                                                    }
+                                                }
+                                            ],
+                                            "ignoreGlobalFilters": false,
+                                            "index": "logs-stealed.leak-*-c37220c79559df363d0ea9d37c4656bc0bf898fe3268736a5fc13a7736edd63a",
+                                            "query": {
+                                                "esql": "FROM logs-stealed.leak-*\n| WHERE stealed.leak.scope IN (\"internal\", \"both\")\n  AND stealed.leak.audience IN (\"enterprise_accounts\", \"internal_apps\", \"back_office\")\n  AND stealed.leak.first_seen >= NOW() - 30 days\n| STATS distinct_events = COUNT_DISTINCT(event.id) BY day = BUCKET(stealed.leak.first_seen, 1 day)\n| SORT day"
+                                            }
+                                        }
+                                    }
+                                }
+                            },
+                            "filters": [],
+                            "internalReferences": [
+                                {
+                                    "id": "logs-stealed.leak-*-c37220c79559df363d0ea9d37c4656bc0bf898fe3268736a5fc13a7736edd63a",
+                                    "name": "indexpattern-datasource-layer-bar_0",
+                                    "type": "index-pattern"
+                                }
+                            ],
+                            "query": {
+                                "esql": "FROM logs-stealed.leak-*\n| WHERE stealed.leak.scope IN (\"internal\", \"both\")\n  AND stealed.leak.audience IN (\"enterprise_accounts\", \"internal_apps\", \"back_office\")\n  AND stealed.leak.first_seen >= NOW() - 30 days\n| STATS distinct_events = COUNT_DISTINCT(event.id) BY day = BUCKET(stealed.leak.first_seen, 1 day)\n| SORT day"
+                            },
+                            "visualization": {
+                                "axisTitlesVisibilitySettings": {
+                                    "x": false,
+                                    "yLeft": false,
+                                    "yRight": true
+                                },
+                                "gridlinesVisibilitySettings": {
+                                    "x": true,
+                                    "yLeft": true,
+                                    "yRight": true
+                                },
+                                "hideEndzones": true,
+                                "labelsOrientation": {
+                                    "x": 0,
+                                    "yLeft": 0,
+                                    "yRight": 0
+                                },
+                                "layers": [
+                                    {
+                                        "accessors": [
+                                            "bar_0_y_0"
+                                        ],
+                                        "layerId": "bar_0",
+                                        "layerType": "data",
+                                        "seriesType": "bar",
+                                        "xAccessor": "bar_0_x",
+                                        "yConfig": [
+                                            {
+                                                "axisMode": "left",
+                                                "forAccessor": "bar_0_y_0"
+                                            }
+                                        ]
+                                    }
+                                ],
+                                "legend": {
+                                    "isVisible": true,
+                                    "legendStats": [
+                                        "average",
+                                        "min",
+                                        "max"
+                                    ],
+                                    "maxLines": 1,
+                                    "position": "bottom",
+                                    "showSingleSeries": true
+                                },
+                                "minBarHeight": 1,
+                                "preferredSeriesType": "bar",
+                                "showCurrentTimeMarker": false,
+                                "tickLabelsVisibilitySettings": {
+                                    "x": true,
+                                    "yLeft": true,
+                                    "yRight": true
+                                },
+                                "valueLabels": "hide",
+                                "xExtent": {
+                                    "mode": "dataBounds",
+                                    "niceValues": false
+                                },
+                                "yLeftExtent": {
+                                    "mode": "full",
+                                    "niceValues": true
+                                },
+                                "yLeftScale": "linear"
+                            }
+                        },
+                        "title": "New internal exposures per day (by first seen, last 30 days)",
+                        "version": 3,
+                        "visualizationType": "lnsXY"
+                    },
+                    "drilldowns": [],
+                    "title": "New internal exposures per day (by first seen, last 30 days)"
+                },
+                "gridData": {
+                    "h": 10,
+                    "i": "t-trend-p2",
+                    "sectionId": "t-counters",
+                    "w": 48,
+                    "x": 0,
+                    "y": 6
+                },
+                "panelIndex": "t-trend-p2",
+                "type": "vis"
+            },
+            {
+                "embeddableConfig": {
+                    "attributes": {
+                        "references": [],
+                        "state": {
+                            "adHocDataViews": {
+                                "logs-stealed.machine-*,logs-stealed.leak-*-d28f52291121d997e638b46b89fcba113d5e50d6ca6dc259af0df6c68a5109d5": {
+                                    "allowNoIndex": false,
+                                    "id": "logs-stealed.machine-*,logs-stealed.leak-*-d28f52291121d997e638b46b89fcba113d5e50d6ca6dc259af0df6c68a5109d5",
+                                    "name": "logs-stealed.machine-*,logs-stealed.leak-*",
+                                    "sourceFilters": [],
+                                    "title": "logs-stealed.machine-*,logs-stealed.leak-*",
+                                    "type": "esql"
+                                }
+                            },
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "layer_0": {
+                                            "columns": [
+                                                {
+                                                    "columnId": "datatable_accessor_metric_0",
+                                                    "customLabel": true,
+                                                    "fieldName": "host_name",
+                                                    "inMetricDimension": true,
+                                                    "label": "Host",
+                                                    "meta": {
+                                                        "type": "number"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "datatable_accessor_metric_1",
+                                                    "customLabel": true,
+                                                    "fieldName": "family",
+                                                    "inMetricDimension": true,
+                                                    "label": "Family",
+                                                    "meta": {
+                                                        "type": "number"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "datatable_accessor_metric_2",
+                                                    "customLabel": true,
+                                                    "fieldName": "country",
+                                                    "inMetricDimension": true,
+                                                    "label": "Country",
+                                                    "meta": {
+                                                        "type": "number"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "datatable_accessor_metric_3",
+                                                    "customLabel": true,
+                                                    "fieldName": "credentials_internal",
+                                                    "inMetricDimension": true,
+                                                    "label": "Internal credentials",
+                                                    "meta": {
+                                                        "type": "number"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "datatable_accessor_metric_4",
+                                                    "customLabel": true,
+                                                    "fieldName": "cookies",
+                                                    "inMetricDimension": true,
+                                                    "label": "Cookies",
+                                                    "meta": {
+                                                        "type": "number"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "datatable_accessor_metric_5",
+                                                    "customLabel": true,
+                                                    "fieldName": "last_collected",
+                                                    "inMetricDimension": true,
+                                                    "label": "Last collected",
+                                                    "meta": {
+                                                        "type": "number"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "datatable_accessor_metric_6",
+                                                    "customLabel": true,
+                                                    "fieldName": "leaked_user",
+                                                    "inMetricDimension": true,
+                                                    "label": "Leaked user",
+                                                    "meta": {
+                                                        "type": "number"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "datatable_accessor_metric_7",
+                                                    "customLabel": true,
+                                                    "fieldName": "leaked_domain",
+                                                    "inMetricDimension": true,
+                                                    "label": "Leaked domain",
+                                                    "meta": {
+                                                        "type": "number"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "datatable_accessor_metric_8",
+                                                    "customLabel": true,
+                                                    "fieldName": "link_key",
+                                                    "inMetricDimension": true,
+                                                    "label": "Credential hash (leak event.id)",
+                                                    "meta": {
+                                                        "type": "number"
+                                                    }
+                                                }
+                                            ],
+                                            "ignoreGlobalFilters": false,
+                                            "index": "logs-stealed.machine-*,logs-stealed.leak-*-d28f52291121d997e638b46b89fcba113d5e50d6ca6dc259af0df6c68a5109d5",
+                                            "query": {
+                                                "esql": "FROM logs-stealed.machine-*,logs-stealed.leak-*\n| EVAL link_key = CASE(data_stream.dataset == \"stealed.machine\", stealed.machine.origin_hash, event.id), is_machine = data_stream.dataset == \"stealed.machine\", include_machine = is_machine AND event.kind == \"state\" AND @timestamp > NOW() - 25 hours AND stealed.machine.scope == \"internal\" AND stealed.machine.has_live_cookies == true, include_leak = data_stream.dataset == \"stealed.leak\"\n| WHERE include_machine OR include_leak\n| STATS host_name = VALUES(host.name) WHERE is_machine, family = VALUES(threat.software.name) WHERE is_machine, country = VALUES(host.geo.country_iso_code) WHERE is_machine, credentials_internal = MAX(stealed.machine.credentials_internal) WHERE is_machine, cookies = MAX(stealed.machine.cookies) WHERE is_machine, last_collected = MAX(stealed.machine.last_collected) WHERE is_machine, leaked_user = VALUES(user.email) WHERE NOT is_machine, leaked_domain = VALUES(url.domain) WHERE NOT is_machine, machine_count = COUNT(*) WHERE is_machine BY link_key\n| WHERE machine_count > 0\n| KEEP host_name, family, country, credentials_internal, cookies, last_collected, leaked_user, leaked_domain, link_key\n| SORT credentials_internal DESC NULLS LAST, cookies DESC\n| LIMIT 100"
+                                            }
+                                        }
+                                    }
+                                }
+                            },
+                            "filters": [],
+                            "internalReferences": [
+                                {
+                                    "id": "logs-stealed.machine-*,logs-stealed.leak-*-d28f52291121d997e638b46b89fcba113d5e50d6ca6dc259af0df6c68a5109d5",
+                                    "name": "indexpattern-datasource-layer-layer_0",
+                                    "type": "index-pattern"
+                                }
+                            ],
+                            "query": {
+                                "esql": "FROM logs-stealed.machine-*,logs-stealed.leak-*\n| EVAL link_key = CASE(data_stream.dataset == \"stealed.machine\", stealed.machine.origin_hash, event.id), is_machine = data_stream.dataset == \"stealed.machine\", include_machine = is_machine AND event.kind == \"state\" AND @timestamp > NOW() - 25 hours AND stealed.machine.scope == \"internal\" AND stealed.machine.has_live_cookies == true, include_leak = data_stream.dataset == \"stealed.leak\"\n| WHERE include_machine OR include_leak\n| STATS host_name = VALUES(host.name) WHERE is_machine, family = VALUES(threat.software.name) WHERE is_machine, country = VALUES(host.geo.country_iso_code) WHERE is_machine, credentials_internal = MAX(stealed.machine.credentials_internal) WHERE is_machine, cookies = MAX(stealed.machine.cookies) WHERE is_machine, last_collected = MAX(stealed.machine.last_collected) WHERE is_machine, leaked_user = VALUES(user.email) WHERE NOT is_machine, leaked_domain = VALUES(url.domain) WHERE NOT is_machine, machine_count = COUNT(*) WHERE is_machine BY link_key\n| WHERE machine_count > 0\n| KEEP host_name, family, country, credentials_internal, cookies, last_collected, leaked_user, leaked_domain, link_key\n| SORT credentials_internal DESC NULLS LAST, cookies DESC\n| LIMIT 100"
+                            },
+                            "visualization": {
+                                "columns": [
+                                    {
+                                        "alignment": "right",
+                                        "columnId": "datatable_accessor_metric_0",
+                                        "hidden": false,
+                                        "isMetric": true,
+                                        "isTransposed": false
+                                    },
+                                    {
+                                        "alignment": "right",
+                                        "columnId": "datatable_accessor_metric_1",
+                                        "hidden": false,
+                                        "isMetric": true,
+                                        "isTransposed": false
+                                    },
+                                    {
+                                        "alignment": "right",
+                                        "columnId": "datatable_accessor_metric_2",
+                                        "hidden": false,
+                                        "isMetric": true,
+                                        "isTransposed": false
+                                    },
+                                    {
+                                        "alignment": "right",
+                                        "columnId": "datatable_accessor_metric_3",
+                                        "hidden": false,
+                                        "isMetric": true,
+                                        "isTransposed": false
+                                    },
+                                    {
+                                        "alignment": "right",
+                                        "columnId": "datatable_accessor_metric_4",
+                                        "hidden": false,
+                                        "isMetric": true,
+                                        "isTransposed": false
+                                    },
+                                    {
+                                        "alignment": "right",
+                                        "columnId": "datatable_accessor_metric_5",
+                                        "hidden": false,
+                                        "isMetric": true,
+                                        "isTransposed": false
+                                    },
+                                    {
+                                        "alignment": "right",
+                                        "columnId": "datatable_accessor_metric_6",
+                                        "hidden": false,
+                                        "isMetric": true,
+                                        "isTransposed": false
+                                    },
+                                    {
+                                        "alignment": "right",
+                                        "columnId": "datatable_accessor_metric_7",
+                                        "hidden": false,
+                                        "isMetric": true,
+                                        "isTransposed": false
+                                    },
+                                    {
+                                        "alignment": "right",
+                                        "columnId": "datatable_accessor_metric_8",
+                                        "hidden": false,
+                                        "isMetric": true,
+                                        "isTransposed": false
+                                    }
+                                ],
+                                "layerId": "layer_0",
+                                "layerType": "data"
+                            }
+                        },
+                        "title": "P1 \u00b7 Internal machines with live session cookies (latest snapshot): attackers can hijack sessions without the password",
+                        "version": 3,
+                        "visualizationType": "lnsDatatable"
+                    },
+                    "drilldowns": [],
+                    "title": "P1 \u00b7 Internal machines with live session cookies (latest snapshot): attackers can hijack sessions without the password"
+                },
+                "gridData": {
+                    "h": 14,
+                    "i": "t-p1-table",
+                    "sectionId": "t-p1",
+                    "w": 48,
+                    "x": 0,
+                    "y": 0
+                },
+                "panelIndex": "t-p1-table",
+                "type": "vis"
+            },
+            {
+                "embeddableConfig": {
+                    "attributes": {
+                        "references": [],
+                        "state": {
+                            "adHocDataViews": {
+                                "logs-stealed.leak-*-7593e53237441dcb66b8a468b42a4f5effd4d3e10b05abad30e7b5d8e94df9eb": {
+                                    "allowNoIndex": false,
+                                    "id": "logs-stealed.leak-*-7593e53237441dcb66b8a468b42a4f5effd4d3e10b05abad30e7b5d8e94df9eb",
+                                    "name": "logs-stealed.leak-*",
+                                    "sourceFilters": [],
+                                    "title": "logs-stealed.leak-*",
+                                    "type": "esql"
+                                }
+                            },
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "layer_0": {
+                                            "columns": [
+                                                {
+                                                    "columnId": "datatable_accessor_row_0",
+                                                    "fieldName": "user.email",
+                                                    "meta": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "datatable_accessor_row_1",
+                                                    "fieldName": "url.domain",
+                                                    "meta": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "datatable_accessor_row_2",
+                                                    "fieldName": "stealed.leak.first_seen",
+                                                    "meta": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "datatable_accessor_row_3",
+                                                    "fieldName": "stealed.leak.has_machine",
+                                                    "meta": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "datatable_accessor_row_4",
+                                                    "customLabel": true,
+                                                    "fieldName": "event.id",
+                                                    "label": "Credential hash",
+                                                    "meta": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "datatable_accessor_metric_0",
+                                                    "fieldName": "stealed.leak.sources",
+                                                    "inMetricDimension": true,
+                                                    "meta": {
+                                                        "type": "number"
+                                                    }
+                                                }
+                                            ],
+                                            "ignoreGlobalFilters": false,
+                                            "index": "logs-stealed.leak-*-7593e53237441dcb66b8a468b42a4f5effd4d3e10b05abad30e7b5d8e94df9eb",
+                                            "query": {
+                                                "esql": "FROM logs-stealed.leak-*\n| WHERE stealed.leak.scope IN (\"internal\", \"both\") \n  AND stealed.leak.audience IN (\"enterprise_accounts\", \"internal_apps\", \"back_office\") \n  AND stealed.leak.first_seen >= NOW() - 7 days\n| KEEP user.email, url.domain, stealed.leak.first_seen, stealed.leak.sources, stealed.leak.has_machine, event.id\n| SORT stealed.leak.first_seen DESC\n| LIMIT 100"
+                                            }
+                                        }
+                                    }
+                                }
+                            },
+                            "filters": [],
+                            "internalReferences": [
+                                {
+                                    "id": "logs-stealed.leak-*-7593e53237441dcb66b8a468b42a4f5effd4d3e10b05abad30e7b5d8e94df9eb",
+                                    "name": "indexpattern-datasource-layer-layer_0",
+                                    "type": "index-pattern"
+                                }
+                            ],
+                            "query": {
+                                "esql": "FROM logs-stealed.leak-*\n| WHERE stealed.leak.scope IN (\"internal\", \"both\") \n  AND stealed.leak.audience IN (\"enterprise_accounts\", \"internal_apps\", \"back_office\") \n  AND stealed.leak.first_seen >= NOW() - 7 days\n| KEEP user.email, url.domain, stealed.leak.first_seen, stealed.leak.sources, stealed.leak.has_machine, event.id\n| SORT stealed.leak.first_seen DESC\n| LIMIT 100"
+                            },
+                            "visualization": {
+                                "columns": [
+                                    {
+                                        "alignment": "left",
+                                        "columnId": "datatable_accessor_row_0",
+                                        "hidden": false,
+                                        "isMetric": false,
+                                        "isTransposed": false,
+                                        "oneClickFilter": false
+                                    },
+                                    {
+                                        "alignment": "left",
+                                        "columnId": "datatable_accessor_row_1",
+                                        "hidden": false,
+                                        "isMetric": false,
+                                        "isTransposed": false,
+                                        "oneClickFilter": false
+                                    },
+                                    {
+                                        "alignment": "left",
+                                        "columnId": "datatable_accessor_row_2",
+                                        "hidden": false,
+                                        "isMetric": false,
+                                        "isTransposed": false,
+                                        "oneClickFilter": false
+                                    },
+                                    {
+                                        "alignment": "left",
+                                        "columnId": "datatable_accessor_row_3",
+                                        "hidden": false,
+                                        "isMetric": false,
+                                        "isTransposed": false,
+                                        "oneClickFilter": false
+                                    },
+                                    {
+                                        "alignment": "left",
+                                        "columnId": "datatable_accessor_row_4",
+                                        "hidden": false,
+                                        "isMetric": false,
+                                        "isTransposed": false,
+                                        "oneClickFilter": false
+                                    },
+                                    {
+                                        "alignment": "right",
+                                        "columnId": "datatable_accessor_metric_0",
+                                        "hidden": false,
+                                        "isMetric": true,
+                                        "isTransposed": false
+                                    }
+                                ],
+                                "layerId": "layer_0",
+                                "layerType": "data"
+                            }
+                        },
+                        "title": "P2 \u00b7 New internal exposures (first seen in the last 7 days): company accounts leaked recently",
+                        "version": 3,
+                        "visualizationType": "lnsDatatable"
+                    },
+                    "drilldowns": [],
+                    "title": "P2 \u00b7 New internal exposures (first seen in the last 7 days): company accounts leaked recently"
+                },
+                "gridData": {
+                    "h": 14,
+                    "i": "t-p2-table",
+                    "sectionId": "t-p2",
+                    "w": 48,
+                    "x": 0,
+                    "y": 0
+                },
+                "panelIndex": "t-p2-table",
+                "type": "vis"
+            },
+            {
+                "embeddableConfig": {
+                    "attributes": {
+                        "references": [],
+                        "state": {
+                            "adHocDataViews": {
+                                "logs-stealed.leak-*-a0ae1857e1df8eb7230c68ced8cf989777692562f7c75635216f73b646c59ffe": {
+                                    "allowNoIndex": false,
+                                    "id": "logs-stealed.leak-*-a0ae1857e1df8eb7230c68ced8cf989777692562f7c75635216f73b646c59ffe",
+                                    "name": "logs-stealed.leak-*",
+                                    "sourceFilters": [],
+                                    "title": "logs-stealed.leak-*",
+                                    "type": "esql"
+                                }
+                            },
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "layer_0": {
+                                            "columns": [
+                                                {
+                                                    "columnId": "datatable_accessor_row_0",
+                                                    "customLabel": true,
+                                                    "fieldName": "@timestamp",
+                                                    "label": "Last seen",
+                                                    "meta": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "datatable_accessor_row_1",
+                                                    "fieldName": "user.email",
+                                                    "meta": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "datatable_accessor_row_2",
+                                                    "fieldName": "url.domain",
+                                                    "meta": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "datatable_accessor_row_3",
+                                                    "customLabel": true,
+                                                    "fieldName": "threat.software.name",
+                                                    "label": "Family",
+                                                    "meta": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "datatable_accessor_row_4",
+                                                    "fieldName": "host.name",
+                                                    "meta": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "datatable_accessor_row_5",
+                                                    "fieldName": "stealed.leak.scope",
+                                                    "meta": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "datatable_accessor_row_6",
+                                                    "customLabel": true,
+                                                    "fieldName": "event.id",
+                                                    "label": "Credential hash",
+                                                    "meta": {
+                                                        "type": "string"
+                                                    }
+                                                }
+                                            ],
+                                            "ignoreGlobalFilters": false,
+                                            "index": "logs-stealed.leak-*-a0ae1857e1df8eb7230c68ced8cf989777692562f7c75635216f73b646c59ffe",
+                                            "query": {
+                                                "esql": "FROM logs-stealed.leak-*\n| WHERE stealed.leak.has_machine == true\n| KEEP @timestamp, user.email, url.domain, threat.software.name, host.name, stealed.leak.scope, event.id\n| SORT stealed.leak.scope DESC, @timestamp DESC\n| LIMIT 100"
+                                            }
+                                        }
+                                    }
+                                }
+                            },
+                            "filters": [],
+                            "internalReferences": [
+                                {
+                                    "id": "logs-stealed.leak-*-a0ae1857e1df8eb7230c68ced8cf989777692562f7c75635216f73b646c59ffe",
+                                    "name": "indexpattern-datasource-layer-layer_0",
+                                    "type": "index-pattern"
+                                }
+                            ],
+                            "query": {
+                                "esql": "FROM logs-stealed.leak-*\n| WHERE stealed.leak.has_machine == true\n| KEEP @timestamp, user.email, url.domain, threat.software.name, host.name, stealed.leak.scope, event.id\n| SORT stealed.leak.scope DESC, @timestamp DESC\n| LIMIT 100"
+                            },
+                            "visualization": {
+                                "columns": [
+                                    {
+                                        "alignment": "left",
+                                        "columnId": "datatable_accessor_row_0",
+                                        "hidden": false,
+                                        "isMetric": false,
+                                        "isTransposed": false,
+                                        "oneClickFilter": false
+                                    },
+                                    {
+                                        "alignment": "left",
+                                        "columnId": "datatable_accessor_row_1",
+                                        "hidden": false,
+                                        "isMetric": false,
+                                        "isTransposed": false,
+                                        "oneClickFilter": false
+                                    },
+                                    {
+                                        "alignment": "left",
+                                        "columnId": "datatable_accessor_row_2",
+                                        "hidden": false,
+                                        "isMetric": false,
+                                        "isTransposed": false,
+                                        "oneClickFilter": false
+                                    },
+                                    {
+                                        "alignment": "left",
+                                        "columnId": "datatable_accessor_row_3",
+                                        "hidden": false,
+                                        "isMetric": false,
+                                        "isTransposed": false,
+                                        "oneClickFilter": false
+                                    },
+                                    {
+                                        "alignment": "left",
+                                        "columnId": "datatable_accessor_row_4",
+                                        "hidden": false,
+                                        "isMetric": false,
+                                        "isTransposed": false,
+                                        "oneClickFilter": false
+                                    },
+                                    {
+                                        "alignment": "left",
+                                        "columnId": "datatable_accessor_row_5",
+                                        "hidden": false,
+                                        "isMetric": false,
+                                        "isTransposed": false,
+                                        "oneClickFilter": false
+                                    },
+                                    {
+                                        "alignment": "left",
+                                        "columnId": "datatable_accessor_row_6",
+                                        "hidden": false,
+                                        "isMetric": false,
+                                        "isTransposed": false,
+                                        "oneClickFilter": false
+                                    }
+                                ],
+                                "layerId": "layer_0",
+                                "layerType": "data"
+                            }
+                        },
+                        "title": "P3 \u00b7 Credentials stolen by an infostealer: the source machine is compromised, unlike a combolist",
+                        "version": 3,
+                        "visualizationType": "lnsDatatable"
+                    },
+                    "drilldowns": [],
+                    "title": "P3 \u00b7 Credentials stolen by an infostealer: the source machine is compromised, unlike a combolist"
+                },
+                "gridData": {
+                    "h": 14,
+                    "i": "t-p3-table",
+                    "sectionId": "t-p3",
+                    "w": 48,
+                    "x": 0,
+                    "y": 0
+                },
+                "panelIndex": "t-p3-table",
+                "type": "vis"
+            }
+        ],
+        "refreshInterval": {
+            "pause": true,
+            "value": 0
+        },
+        "sections": [
+            {
+                "collapsed": false,
+                "gridData": {
+                    "i": "t-counters",
+                    "y": 3
+                },
+                "title": "Open items"
+            },
+            {
+                "collapsed": false,
+                "gridData": {
+                    "i": "t-p1",
+                    "y": 4
+                },
+                "title": "Priority 1: internal machines with live session cookies"
+            },
+            {
+                "collapsed": false,
+                "gridData": {
+                    "i": "t-p2",
+                    "y": 5
+                },
+                "title": "Priority 2: new internal exposures (last 7 days)"
+            },
+            {
+                "collapsed": false,
+                "gridData": {
+                    "i": "t-p3",
+                    "y": 6
+                },
+                "title": "Priority 3: credentials stolen by an infostealer"
+            }
+        ],
+        "timeFrom": "now-30d",
+        "timeRestore": true,
+        "timeTo": "now",
+        "title": "[Logs Stealed] SOC triage"
+    },
+    "coreMigrationVersion": "8.8.0",
+    "created_at": "2026-10-29T20:38:37.442Z",
+    "created_by": "u_ns-iZ98BUGs0TCCAcTtsKYrKVLCPcMXGOcSxvEeLfxM_0",
+    "id": "stealed-6460cea8-41f9-490c-bdea-4c1135bdd3c9",
+    "references": [
+        {
+            "id": "stealed-endpoint-security-solution-default",
+            "name": "tag-ref-endpoint-security-solution-default",
+            "type": "tag"
+        }
+    ],
+    "type": "dashboard",
+    "typeMigrationVersion": "10.3.0",
+    "updated_by": "u_ns-iZ98BUGs0TCCAcTtsKYrKVLCPcMXGOcSxvEeLfxM_0"
+}

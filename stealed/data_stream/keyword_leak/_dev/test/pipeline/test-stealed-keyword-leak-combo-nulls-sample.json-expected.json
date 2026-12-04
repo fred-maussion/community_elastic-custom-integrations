@@ -1,0 +1,108 @@
+{
+    "expected": [
+        {
+            "@timestamp": "2025-02-05T00:00:00.000Z",
+            "ecs": {
+                "version": "9.3.0"
+            },
+            "event": {
+                "category": [
+                    "threat"
+                ],
+                "id": "00000abc000000000000000000005ccd",
+                "kind": "event",
+                "original": "{\"username\":\"carol.white@example.com\",\"password\":\"8c1fb85803dc\",\"password_masked\":true,\"type\":\"Combo\",\"first_seen\":\"2025-01-15\",\"last_seen\":\"2025-02-05\",\"host\":\"www.example-brand-fans.example.org\",\"domain\":\"www.example-brand-fans.example.org\",\"local_part\":\"carol.white\",\"protocol\":\"https\",\"email_domain\":\"example.com\",\"root_domain\":\"example.org\",\"country\":null,\"software\":null,\"stealer_name\":null,\"hash\":\"00000abc000000000000000000005ccd\",\"machine_id\":null,\"computer_name\":null,\"hardware_id\":null,\"machine_user\":null,\"ip_address\":null,\"source_count\":2,\"matched_keyword\":\"example-brand\"}",
+                "type": [
+                    "indicator"
+                ]
+            },
+            "related": {
+                "hosts": [
+                    "www.example-brand-fans.example.org"
+                ],
+                "user": [
+                    "carol.white@example.com",
+                    "carol.white"
+                ]
+            },
+            "stealed": {
+                "keyword_leak": {
+                    "first_seen": "2025-01-15T00:00:00.000Z",
+                    "last_seen": "2025-02-05T00:00:00.000Z",
+                    "local_part": "carol.white",
+                    "matched_keyword": "example-brand",
+                    "password": {
+                        "masked": true
+                    },
+                    "password_fingerprint": "8c1fb85803dc",
+                    "protocol": "https",
+                    "source_count": 2,
+                    "type": "Combo"
+                }
+            },
+            "tags": [
+                "preserve_original_event"
+            ],
+            "url": {
+                "domain": "www.example-brand-fans.example.org",
+                "original": "www.example-brand-fans.example.org",
+                "registered_domain": "example.org"
+            },
+            "user": {
+                "domain": "example.com",
+                "email": "carol.white@example.com"
+            }
+        },
+        {
+            "@timestamp": "2025-02-03T00:00:00.000Z",
+            "ecs": {
+                "version": "9.3.0"
+            },
+            "event": {
+                "category": [
+                    "threat"
+                ],
+                "id": "00000abc000000000000000000007bbc",
+                "kind": "event",
+                "original": "{\"username\":\"dave.brown\",\"password\":\"c3d2e1f0a9b8\",\"password_masked\":true,\"type\":\"Combo\",\"first_seen\":\"2025-01-12\",\"last_seen\":\"2025-02-03\",\"host\":\"forum.example-brand.example.org\",\"domain\":\"forum.example-brand.example.org\",\"local_part\":\"dave.brown\",\"protocol\":\"https\",\"email_domain\":null,\"root_domain\":\"example.org\",\"country\":null,\"software\":null,\"stealer_name\":null,\"hash\":\"00000abc000000000000000000007bbc\",\"machine_id\":null,\"computer_name\":null,\"hardware_id\":null,\"machine_user\":null,\"ip_address\":null,\"source_count\":1,\"matched_keyword\":\"example-brand\"}",
+                "type": [
+                    "indicator"
+                ]
+            },
+            "related": {
+                "hosts": [
+                    "forum.example-brand.example.org"
+                ],
+                "user": [
+                    "dave.brown"
+                ]
+            },
+            "stealed": {
+                "keyword_leak": {
+                    "first_seen": "2025-01-12T00:00:00.000Z",
+                    "last_seen": "2025-02-03T00:00:00.000Z",
+                    "local_part": "dave.brown",
+                    "matched_keyword": "example-brand",
+                    "password": {
+                        "masked": true
+                    },
+                    "password_fingerprint": "c3d2e1f0a9b8",
+                    "protocol": "https",
+                    "source_count": 1,
+                    "type": "Combo"
+                }
+            },
+            "tags": [
+                "preserve_original_event"
+            ],
+            "url": {
+                "domain": "forum.example-brand.example.org",
+                "original": "forum.example-brand.example.org",
+                "registered_domain": "example.org"
+            },
+            "user": {
+                "name": "dave.brown"
+            }
+        }
+    ]
+}

@@ -1,0 +1,73 @@
+{
+    "expected": [
+        {
+            "@timestamp": "2025-03-02T00:00:00.000Z",
+            "ecs": {
+                "version": "9.3.0"
+            },
+            "event": {
+                "category": [
+                    "threat"
+                ],
+                "id": "00000abc00000000000000000000a0a1",
+                "kind": "event",
+                "original": "{\"username\":\"+15555550123\",\"password\":\"1a2b3c4d5e6f\",\"password_masked\":true,\"type\":\"Stealer\",\"first_seen\":\"2025-03-01\",\"last_seen\":\"2025-03-02\",\"host\":\"sms.example-brand.example.org\",\"domain\":\"sms.example-brand.example.org\",\"local_part\":null,\"protocol\":\"https\",\"email_domain\":null,\"root_domain\":\"example.org\",\"country\":null,\"software\":null,\"stealer_name\":\"Vidar\",\"hash\":\"00000abc00000000000000000000a0a1\",\"machine_id\":\"MACH-P0001\",\"computer_name\":\"PHONE-0001\",\"hardware_id\":null,\"machine_user\":null,\"ip_address\":\"203.0.113.77\",\"source_count\":1,\"matched_keyword\":\"example-brand\"}",
+                "type": [
+                    "indicator"
+                ]
+            },
+            "host": {
+                "hostname": "PHONE-0001",
+                "id": "MACH-P0001",
+                "ip": [
+                    "203.0.113.77"
+                ],
+                "name": "PHONE-0001"
+            },
+            "related": {
+                "hosts": [
+                    "PHONE-0001",
+                    "sms.example-brand.example.org"
+                ],
+                "ip": [
+                    "203.0.113.77"
+                ],
+                "user": [
+                    "+15555550123"
+                ]
+            },
+            "stealed": {
+                "keyword_leak": {
+                    "first_seen": "2025-03-01T00:00:00.000Z",
+                    "last_seen": "2025-03-02T00:00:00.000Z",
+                    "machine_id": "MACH-P0001",
+                    "matched_keyword": "example-brand",
+                    "password": {
+                        "masked": true
+                    },
+                    "password_fingerprint": "1a2b3c4d5e6f",
+                    "protocol": "https",
+                    "source_count": 1,
+                    "type": "Stealer"
+                }
+            },
+            "tags": [
+                "preserve_original_event"
+            ],
+            "threat": {
+                "software": {
+                    "name": "Vidar",
+                    "type": "Malware"
+                }
+            },
+            "url": {
+                "domain": "sms.example-brand.example.org",
+                "original": "sms.example-brand.example.org",
+                "registered_domain": "example.org"
+            },
+            "user": {
+                "name": "+15555550123"
+            }
+        }
+    ]
+}

@@ -1,0 +1,82 @@
+{
+    "expected": [
+        {
+            "@timestamp": "2025-02-10T00:00:00.000Z",
+            "ecs": {
+                "version": "9.3.0"
+            },
+            "event": {
+                "category": [
+                    "threat"
+                ],
+                "id": "00000abc000000000000000000001eef",
+                "kind": "event",
+                "original": "{\"username\":\"alice.johnson@example.com\",\"password\":\"858c06cf9c50\",\"password_masked\":true,\"type\":\"Stealer\",\"first_seen\":\"2025-01-20\",\"last_seen\":\"2025-02-10\",\"host\":\"login.brand-portal.example.com\",\"domain\":\"login.brand-portal.example.com\",\"local_part\":\"alice.johnson\",\"protocol\":\"https\",\"email_domain\":\"example.com\",\"root_domain\":\"brand-portal.example.com\",\"country\":\"FR\",\"software\":\"chrome, profile: 0\",\"stealer_name\":\"RedLine\",\"hash\":\"00000abc000000000000000000001eef\",\"machine_id\":\"MACH-A0001\",\"computer_name\":\"DESKTOP-A0001\",\"hardware_id\":\"hwid-A0001\",\"machine_user\":\"user01\",\"ip_address\":\"198.51.100.11\",\"source_count\":3,\"matched_keyword\":\"example-brand\"}",
+                "type": [
+                    "indicator"
+                ]
+            },
+            "host": {
+                "geo": {
+                    "country_iso_code": "FR"
+                },
+                "hostname": "DESKTOP-A0001",
+                "id": "hwid-A0001",
+                "ip": [
+                    "198.51.100.11"
+                ],
+                "name": "DESKTOP-A0001"
+            },
+            "related": {
+                "hosts": [
+                    "DESKTOP-A0001",
+                    "login.brand-portal.example.com"
+                ],
+                "ip": [
+                    "198.51.100.11"
+                ],
+                "user": [
+                    "alice.johnson@example.com",
+                    "alice.johnson",
+                    "user01"
+                ]
+            },
+            "stealed": {
+                "keyword_leak": {
+                    "first_seen": "2025-01-20T00:00:00.000Z",
+                    "last_seen": "2025-02-10T00:00:00.000Z",
+                    "local_part": "alice.johnson",
+                    "machine_id": "MACH-A0001",
+                    "machine_user": "user01",
+                    "matched_keyword": "example-brand",
+                    "password": {
+                        "masked": true
+                    },
+                    "password_fingerprint": "858c06cf9c50",
+                    "protocol": "https",
+                    "software": "chrome, profile: 0",
+                    "source_count": 3,
+                    "type": "Stealer"
+                }
+            },
+            "tags": [
+                "preserve_original_event"
+            ],
+            "threat": {
+                "software": {
+                    "name": "RedLine",
+                    "type": "Malware"
+                }
+            },
+            "url": {
+                "domain": "login.brand-portal.example.com",
+                "original": "login.brand-portal.example.com",
+                "registered_domain": "brand-portal.example.com"
+            },
+            "user": {
+                "domain": "example.com",
+                "email": "alice.johnson@example.com"
+            }
+        }
+    ]
+}

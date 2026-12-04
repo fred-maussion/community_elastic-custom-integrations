@@ -1,0 +1,14 @@
+wait_for_data_timeout: 1m
+input: cel
+service: stealed_keyword_leak
+vars:
+  url: http://{{Hostname}}:{{Port}}
+  api_key: xxxx
+data_stream:
+  vars:
+    interval: 2s
+    initial_interval: 168h
+    page_size: 2
+    preserve_original_event: true
+assert:
+  hit_count: 6

@@ -1,0 +1,241 @@
+{
+    "expected": [
+        {
+            "@timestamp": "2025-03-01T12:00:00.000Z",
+            "ecs": {
+                "version": "9.3.0"
+            },
+            "event": {
+                "category": [
+                    "threat"
+                ],
+                "id": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4",
+                "kind": "event",
+                "original": "{\"username\":\"user@example.com\",\"password\":\"a91f3c8b2d47\",\"password_masked\":true,\"password_format\":\"fingerprint\",\"types\":[\"Stealer\"],\"type\":\"Stealer\",\"first_seen\":\"2025-01-15T08:30:00\",\"last_seen\":\"2025-03-01T12:00:00\",\"host\":\"login.example.com\",\"domain\":\"login.example.com\",\"protocol\":\"https\",\"email_domain\":\"example.com\",\"root_domain\":\"example.com\",\"upload_date\":\"2025-02-28T10:00:00\",\"log_date\":\"2025-02-27T14:00:00\",\"machine_id\":\"DESKTOP-ABC1234\",\"computer_name\":\"LAPTOP-XYZ\",\"hardware_id\":\"hwid-1234-5678\",\"machine_user\":\"john.doe\",\"ip_address\":\"198.51.100.21\",\"country\":\"FR\",\"software\":\"chrome, profile: 0\",\"stealer_name\":\"RedLine\",\"countries\":[\"FR\",\"BE\"],\"stealers\":[\"RedLine\",\"Lumma\"],\"softwares\":[\"chrome, profile: 0\",\"Opera GX, Profile: 0\"],\"protocols\":[\"https\"],\"hosts\":[\"login.example.com\"],\"ip_addresses\":[\"198.51.100.21\",\"203.0.113.21\"],\"machine_users\":[\"john.doe\"],\"computer_names\":[\"LAPTOP-XYZ\"],\"machine_ids\":[\"DESKTOP-ABC1234\"],\"hardware_ids\":[\"hwid-1234-5678\"],\"hash\":\"a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4\",\"source_count\":3,\"sources\":2,\"occurrences\":3,\"files\":3}",
+                "type": [
+                    "indicator"
+                ]
+            },
+            "host": {
+                "geo": {
+                    "country_iso_code": "FR"
+                },
+                "hostname": "LAPTOP-XYZ",
+                "id": "hwid-1234-5678",
+                "ip": [
+                    "198.51.100.21",
+                    "203.0.113.21"
+                ],
+                "name": "LAPTOP-XYZ"
+            },
+            "related": {
+                "hosts": [
+                    "LAPTOP-XYZ",
+                    "login.example.com"
+                ],
+                "ip": [
+                    "198.51.100.21",
+                    "203.0.113.21"
+                ],
+                "user": [
+                    "user@example.com",
+                    "john.doe"
+                ]
+            },
+            "stealed": {
+                "leak": {
+                    "computer_names": [
+                        "LAPTOP-XYZ"
+                    ],
+                    "countries": [
+                        "FR",
+                        "BE"
+                    ],
+                    "files": 3,
+                    "first_seen": "2025-01-15T08:30:00.000Z",
+                    "hardware_ids": [
+                        "hwid-1234-5678"
+                    ],
+                    "hosts": [
+                        "login.example.com"
+                    ],
+                    "last_seen": "2025-03-01T12:00:00.000Z",
+                    "log_date": "2025-02-27T14:00:00.000Z",
+                    "machine_id": "DESKTOP-ABC1234",
+                    "machine_ids": [
+                        "DESKTOP-ABC1234"
+                    ],
+                    "machine_user": "john.doe",
+                    "machine_users": [
+                        "john.doe"
+                    ],
+                    "occurrences": 3,
+                    "password": {
+                        "format": "fingerprint",
+                        "masked": true
+                    },
+                    "password_fingerprint": "a91f3c8b2d47",
+                    "protocol": "https",
+                    "protocols": [
+                        "https"
+                    ],
+                    "software": "chrome, profile: 0",
+                    "softwares": [
+                        "chrome, profile: 0",
+                        "Opera GX, Profile: 0"
+                    ],
+                    "source_count": 3,
+                    "sources": 2,
+                    "stealers": [
+                        "RedLine",
+                        "Lumma"
+                    ],
+                    "type": "Stealer",
+                    "types": [
+                        "Stealer"
+                    ],
+                    "upload_date": "2025-02-28T10:00:00.000Z"
+                }
+            },
+            "tags": [
+                "preserve_original_event"
+            ],
+            "threat": {
+                "software": {
+                    "name": "RedLine",
+                    "type": "Malware"
+                }
+            },
+            "url": {
+                "domain": "login.example.com",
+                "original": "login.example.com",
+                "registered_domain": "example.com"
+            },
+            "user": {
+                "domain": "example.com",
+                "email": "user@example.com"
+            }
+        },
+        {
+            "@timestamp": "2025-01-16T02:00:00.000Z",
+            "ecs": {
+                "version": "9.3.0"
+            },
+            "event": {
+                "category": [
+                    "threat"
+                ],
+                "id": "a8db028a2ec4529709fa1d736f626011",
+                "kind": "event",
+                "original": "{\"username\":\"bob.smith@example.com\",\"password\":\"96f9a3475adc\",\"password_masked\":true,\"password_locked\":false,\"password_format\":\"fingerprint\",\"has_machine\":true,\"types\":[\"Stealer\",\"Combo\"],\"type\":\"Stealer\",\"scope\":\"internal\",\"audience\":\"internal_apps\",\"first_seen\":\"2025-01-15T11:00:00\",\"last_seen\":\"2025-01-16T02:00:00\",\"host\":\"vpn.example.com\",\"domain\":\"vpn.example.com\",\"protocol\":\"https\",\"email_domain\":\"example.com\",\"root_domain\":\"example.com\",\"upload_date\":\"2025-01-15T11:00:00\",\"log_date\":\"2025-01-15T11:00:00\",\"machine_id\":\"MACHINE-0002\",\"computer_name\":\"WORKSTATION-02\",\"hardware_id\":\"hwid-0000-0002\",\"machine_user\":\"user2\",\"ip_address\":\"198.51.100.12\",\"country\":\"FR\",\"software\":\"chrome, profile: 0\",\"stealer_name\":\"ExampleStealer\",\"countries\":[\"FR\",\"BE\"],\"stealers\":[\"ExampleStealer\",\"SampleLoader\"],\"softwares\":[\"chrome, profile: 0\",\"firefox, profile: default\"],\"protocols\":[\"https\"],\"hosts\":[\"vpn.example.com\"],\"ip_addresses\":[\"198.51.100.12\",\"203.0.113.3\"],\"machine_users\":[\"user2\"],\"computer_names\":[\"WORKSTATION-02\"],\"machine_ids\":[\"MACHINE-0002\"],\"hardware_ids\":[\"hwid-0000-0002\"],\"hash\":\"a8db028a2ec4529709fa1d736f626011\",\"source_count\":2,\"sources\":2,\"occurrences\":3,\"files\":2}",
+                "type": [
+                    "indicator"
+                ]
+            },
+            "host": {
+                "geo": {
+                    "country_iso_code": "FR"
+                },
+                "hostname": "WORKSTATION-02",
+                "id": "hwid-0000-0002",
+                "ip": [
+                    "198.51.100.12",
+                    "203.0.113.3"
+                ],
+                "name": "WORKSTATION-02"
+            },
+            "related": {
+                "hosts": [
+                    "WORKSTATION-02",
+                    "vpn.example.com"
+                ],
+                "ip": [
+                    "198.51.100.12",
+                    "203.0.113.3"
+                ],
+                "user": [
+                    "bob.smith@example.com",
+                    "user2"
+                ]
+            },
+            "stealed": {
+                "leak": {
+                    "audience": "internal_apps",
+                    "computer_names": [
+                        "WORKSTATION-02"
+                    ],
+                    "countries": [
+                        "FR",
+                        "BE"
+                    ],
+                    "files": 2,
+                    "first_seen": "2025-01-15T11:00:00.000Z",
+                    "hardware_ids": [
+                        "hwid-0000-0002"
+                    ],
+                    "has_machine": true,
+                    "hosts": [
+                        "vpn.example.com"
+                    ],
+                    "last_seen": "2025-01-16T02:00:00.000Z",
+                    "log_date": "2025-01-15T11:00:00.000Z",
+                    "machine_id": "MACHINE-0002",
+                    "machine_ids": [
+                        "MACHINE-0002"
+                    ],
+                    "machine_user": "user2",
+                    "machine_users": [
+                        "user2"
+                    ],
+                    "occurrences": 3,
+                    "password": {
+                        "format": "fingerprint",
+                        "locked": false,
+                        "masked": true
+                    },
+                    "password_fingerprint": "96f9a3475adc",
+                    "protocol": "https",
+                    "protocols": [
+                        "https"
+                    ],
+                    "scope": "internal",
+                    "software": "chrome, profile: 0",
+                    "softwares": [
+                        "chrome, profile: 0",
+                        "firefox, profile: default"
+                    ],
+                    "source_count": 2,
+                    "sources": 2,
+                    "stealers": [
+                        "ExampleStealer",
+                        "SampleLoader"
+                    ],
+                    "type": "Stealer",
+                    "types": [
+                        "Stealer",
+                        "Combo"
+                    ],
+                    "upload_date": "2025-01-15T11:00:00.000Z"
+                }
+            },
+            "tags": [
+                "preserve_original_event"
+            ],
+            "threat": {
+                "software": {
+                    "name": "ExampleStealer",
+                    "type": "Malware"
+                }
+            },
+            "url": {
+                "domain": "vpn.example.com",
+                "original": "vpn.example.com",
+                "registered_domain": "example.com"
+            },
+            "user": {
+                "domain": "example.com",
+                "email": "bob.smith@example.com"
+            }
+        }
+    ]
+}

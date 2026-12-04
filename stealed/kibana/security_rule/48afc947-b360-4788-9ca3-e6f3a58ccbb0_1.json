@@ -1,0 +1,70 @@
+{
+    "attributes": {
+        "author": [
+            "Community"
+        ],
+        "description": "Detects the first time in 14 days that Stealed reports credentials stolen by a given infostealer family. A new family can mean a new campaign targeting the organization.",
+        "false_positives": [
+            "Families are named by Stealed and can be renamed or split. The first run on an empty history window alerts on every family."
+        ],
+        "from": "now-2h",
+        "index": [
+            "logs-stealed.leak-*"
+        ],
+        "interval": "1h",
+        "language": "kuery",
+        "license": "Apache-2.0",
+        "name": "Stealed: New Infostealer Family Observed",
+        "note": "## Triage and analysis\n\n> **Disclaimer**:\n> This investigation guide was created using generative AI technology and has been reviewed to improve its accuracy and relevance. While every effort has been made to ensure its quality, we recommend validating the content and adapting it to suit your specific environment and operational needs.\n\n### Investigating New Infostealer Family Observed\n\nStealed names the infostealer malware family that produced each stolen credential, in `threat.software.name`. The detection rule is a new terms rule: it alerts the first time in 14 days that a family appears in the data. A new family can mean a new campaign, a different delivery method or a different malware operator targeting the organization.\n\n### Possible investigation steps\n\n- Review the alert details to identify the new family name in `threat.software.name`.\n- List the accounts and domains affected by this family (`user.email`, `url.registered_domain`) and their audience (`stealed.leak.audience`).\n- Check the victim machine details Stealed provides (`host.name`, `host.geo.country_iso_code`) and look for them in your endpoint telemetry.\n- Compare with the compromised machines data stream (`stealed.machine.*`, same `threat.software.name`) to see whether internal machines are involved.\n- Research the family in threat intelligence sources to understand how it spreads and what it steals, then hunt for its indicators in your environment.\n\n### False positive analysis\n\n- Stealed may rename or split family names, which makes an existing family look new.\n- The first run on an empty 14-day history window alerts on every family. Close those initial alerts after review.\n- Families that appear rarely will alert each time they return after 14 days without activity.\n\n### Response and remediation\n\n- Reset credentials and revoke sessions for internal accounts that this family exposed.\n- Isolate and reimage internal machines that Stealed attributes to the family.\n- Add detections or blocks for the family's known delivery methods in email, web and endpoint controls.\n- Share the family name and indicators with the threat intelligence and endpoint teams.\n- Document the finding in a case, including the family, affected accounts and actions taken.",
+        "query": "event.dataset:\"stealed.leak\" and threat.software.name:*",
+        "references": [
+            "https://docs.stealed.io/api"
+        ],
+        "related_integrations": [
+            {
+                "package": "stealed",
+                "version": "^0.1.0"
+            }
+        ],
+        "required_fields": [],
+        "risk_score": 21,
+        "rule_id": "48afc947-b360-4788-9ca3-e6f3a58ccbb0",
+        "setup": "This rule uses data from the Stealed integration. Install and configure the Stealed integration and enable the data stream named in the rule's index pattern. The rule uses `event.ingested` as its timestamp override because `@timestamp` holds Stealed's own last-seen time (or, for the machine data stream, the daily snapshot ingest time).",
+        "severity": "low",
+        "tags": [
+            "Data Source: Stealed",
+            "Use Case: Threat Detection",
+            "Domain: Identity",
+            "Tactic: Credential Access",
+            "Resources: Investigation Guide"
+        ],
+        "threat": [
+            {
+                "framework": "MITRE ATT&CK",
+                "tactic": {
+                    "id": "TA0006",
+                    "name": "Credential Access",
+                    "reference": "https://attack.mitre.org/tactics/TA0006/"
+                },
+                "technique": [
+                    {
+                        "id": "T1555",
+                        "name": "Credentials from Password Stores",
+                        "reference": "https://attack.mitre.org/techniques/T1555/"
+                    }
+                ]
+            }
+        ],
+        "timestamp_override": "event.ingested",
+        "timestamp_override_fallback_disabled": false,
+        "type": "new_terms",
+        "version": 1,
+        "new_terms_fields": [
+            "threat.software.name"
+        ],
+        "history_window_start": "now-14d",
+        "max_signals": 100
+    },
+    "id": "48afc947-b360-4788-9ca3-e6f3a58ccbb0_1",
+    "type": "security-rule"
+}

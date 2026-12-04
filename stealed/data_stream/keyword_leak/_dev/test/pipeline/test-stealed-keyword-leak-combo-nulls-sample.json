@@ -1,0 +1,10 @@
+{
+    "events": [
+        {
+            "message": "{\"username\":\"carol.white@example.com\",\"password\":\"8c1fb85803dc\",\"password_masked\":true,\"type\":\"Combo\",\"first_seen\":\"2025-01-15\",\"last_seen\":\"2025-02-05\",\"host\":\"www.example-brand-fans.example.org\",\"domain\":\"www.example-brand-fans.example.org\",\"local_part\":\"carol.white\",\"protocol\":\"https\",\"email_domain\":\"example.com\",\"root_domain\":\"example.org\",\"country\":null,\"software\":null,\"stealer_name\":null,\"hash\":\"00000abc000000000000000000005ccd\",\"machine_id\":null,\"computer_name\":null,\"hardware_id\":null,\"machine_user\":null,\"ip_address\":null,\"source_count\":2,\"matched_keyword\":\"example-brand\"}"
+        },
+        {
+            "message": "{\"username\":\"dave.brown\",\"password\":\"c3d2e1f0a9b8\",\"password_masked\":true,\"type\":\"Combo\",\"first_seen\":\"2025-01-12\",\"last_seen\":\"2025-02-03\",\"host\":\"forum.example-brand.example.org\",\"domain\":\"forum.example-brand.example.org\",\"local_part\":\"dave.brown\",\"protocol\":\"https\",\"email_domain\":null,\"root_domain\":\"example.org\",\"country\":null,\"software\":null,\"stealer_name\":null,\"hash\":\"00000abc000000000000000000007bbc\",\"machine_id\":null,\"computer_name\":null,\"hardware_id\":null,\"machine_user\":null,\"ip_address\":null,\"source_count\":1,\"matched_keyword\":\"example-brand\"}"
+        }
+    ]
+}

@@ -1,0 +1,7 @@
+{
+    "events": [
+        {
+            "message": "{\"machine_hash\":\"d4e5f60718293a4b5c6d7e8f90a1b2c3\",\"origin_hash\":\"3e4d5c6b7a89887796a5b4c3d2e1f003\",\"computer_name\":\"DESKTOP-04\",\"machine_user\":\"user01\",\"hwid\":\"hwid-0000-0004\",\"stealer_family\":\"lumma\",\"country\":\"FR\",\"city\":\"Paris\",\"scope\":\"internal\",\"domain_joined\":true,\"first_collected\":\"2026-10-20\",\"last_collected\":\"2026-10-27\",\"log_date\":null,\"captures\":[],\"last_captured_on\":null,\"logs\":2,\"credentials_total\":101,\"credentials_on_domains\":4,\"credentials_internal\":4,\"credentials_external\":97,\"cookies\":2001,\"has_live_cookies\":true,\"software\":81,\"processes\":61,\"has_stealer_path\":true,\"physical_identity\":\"hw\",\"sources\":null}"
+        }
+    ]
+}

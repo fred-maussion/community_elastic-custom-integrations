@@ -1,0 +1,7 @@
+{
+    "events": [
+        {
+            "message": "{\"username\":\"ivan.petrov@example.com\",\"password\":\"86e7dfd76017\",\"password_masked\":true,\"password_locked\":false,\"password_format\":\"fingerprint\",\"has_machine\":false,\"types\":[\"Combo\"],\"type\":\"Combo\",\"scope\":\"external\",\"audience\":\"other_logins\",\"first_seen\":null,\"last_seen\":null,\"host\":\"guard.example.com\",\"domain\":\"guard.example.com\",\"protocol\":\"https\",\"email_domain\":\"example.com\",\"root_domain\":\"example.com\",\"upload_date\":null,\"log_date\":null,\"machine_id\":null,\"computer_name\":null,\"hardware_id\":null,\"machine_user\":null,\"ip_address\":null,\"country\":null,\"software\":null,\"stealer_name\":null,\"countries\":[],\"stealers\":[],\"softwares\":[],\"protocols\":[],\"hosts\":[],\"ip_addresses\":[],\"machine_users\":[],\"computer_names\":[],\"machine_ids\":[],\"hardware_ids\":[],\"hash\":\"aac2be6b0df3808e42e428b79b2c65b8\",\"source_count\":1,\"sources\":1,\"occurrences\":1,\"files\":1}"
+        }
+    ]
+}

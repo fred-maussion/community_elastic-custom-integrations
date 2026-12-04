@@ -1,0 +1,77 @@
+{
+    "attributes": {
+        "author": [
+            "Community"
+        ],
+        "description": "Detects a credential for the organization's own accounts (internal scope) on staff-facing services (enterprise accounts, internal applications or back office) that appears in Stealed's infostealer or combolist data. A leaked staff credential can be used to sign in to corporate services.",
+        "false_positives": [
+            "Old credentials that were already rotated, test accounts, or combolist entries for accounts that no longer exist. Check the account status and the leak first-seen date."
+        ],
+        "from": "now-2h",
+        "index": [
+            "logs-stealed.leak-*"
+        ],
+        "interval": "1h",
+        "language": "kuery",
+        "license": "Apache-2.0",
+        "name": "Stealed: New Internal Credential Exposure",
+        "note": "## Triage and analysis\n\n> **Disclaimer**:\n> This investigation guide was created using generative AI technology and has been reviewed to improve its accuracy and relevance. While every effort has been made to ensure its quality, we recommend validating the content and adapting it to suit your specific environment and operational needs.\n\n### Investigating New Internal Credential Exposure\n\nStealed collects credentials stolen by infostealer malware and published in combolists and underground dumps, then matches them against the organization's validated assets. Attackers use leaked credentials to sign in to corporate services without exploiting anything. The detection rule flags credentials of the organization's own accounts (internal scope) for staff-facing services: enterprise accounts, internal applications and back office. It alerts once per account for seven days.\n\n### Possible investigation steps\n\n- Review the alert details to identify the exposed account (`user.email`), the service where it was captured (`url.original`, `url.domain`) and the audience category (`stealed.leak.audience`).\n- Check the leak type (`stealed.leak.types`). `Stealer` means the credential came from an infostealer log, so a machine was infected. `Combo` means it came from a combolist, which usually means the password was exposed elsewhere.\n- Examine `stealed.leak.has_machine`. When it is true, review the victim machine details that Stealed reports: `host.name`, `host.ip`, `host.geo.country_iso_code` and `threat.software.name` (the stealer family).\n- Check how long the credential has been exposed with `stealed.leak.first_seen` and `stealed.leak.last_seen`, and how widely with `stealed.leak.sources` and `stealed.leak.occurrences`.\n- Confirm the account state in your identity provider: whether it is active, privileged or a service account, and when the password was last changed relative to `stealed.leak.first_seen`.\n- Investigate sign-ins for the account since `stealed.leak.first_seen`, looking for new IP addresses, countries, devices, impossible travel, new MFA registrations or mailbox rule changes. Compare sign-in source IPs with `host.ip`.\n- Correlate with other alerts for the same `user.email` or `host.name`, from this integration and from endpoint or identity data sources.\n\n### False positive analysis\n\n- Credentials that were already rotated or accounts that no longer exist can still appear in old combolists. Compare `stealed.leak.first_seen` with the last password change and the account status before escalating.\n- Test accounts, shared mailboxes and service accounts may be exposed by design. Document them and create exceptions for the specific `user.email` values.\n- Enabling the integration for the first time collects a backfill of history, so a large number of alerts is expected on the first run. Review them in bulk and close the ones that are already handled.\n- Accounts exposed through combolists with no machine association are lower priority than infostealer exposures, but still require a password reset if the account is active.\n\n### Response and remediation\n\n- Reset the password and revoke active sessions and refresh tokens for the affected account.\n- Enforce or re-register MFA for the account and review recent changes to its MFA methods.\n- If `stealed.leak.has_machine` is true, isolate the user's machine, run a malware scan, reimage it and rotate every credential stored on it before returning it to service.\n- Search for password reuse: identify other corporate systems that the user could access with the same password and rotate those credentials.\n- Escalate to incident response when sign-ins after the first-seen date look suspicious, or when the account is privileged.\n- Notify the user and require security awareness follow-up when the exposure came from work credentials used on personal or unapproved services.\n- Open a case that records the user, the exposed service, the leak type, the source count and the actions taken.",
+        "query": "event.dataset:\"stealed.leak\" and stealed.leak.scope:(internal or both) and stealed.leak.audience:(enterprise_accounts or internal_apps or back_office)",
+        "references": [
+            "https://docs.stealed.io/api"
+        ],
+        "related_integrations": [
+            {
+                "package": "stealed",
+                "version": "^0.1.0"
+            }
+        ],
+        "required_fields": [],
+        "risk_score": 73,
+        "rule_id": "177898d5-81c7-4775-bdda-b0f62c81dc7b",
+        "setup": "This rule uses data from the Stealed integration. Install and configure the Stealed integration and enable the data stream named in the rule's index pattern. The rule uses `event.ingested` as its timestamp override because `@timestamp` holds Stealed's own last-seen time (or, for the machine data stream, the daily snapshot ingest time).",
+        "severity": "high",
+        "tags": [
+            "Data Source: Stealed",
+            "Use Case: Threat Detection",
+            "Domain: Identity",
+            "Tactic: Initial Access",
+            "Resources: Investigation Guide"
+        ],
+        "threat": [
+            {
+                "framework": "MITRE ATT&CK",
+                "tactic": {
+                    "id": "TA0001",
+                    "name": "Initial Access",
+                    "reference": "https://attack.mitre.org/tactics/TA0001/"
+                },
+                "technique": [
+                    {
+                        "id": "T1078",
+                        "name": "Valid Accounts",
+                        "reference": "https://attack.mitre.org/techniques/T1078/"
+                    }
+                ]
+            }
+        ],
+        "timestamp_override": "event.ingested",
+        "timestamp_override_fallback_disabled": false,
+        "type": "query",
+        "version": 1,
+        "alert_suppression": {
+            "group_by": [
+                "user.email",
+                "user.name"
+            ],
+            "duration": {
+                "value": 168,
+                "unit": "h"
+            },
+            "missing_fields_strategy": "suppress"
+        },
+        "max_signals": 500
+    },
+    "id": "177898d5-81c7-4775-bdda-b0f62c81dc7b_1",
+    "type": "security-rule"
+}

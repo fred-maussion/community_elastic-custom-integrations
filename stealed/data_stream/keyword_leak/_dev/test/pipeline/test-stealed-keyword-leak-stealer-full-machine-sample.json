@@ -1,0 +1,7 @@
+{
+    "events": [
+        {
+            "message": "{\"username\":\"alice.johnson@example.com\",\"password\":\"858c06cf9c50\",\"password_masked\":true,\"type\":\"Stealer\",\"first_seen\":\"2025-01-20\",\"last_seen\":\"2025-02-10\",\"host\":\"login.brand-portal.example.com\",\"domain\":\"login.brand-portal.example.com\",\"local_part\":\"alice.johnson\",\"protocol\":\"https\",\"email_domain\":\"example.com\",\"root_domain\":\"brand-portal.example.com\",\"country\":\"FR\",\"software\":\"chrome, profile: 0\",\"stealer_name\":\"RedLine\",\"hash\":\"00000abc000000000000000000001eef\",\"machine_id\":\"MACH-A0001\",\"computer_name\":\"DESKTOP-A0001\",\"hardware_id\":\"hwid-A0001\",\"machine_user\":\"user01\",\"ip_address\":\"198.51.100.11\",\"source_count\":3,\"matched_keyword\":\"example-brand\"}"
+        }
+    ]
+}

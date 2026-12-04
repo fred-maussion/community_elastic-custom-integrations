@@ -1,0 +1,7 @@
+{
+    "events": [
+        {
+            "message": "{\"username\":\"carol.white@example.com\",\"password\":\"8c1fb85803dc\",\"password_masked\":true,\"password_locked\":false,\"password_format\":\"fingerprint\",\"has_machine\":false,\"types\":[\"Combo\"],\"type\":\"Combo\",\"scope\":\"both\",\"audience\":\"enterprise_accounts\",\"first_seen\":\"2025-01-16T07:45:00\",\"last_seen\":\"2025-01-16T07:45:00\",\"host\":\"portal.example.com/app\",\"domain\":\"portal.example.com\",\"protocol\":\"https\",\"email_domain\":\"example.com\",\"root_domain\":\"example.com\",\"upload_date\":\"2025-01-16T07:45:00\",\"log_date\":null,\"machine_id\":null,\"computer_name\":null,\"hardware_id\":null,\"machine_user\":null,\"ip_address\":null,\"country\":null,\"software\":null,\"stealer_name\":null,\"countries\":[],\"stealers\":[],\"softwares\":[],\"protocols\":[\"https\"],\"hosts\":[\"portal.example.com/app\"],\"ip_addresses\":[],\"machine_users\":[],\"computer_names\":[],\"machine_ids\":[],\"hardware_ids\":[],\"hash\":\"a6154f0818ad57764d0eaddd00133665\",\"source_count\":1,\"sources\":1,\"occurrences\":1,\"files\":1}"
+        }
+    ]
+}

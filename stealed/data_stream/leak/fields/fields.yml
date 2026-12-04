@@ -1,0 +1,123 @@
+- name: stealed
+  type: group
+  fields:
+    - name: leak
+      type: group
+      description: Credential leak row returned by the Stealed `/leaks/details` endpoint (one row per credential hash).
+      fields:
+        - name: password_fingerprint
+          type: keyword
+          description: 12-hex fingerprint of the leaked password. Rows returned in clear are indexed in `stealed.leak.password.clear` instead.
+        - name: password
+          type: group
+          fields:
+            - name: format
+              type: keyword
+              description: Format of the returned password value (`fingerprint`, `hidden` or `clear`).
+            - name: masked
+              type: boolean
+              description: True when the password field holds the fingerprint or hidden format rather than the clear value.
+            - name: locked
+              type: boolean
+              description: True when the password exists but its domain is not verified.
+            - name: clear
+              type: keyword
+              description: Clear-text password. Only present when the stream is configured to retrieve clear-text passwords (`unmask_passwords`) and the credential's domain is verified. Restrict access to this field.
+        - name: types
+          type: keyword
+          normalize:
+            - array
+          description: All distinct leak types for the credential (`Stealer`, `Combo`).
+        - name: type
+          type: keyword
+          description: Deprecated single leak type.
+        - name: scope
+          type: keyword
+          description: Whether the credential is `external`, `internal` or `both` for the organization.
+        - name: audience
+          type: keyword
+          description: Category of the credential against the organization names (for example `internal_apps`, `users_pro`).
+        - name: first_seen
+          type: date
+          description: First time Stealed ingested the credential.
+        - name: last_seen
+          type: date
+          description: Last time Stealed ingested an occurrence of the credential.
+        - name: log_date
+          type: date
+          description: Malware-declared log date. Sparse and sometimes in the future.
+        - name: upload_date
+          type: date
+          description: Deprecated upload date.
+        - name: protocol
+          type: keyword
+          description: Protocol of the leaked login (for example `https`, `android`, `ssh`).
+        - name: protocols
+          type: keyword
+          normalize:
+            - array
+          description: Every protocol seen across occurrences.
+        - name: hosts
+          type: keyword
+          normalize:
+            - array
+          description: Every host seen across occurrences.
+        - name: has_machine
+          type: boolean
+          description: Whether a stealer log (compromised machine) is linked to the credential.
+        - name: sources
+          type: long
+          description: Number of distinct sources that reported the credential.
+        - name: occurrences
+          type: long
+          description: Number of occurrences of the credential.
+        - name: files
+          type: long
+          description: Number of files the credential was found in.
+        - name: source_count
+          type: long
+          description: Deprecated source count.
+        - name: software
+          type: keyword
+          description: Representative browser or application the credential was stolen from.
+        - name: softwares
+          type: keyword
+          normalize:
+            - array
+          description: Every browser or application seen across occurrences.
+        - name: stealers
+          type: keyword
+          normalize:
+            - array
+          description: Every stealer family seen across occurrences.
+        - name: machine_id
+          type: keyword
+          description: Representative machine identifier.
+        - name: machine_ids
+          type: keyword
+          normalize:
+            - array
+          description: Every machine identifier seen across occurrences.
+        - name: hardware_ids
+          type: keyword
+          normalize:
+            - array
+          description: Every hardware identifier seen across occurrences.
+        - name: countries
+          type: keyword
+          normalize:
+            - array
+          description: Every country seen across occurrences.
+        - name: computer_names
+          type: keyword
+          normalize:
+            - array
+          description: Every computer name seen across occurrences.
+        - name: machine_user
+          type: keyword
+          description: Representative machine user name.
+        - name: machine_users
+          type: keyword
+          normalize:
+            - array
+          description: Every machine user name seen across occurrences.

@@ -1,0 +1,96 @@
+{
+    "attributes": {
+        "author": [
+            "Community"
+        ],
+        "description": "Detects endpoint telemetry from a host whose name matches an internal compromised machine reported by Stealed (a machine with an employee credential on it). The match is on the host name only, exact and case-sensitive, because there is no shared hardware or agent identifier, so treat it as a lead to confirm.",
+        "false_positives": [
+            "Host names are not unique, so a different machine with the same default name can match. A machine that was reimaged under the same name can keep matching until Stealed drops it from the nightly inventory. The match is case-sensitive."
+        ],
+        "from": "now-2h",
+        "index": [
+            "logs-endpoint.events.*",
+            "logs-windows.*",
+            "logs-system.*",
+            "winlogbeat-*"
+        ],
+        "interval": "1h",
+        "language": "kuery",
+        "license": "Apache-2.0",
+        "name": "Stealed: Managed Endpoint Reported as Infostealer-Compromised",
+        "note": "## Triage and analysis\n\n> **Disclaimer**:\n> This investigation guide was created using generative AI technology and has been reviewed to improve its accuracy and relevance. While every effort has been made to ensure its quality, we recommend validating the content and adapting it to suit your specific environment and operational needs.\n\n### Investigating Managed Endpoint Reported as Infostealer-Compromised\n\nStealed lists machines that were infected by infostealer malware and marks the ones that hold an employee credential as internal. Your own endpoint telemetry knows the machines you manage. The detection rule is an indicator match rule: it matches the host name (`host.name`) in your endpoint telemetry with the host names of internal compromised machines in Stealed. There is no shared hardware or agent identifier, so the match is on the name only. It is an exact, case-sensitive match, and it alerts once per host name for seven days.\n\n### Possible investigation steps\n\n- Review the alert details to identify the host (`host.name`) and the endpoint event that matched.\n- Open the matched Stealed indicator in the enrichment details (`threat.enrichments`) and review the stealer family (`threat.software.name`), the country, how many credentials and cookies were stolen (`stealed.machine.credentials_internal`, `stealed.machine.cookies`) and the dates (`stealed.machine.first_collected`, `stealed.machine.last_collected`).\n- Confirm that the endpoint really is the compromised machine: compare the user (`user.name` against `stealed.machine.machine_user`), the operating system and the network details. Computer names such as `DESKTOP-` or `LAPTOP-` followed by random characters can collide between different machines.\n- Check the endpoint for signs of the stealer: unfamiliar executables in user profile and temporary folders, persistence entries, and network connections to unfamiliar destinations around the collection dates.\n- Check whether the machine has live session cookies (`stealed.machine.has_live_cookies`) and treat the user's sessions as hijackable if so.\n- Check the endpoint's alert history for malware detections around the first-collected date.\n\n### False positive analysis\n\n- Host names are not unique. A different machine with the same default name can match, especially with generic names.\n- The match is case-sensitive. Windows names are often upper case in Stealed and lower case in some telemetry, so the rule can also miss real matches. If your agents lowercase host names, add a lowercase copy of the host name to the Stealed data, or adapt the rule.\n- A machine that was cleaned and reimaged with the same name can keep matching until Stealed drops it from the nightly inventory.\n- Matching on host names only is a lower-confidence signal. Treat it as a lead to confirm, not as proof.\n\n### Response and remediation\n\n- Revoke active sessions and tokens for the users of the machine, and reset the credentials stored on it.\n- Isolate the endpoint from the network, run a malware scan and reimage it when the compromise is confirmed.\n- Review the user's recent sign-ins for unfamiliar IP addresses, devices and countries since the first collection date.\n- Hunt for the stealer family's behavior on other endpoints.\n- If the match is a name collision, document it and add an exception for the specific host name.\n- Escalate to incident response and record the host, the Stealed details and the actions taken in a case.",
+        "query": "host.name:* and event.kind:event",
+        "references": [
+            "https://docs.stealed.io/api"
+        ],
+        "related_integrations": [
+            {
+                "package": "stealed",
+                "version": "^0.1.0"
+            }
+        ],
+        "required_fields": [],
+        "risk_score": 47,
+        "rule_id": "7622968c-b797-4d9c-9dbb-a0a72d31a1ce",
+        "setup": "This rule correlates your own logs with data from the Stealed integration. Install and configure the Stealed integration and the integration that collects the logs named in the rule's index patterns, and edit the index patterns to match the sources you actually have. The rule uses `event.ingested` as its timestamp override because `@timestamp` of the Stealed data holds Stealed's own last-seen time (or, for machines, the daily snapshot time).",
+        "severity": "medium",
+        "tags": [
+            "Data Source: Stealed",
+            "Use Case: Threat Detection",
+            "Domain: Endpoint",
+            "Tactic: Credential Access",
+            "Resources: Investigation Guide"
+        ],
+        "threat": [
+            {
+                "framework": "MITRE ATT&CK",
+                "tactic": {
+                    "id": "TA0006",
+                    "name": "Credential Access",
+                    "reference": "https://attack.mitre.org/tactics/TA0006/"
+                },
+                "technique": [
+                    {
+                        "id": "T1555",
+                        "name": "Credentials from Password Stores",
+                        "reference": "https://attack.mitre.org/techniques/T1555/"
+                    }
+                ]
+            }
+        ],
+        "timestamp_override": "event.ingested",
+        "timestamp_override_fallback_disabled": false,
+        "type": "threat_match",
+        "version": 1,
+        "alert_suppression": {
+            "group_by": [
+                "host.name"
+            ],
+            "duration": {
+                "value": 168,
+                "unit": "h"
+            },
+            "missing_fields_strategy": "doNotSuppress"
+        },
+        "max_signals": 100,
+        "threat_index": [
+            "logs-stealed.machine-*"
+        ],
+        "threat_query": "event.dataset:\"stealed.machine\" and stealed.machine.scope:\"internal\" and @timestamp >= \"now-48h\"",
+        "threat_mapping": [
+            {
+                "entries": [
+                    {
+                        "field": "host.name",
+                        "type": "mapping",
+                        "value": "host.name"
+                    }
+                ]
+            }
+        ],
+        "threat_language": "kuery",
+        "threat_indicator_path": "threat.indicator"
+    },
+    "id": "7622968c-b797-4d9c-9dbb-a0a72d31a1ce_1",
+    "type": "security-rule"
+}

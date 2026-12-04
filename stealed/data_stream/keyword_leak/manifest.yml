@@ -1,0 +1,82 @@
+title: "Keyword Leaks"
+type: logs
+streams:
+  - input: cel
+    title: "Keyword Leaks via CEL"
+    description: |-
+      Leaked credentials on third-party sites matching the organization active keywords (configured in the Stealed dashboard)
+    template_path: cel.yml.hbs
+    vars:
+      - name: interval
+        type: text
+        title: Collection Interval
+        description: How often to poll the Stealed API for new keyword-matched leaks (for example `1h`). The API enforces 60 requests per minute per key.
+        required: true
+        show_user: true
+        default: 1h
+      - name: initial_interval
+        type: text
+        title: Initial Interval
+        description: How far back to look on the first collection (for example `168h`). Later collections resume from the newest last_seen day of the previous collection.
+        required: true
+        show_user: true
+        default: 168h
+      - name: page_size
+        type: integer
+        title: Page Size
+        description: Number of keyword leak rows requested per API page. The Stealed API accepts at most 200.
+        required: true
+        show_user: false
+        default: 200
+      - name: http_client_timeout
+        type: text
+        title: HTTP Client Timeout
+        description: Duration before declaring that the HTTP client connection has timed out. Valid time units are ns, us, ms, s, m, h.
+        required: false
+        show_user: false
+        default: 30s
+      - name: proxy_url
+        type: text
+        title: Proxy URL
+        description: URL of the HTTP proxy to use for API requests, in the form `http[s]://<user>:<password>@<server>:<port>`.
+        required: false
+        show_user: false
+      - name: ssl
+        type: yaml
+        title: SSL Configuration
+        description: SSL/TLS configuration for API requests. See [SSL configuration](https://www.elastic.co/guide/en/beats/filebeat/current/configuration-ssl.html#ssl-common-config) for the available options.
+        required: false
+        show_user: false
+      - name: enable_request_tracer
+        type: bool
+        title: Enable Request Tracer
+        description: The request tracer logs HTTP requests and responses to the agent's local file system for debugging. Enabling it compromises security and should only be used for debugging. See [documentation](https://www.elastic.co/guide/en/beats/filebeat/current/filebeat-input-cel.html#_resource_tracer_filename) for details.
+        required: false
+        show_user: false
+        default: false
+      - name: tags
+        type: text
+        title: Tags
+        multi: true
+        required: true
+        show_user: false
+        default:
+          - forwarded
+          - stealed
+      - name: preserve_original_event
+        type: bool
+        title: Preserve Original Event
+        description: Preserves a raw copy of the original event, added to the field `event.original`.
+        required: true
+        show_user: true
+        default: false
+      - name: processors
+        type: yaml
+        title: Processors
+        description: Processors are used to reduce the number of fields in the exported event or to enhance the event with metadata. This executes in the agent before the logs are parsed. See [Processors](https://www.elastic.co/guide/en/beats/filebeat/current/filtering-and-enhancing-data.html) for details.
+        required: false
+        show_user: false
+elasticsearch:
+  index_template:
+    mappings:
+      subobjects: false

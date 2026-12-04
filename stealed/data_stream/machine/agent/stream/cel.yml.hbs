@@ -1,0 +1,94 @@
+interval: {{interval}}
+resource.tracer:
+  enabled: {{enable_request_tracer}}
+  filename: "../../logs/cel/http-request-trace-*.ndjson"
+  maxbackups: 5
+{{#if proxy_url}}
+resource.proxy_url: {{proxy_url}}
+{{/if}}
+{{#if ssl}}
+resource.ssl: {{ssl}}
+{{/if}}
+{{#if http_client_timeout}}
+resource.timeout: {{http_client_timeout}}
+{{/if}}
+resource.rate_limit.limit: 0.3
+resource.rate_limit.burst: 1
+resource.url: {{url}}
+state:
+  api_key: {{api_key}}
+  page_size: {{page_size}}
+  max_restarts: 3
+redact:
+  fields:
+    - api_key
+# Snapshot stream: the full inventory is paged on every run (no cursor, no updated-since filter exists; collected_since only matches first collection and would miss changes to known machines).
+# Routed machines are rebuilt nightly, so the default interval is 24h; polling faster only spends the daily/monthly machine quota.
+# Pagination (page, gen) lives in session state; gen is the generated_at of the snapshot being read. Pages are stable only for calls answering the same generated_at.
+# If generated_at changes between pages (a rebuild landed mid-run) the run restarts at page 1 against the new snapshot, so no row is skipped; rows already emitted are repeated (acceptable duplicates).
+# Restarts are capped (state.max_restarts, counted in session state as restarts and reset at the start of every run): if generated_at changed on every page (e.g. it is the request time for some views) an uncapped program would loop on page 1 until max_executions.
+# After the cap the run keeps paging the remaining pages against the latest snapshot to the end of the list (pages may then be slightly inconsistent) and terminates normally.
+# A run ends on page >= total_pages or an empty items list. After a restart or error the next run starts again at page 1.
+program: |-
+  (
+    state.?want_more.orValue(false) ?
+      {"page": int(state.page), "gen": string(state.gen), "restarts": int(state.restarts)}
+    :
+      {"page": 1, "gen": "", "restarts": 0}
+  ).as(win,
+    state.with(
+      request(
+        "GET",
+        state.url.trim_right("/") + "/api/v1/machines?" + {
+          "page": [string(win.page)],
+          "page_size": [string(int(state.page_size))],
+        }.format_query()
+      ).with(
+        {
+          "Header": {
+            "X-Api-Key": [state.api_key],
+            "Accept": ["application/json"],
+          },
+        }
+      ).do_request().as(resp,
+        (resp.StatusCode == 200) ?
+          resp.Body.decode_json().as(body,
+            (win.gen != "" && win.gen != string(body.?generated_at.orValue("")) &&
+            win.restarts < int(state.max_restarts)).as(restart,
+              {
+                "events": body.?items.orValue([]).map(e, {"message": e.encode_json()}),
+                "page": restart ? 1 : (win.page + 1),
+                "restarts": restart ? (win.restarts + 1) : win.restarts,
+                "gen": string(body.?generated_at.orValue("")),
+                "want_more": size(body.?items.orValue([])) > 0 && (restart || win.page < int(body.?total_pages.orValue(0))),
+              }
+            )
+          )
+        :
+          {
+            "events": {
+              "error": {
+                "code": string(resp.StatusCode),
+                "id": string(resp.Status),
+                "message": "GET /api/v1/machines: " + ((size(resp.Body) != 0) ? string(resp.Body) : string(resp.Status)),
+              },
+            },
+            "want_more": false,
+          }
+      )
+    )
+  )
+tags:
+{{#if preserve_original_event}}
+  - preserve_original_event
+{{/if}}
+{{#each tags as |tag|}}
+  - {{tag}}
+{{/each}}
+{{#contains "forwarded" tags}}
+publisher_pipeline.disable_host: true
+{{/contains}}
+{{#if processors}}
+processors:
+{{processors}}
+{{/if}}

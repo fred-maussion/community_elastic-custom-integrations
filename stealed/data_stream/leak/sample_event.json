@@ -1,0 +1,146 @@
+{
+    "@timestamp": "2025-01-15T08:30:00.000Z",
+    "agent": {
+        "ephemeral_id": "936e52e7-e160-48d2-9939-bccc3fdfe377",
+        "id": "1e712165-3043-4fd7-a418-564d7aed3631",
+        "name": "elastic-agent-32332",
+        "type": "filebeat",
+        "version": "9.5.3"
+    },
+    "data_stream": {
+        "dataset": "stealed.leak",
+        "namespace": "70292",
+        "type": "logs"
+    },
+    "ecs": {
+        "version": "9.3.0"
+    },
+    "elastic_agent": {
+        "id": "1e712165-3043-4fd7-a418-564d7aed3631",
+        "snapshot": false,
+        "version": "9.5.3"
+    },
+    "event": {
+        "agent_id_status": "verified",
+        "category": [
+            "threat"
+        ],
+        "dataset": "stealed.leak",
+        "id": "0e4e479d7fe1a7b96bab9c1911378782",
+        "ingested": "2026-10-29T22:09:06Z",
+        "kind": "event",
+        "module": "stealed",
+        "original": "{\"audience\":\"users_pro\",\"computer_name\":\"WORKSTATION-01\",\"computer_names\":[\"WORKSTATION-01\"],\"countries\":[\"FR\",\"BE\"],\"country\":\"FR\",\"domain\":\"login.example.com\",\"email_domain\":\"example.com\",\"files\":2,\"first_seen\":\"2025-01-15T08:30:00\",\"hardware_id\":\"hwid-0000-0001\",\"hardware_ids\":[\"hwid-0000-0001\"],\"has_machine\":false,\"hash\":\"0e4e479d7fe1a7b96bab9c1911378782\",\"host\":\"login.example.com\",\"hosts\":[\"login.example.com\"],\"ip_address\":\"198.51.100.11\",\"ip_addresses\":[\"198.51.100.11\",\"203.0.113.2\"],\"last_seen\":\"2025-01-15T08:30:00\",\"log_date\":\"2025-01-15T08:30:00\",\"machine_id\":\"MACHINE-0001\",\"machine_ids\":[\"MACHINE-0001\"],\"machine_user\":\"user1\",\"machine_users\":[\"user1\"],\"occurrences\":3,\"password\":\"858c06cf9c50\",\"password_format\":\"fingerprint\",\"password_locked\":false,\"password_masked\":true,\"protocol\":\"https\",\"protocols\":[\"https\"],\"root_domain\":\"example.com\",\"scope\":\"external\",\"software\":\"chrome, profile: 0\",\"softwares\":[\"chrome, profile: 0\",\"firefox, profile: default\"],\"source_count\":2,\"sources\":2,\"stealer_name\":\"ExampleStealer\",\"stealers\":[\"ExampleStealer\",\"SampleLoader\"],\"type\":\"Stealer\",\"types\":[\"Stealer\"],\"upload_date\":\"2025-01-15T08:30:00\",\"username\":\"alice.johnson@example.com\"}",
+        "type": [
+            "indicator"
+        ]
+    },
+    "host": {
+        "geo": {
+            "country_iso_code": "FR"
+        },
+        "hostname": "WORKSTATION-01",
+        "id": "hwid-0000-0001",
+        "ip": [
+            "198.51.100.11",
+            "203.0.113.2"
+        ],
+        "name": "WORKSTATION-01"
+    },
+    "input": {
+        "type": "cel"
+    },
+    "related": {
+        "hosts": [
+            "WORKSTATION-01",
+            "login.example.com"
+        ],
+        "ip": [
+            "198.51.100.11",
+            "203.0.113.2"
+        ],
+        "user": [
+            "alice.johnson@example.com",
+            "user1"
+        ]
+    },
+    "stealed": {
+        "leak": {
+            "audience": "users_pro",
+            "computer_names": [
+                "WORKSTATION-01"
+            ],
+            "countries": [
+                "FR",
+                "BE"
+            ],
+            "files": 2,
+            "first_seen": "2025-01-15T08:30:00.000Z",
+            "hardware_ids": [
+                "hwid-0000-0001"
+            ],
+            "has_machine": false,
+            "hosts": [
+                "login.example.com"
+            ],
+            "last_seen": "2025-01-15T08:30:00.000Z",
+            "log_date": "2025-01-15T08:30:00.000Z",
+            "machine_id": "MACHINE-0001",
+            "machine_ids": [
+                "MACHINE-0001"
+            ],
+            "machine_user": "user1",
+            "machine_users": [
+                "user1"
+            ],
+            "occurrences": 3,
+            "password": {
+                "format": "fingerprint",
+                "locked": false,
+                "masked": true
+            },
+            "password_fingerprint": "858c06cf9c50",
+            "protocol": "https",
+            "protocols": [
+                "https"
+            ],
+            "scope": "external",
+            "software": "chrome, profile: 0",
+            "softwares": [
+                "chrome, profile: 0",
+                "firefox, profile: default"
+            ],
+            "source_count": 2,
+            "sources": 2,
+            "stealers": [
+                "ExampleStealer",
+                "SampleLoader"
+            ],
+            "type": "Stealer",
+            "types": [
+                "Stealer"
+            ],
+            "upload_date": "2025-01-15T08:30:00.000Z"
+        }
+    },
+    "tags": [
+        "preserve_original_event",
+        "forwarded",
+        "stealed"
+    ],
+    "threat": {
+        "software": {
+            "name": "ExampleStealer",
+            "type": "Malware"
+        }
+    },
+    "url": {
+        "domain": "login.example.com",
+        "original": "login.example.com",
+        "registered_domain": "example.com"
+    },
+    "user": {
+        "domain": "example.com",
+        "email": "alice.johnson@example.com"
+    }
+}
