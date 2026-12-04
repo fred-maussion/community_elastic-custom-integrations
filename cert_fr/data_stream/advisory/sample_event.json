@@ -1,87 +1,87 @@
 {
-  "@timestamp": "2026-10-01T00:00:00.000Z",
-  "agent": {
-    "ephemeral_id": "a47b5fa4-dedb-4de9-8a08-f4d8242ebf9b",
-    "id": "9f116f40-83ec-4894-87d6-2d081ca41fcc",
-    "name": "elastic-agent-55337",
-    "type": "filebeat",
-    "version": "9.5.3"
-  },
-  "cert_fr": {
-    "affected_systems": {
-      "description": "Example Widget versions antérieures à 1.2.3",
-      "product": {
-        "name": "Example Widget"
-      },
-      "vendor": {
-        "name": "Example Corp",
-        "scada": false
-      }
+    "@timestamp": "2026-10-01T00:00:00.000Z",
+    "agent": {
+        "ephemeral_id": "a47b5fa4-dedb-4de9-8a08-f4d8242ebf9b",
+        "id": "9f116f40-83ec-4894-87d6-2d081ca41fcc",
+        "name": "elastic-agent-55337",
+        "type": "filebeat",
+        "version": "9.5.3"
     },
-    "content": "## Solutions\n\nSe référer au bulletin de sécurité de l'éditeur pour l'obtention des correctifs (cf. section Documentation).",
-    "revisions": {
-      "date": "2026-10-01T00:00:00.000Z",
-      "description": "Version initiale"
+    "cert_fr": {
+        "affected_systems": {
+            "description": "Example Widget versions antérieures à 1.2.3",
+            "product": {
+                "name": "Example Widget"
+            },
+            "vendor": {
+                "name": "Example Corp",
+                "scada": false
+            }
+        },
+        "content": "## Solutions\n\nSe référer au bulletin de sécurité de l'éditeur pour l'obtention des correctifs (cf. section Documentation).",
+        "revisions": {
+            "date": "2026-10-01T00:00:00.000Z",
+            "description": "Version initiale"
+        },
+        "risks": "Injection de code indirecte à distance (XSS)",
+        "scada": false,
+        "vendor_advisories": {
+            "published_at": "2026-09-30T00:00:00.000Z",
+            "title": "Bulletin de sécurité Example Corp EXC-2026-0001",
+            "url": "https://vendor.example.com/advisories/EXC-2026-0001"
+        }
     },
-    "risks": "Injection de code indirecte à distance (XSS)",
-    "scada": false,
-    "vendor_advisories": {
-      "published_at": "2026-09-30T00:00:00.000Z",
-      "title": "Bulletin de sécurité Example Corp EXC-2026-0001",
-      "url": "https://vendor.example.com/advisories/EXC-2026-0001"
-    }
-  },
-  "data_stream": {
-    "dataset": "cert_fr.advisory",
-    "namespace": "52239",
-    "type": "logs"
-  },
-  "ecs": {
-    "version": "9.3.0"
-  },
-  "elastic_agent": {
-    "id": "9f116f40-83ec-4894-87d6-2d081ca41fcc",
-    "snapshot": false,
-    "version": "9.5.3"
-  },
-  "event": {
-    "agent_id_status": "verified",
-    "category": [
-      "vulnerability"
+    "data_stream": {
+        "dataset": "cert_fr.advisory",
+        "namespace": "52239",
+        "type": "logs"
+    },
+    "ecs": {
+        "version": "9.3.0"
+    },
+    "elastic_agent": {
+        "id": "9f116f40-83ec-4894-87d6-2d081ca41fcc",
+        "snapshot": false,
+        "version": "9.5.3"
+    },
+    "event": {
+        "agent_id_status": "verified",
+        "category": [
+            "vulnerability"
+        ],
+        "dataset": "cert_fr.advisory",
+        "id": "CERTFR-2026-AVI-9001",
+        "ingested": "2026-11-04T23:31:19Z",
+        "kind": "event",
+        "module": "cert_fr",
+        "original": "{\"$ref\":\"https://www.cert.ssi.gouv.fr/openapi.json\",\"affected_systems\":[{\"description\":\"Example Widget versions antérieures à 1.2.3\",\"product\":{\"name\":\"Example Widget\",\"vendor\":{\"name\":\"Example Corp\",\"scada\":false}}}],\"affected_systems_content\":\"\",\"content\":\"## Solutions\\n\\nSe référer au bulletin de sécurité de l'éditeur pour l'obtention des correctifs (cf. section Documentation).\",\"cves\":[{\"name\":\"CVE-2026-0001\",\"url\":\"https://www.cve.org/CVERecord?id=CVE-2026-0001\"}],\"links\":[],\"reference\":\"CERTFR-2026-AVI-9001\",\"revisions\":[{\"description\":\"Version initiale\",\"revision_date\":\"2026-10-01T00:00:00.000000\"}],\"risks\":[{\"description\":\"Injection de code indirecte à distance (XSS)\"}],\"summary\":\"Une vulnérabilité a été découverte dans Example Widget. Elle permet à un attaquant de provoquer une injection de code indirecte à distance (XSS).\",\"title\":\"Vulnérabilité dans Example Widget\",\"vendor_advisories\":[{\"published_at\":\"2026-09-30\",\"title\":\"Bulletin de sécurité Example Corp EXC-2026-0001\",\"url\":\"https://vendor.example.com/advisories/EXC-2026-0001\"}]}",
+        "provider": "CERT-FR",
+        "reference": "https://www.cert.cyber.gouv.fr/avis/CERTFR-2026-AVI-9001/",
+        "start": "2026-10-01T00:00:00.000Z",
+        "type": [
+            "info"
+        ]
+    },
+    "input": {
+        "type": "cel"
+    },
+    "message": "Vulnérabilité dans Example Widget",
+    "tags": [
+        "preserve_original_event",
+        "forwarded",
+        "cert_fr"
     ],
-    "dataset": "cert_fr.advisory",
-    "id": "CERTFR-2026-AVI-9001",
-    "ingested": "2026-11-04T23:31:19Z",
-    "kind": "event",
-    "module": "cert_fr",
-    "original": "{\"$ref\":\"https://www.cert.ssi.gouv.fr/openapi.json\",\"affected_systems\":[{\"description\":\"Example Widget versions antérieures à 1.2.3\",\"product\":{\"name\":\"Example Widget\",\"vendor\":{\"name\":\"Example Corp\",\"scada\":false}}}],\"affected_systems_content\":\"\",\"content\":\"## Solutions\\n\\nSe référer au bulletin de sécurité de l'éditeur pour l'obtention des correctifs (cf. section Documentation).\",\"cves\":[{\"name\":\"CVE-2026-0001\",\"url\":\"https://www.cve.org/CVERecord?id=CVE-2026-0001\"}],\"links\":[],\"reference\":\"CERTFR-2026-AVI-9001\",\"revisions\":[{\"description\":\"Version initiale\",\"revision_date\":\"2026-10-01T00:00:00.000000\"}],\"risks\":[{\"description\":\"Injection de code indirecte à distance (XSS)\"}],\"summary\":\"Une vulnérabilité a été découverte dans Example Widget. Elle permet à un attaquant de provoquer une injection de code indirecte à distance (XSS).\",\"title\":\"Vulnérabilité dans Example Widget\",\"vendor_advisories\":[{\"published_at\":\"2026-09-30\",\"title\":\"Bulletin de sécurité Example Corp EXC-2026-0001\",\"url\":\"https://vendor.example.com/advisories/EXC-2026-0001\"}]}",
-    "provider": "CERT-FR",
-    "reference": "https://www.cert.cyber.gouv.fr/avis/CERTFR-2026-AVI-9001/",
-    "start": "2026-10-01T00:00:00.000Z",
-    "type": [
-      "info"
-    ]
-  },
-  "input": {
-    "type": "cel"
-  },
-  "message": "Vulnérabilité dans Example Widget",
-  "tags": [
-    "preserve_original_event",
-    "forwarded",
-    "cert_fr"
-  ],
-  "url": {
-    "domain": "www.cert.cyber.gouv.fr",
-    "path": "/avis/CERTFR-2026-AVI-9001/",
-    "scheme": "https"
-  },
-  "vulnerability": {
-    "description": "Une vulnérabilité a été découverte dans Example Widget. Elle permet à un attaquant de provoquer une injection de code indirecte à distance (XSS).",
-    "id": "CVE-2026-0001",
-    "reference": [
-      "https://www.cve.org/CVERecord?id=CVE-2026-0001",
-      "https://vendor.example.com/advisories/EXC-2026-0001"
-    ]
-  }
+    "url": {
+        "domain": "www.cert.cyber.gouv.fr",
+        "path": "/avis/CERTFR-2026-AVI-9001/",
+        "scheme": "https"
+    },
+    "vulnerability": {
+        "description": "Une vulnérabilité a été découverte dans Example Widget. Elle permet à un attaquant de provoquer une injection de code indirecte à distance (XSS).",
+        "id": "CVE-2026-0001",
+        "reference": [
+            "https://www.cve.org/CVERecord?id=CVE-2026-0001",
+            "https://vendor.example.com/advisories/EXC-2026-0001"
+        ]
+    }
 }
