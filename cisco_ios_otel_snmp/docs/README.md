@@ -1,4 +1,4 @@
-# Cisco IOS SNMP
+# Cisco IOS OTel SNMP
 
 Collect metrics from **Cisco IOS** devices via SNMP v2c or v3 using the
 OpenTelemetry Collector [`snmpreceiver`](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/receiver/snmpreceiver).
@@ -56,13 +56,13 @@ snmp-server enable traps
 
 ### Agent policy configuration
 
-In Fleet, add the **Cisco IOS SNMP** integration. It has two inputs, one per
+In Fleet, add the **Cisco IOS OTel SNMP** integration. It has two inputs, one per
 SNMP version. Enable the input that matches your devices, or both if you have a mix:
 
 | Input | Use for |
 |---|---|
-| **Cisco IOS SNMP v2c Metrics** | Devices polled with a v2c community string |
-| **Cisco IOS SNMP v3 Metrics** | Devices polled with an SNMP v3 user |
+| **Cisco IOS OTel SNMP v2c Metrics** | Devices polled with a v2c community string |
+| **Cisco IOS OTel SNMP v3 Metrics** | Devices polled with an SNMP v3 user |
 
 Each input has its own device list and credentials, so v2c and v3 devices can run side
 by side in one integration policy. A device must appear in only one input.
