@@ -11,6 +11,11 @@ permissions:
   contents: write
   packages: read
 
+# Serialize releases: two merges in a row must not race on the same tag.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
 jobs:
   detect:
     name: Detect Changed Packages
@@ -21,13 +26,19 @@ jobs:
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
 
       - name: Detect Changed Packages
         id: set
         run: |
           echo "Detecting changed packages..."
 
-          if git rev-parse --verify HEAD^ >/dev/null 2>&1; then
+          BEFORE="${{ github.event.before }}"
+          if [ -n "$BEFORE" ] && ! echo "$BEFORE" | grep -qE '^0+$' && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            # Everything pushed since the previous tip of main
+            CHANGED=$(git diff --name-only "$BEFORE" HEAD | awk -F/ '{print $1}' | sort -u | uniq)
+          elif git rev-parse --verify HEAD^ >/dev/null 2>&1; then
             CHANGED=$(git diff --name-only HEAD^ HEAD | awk -F/ '{print $1}' | sort -u | uniq)
           else
             CHANGED=$(git ls-files | awk -F/ '{print $1}' | sort -u | uniq)
@@ -69,6 +80,7 @@ jobs:
     needs: detect
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
         app: ${{ fromJson(needs.detect.outputs.list) }}
     steps:
@@ -109,6 +121,7 @@ jobs:
     if: needs.detect.outputs.list != '[]'
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
         app: ${{ fromJson(needs.detect.outputs.list) }}
     steps:
@@ -172,8 +185,12 @@ jobs:
         id: create_tag
         run: |
           TAG="${{ matrix.app }}-v${{ env.version }}"
-          git tag "$TAG"
-          git push origin "$TAG"
+          if git ls-remote --exit-code --tags origin "refs/tags/$TAG" >/dev/null 2>&1; then
+            echo "Tag $TAG already exists on the remote, skipping tag creation"
+          else
+            git tag "$TAG"
+            git push origin "$TAG"
+          fi
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
