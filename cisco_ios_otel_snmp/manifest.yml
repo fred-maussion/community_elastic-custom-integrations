@@ -1,0 +1,250 @@
+format_version: "3.5.0"
+name: cisco_ios_otel_snmp
+title: "Cisco IOS SNMP"
+version: 0.4.2
+source:
+  license: "Elastic-2.0"
+description: >-
+  Collect metrics from Cisco IOS devices via SNMP v2c or v3 using the OpenTelemetry Collector snmpreceiver. Covers availability, CPU, memory, interface traffic/errors/discards, CRC errors, and environment sensors (temperature, fan, power supply). Profile: cisco_ios_generic.
+type: input
+categories:
+  - network
+  - monitoring
+  - opentelemetry
+conditions:
+  kibana:
+    version: "^9.5.0"
+  elastic:
+    subscription: "basic"
+screenshots:
+  - src: /img/cisco_screenshot-1.png
+    title: Fleet overview
+    size: 1576x651
+    type: image/png
+  - src: /img/cisco_screenshot-2.png
+    title: CPU and memory
+    size: 1563x1224
+    type: image/png
+  - src: /img/cisco_screenshot-3.png
+    title: Interface health
+    size: 1561x1077
+    type: image/png
+  - src: /img/cisco_screenshot-4.png
+    title: Interface errors
+    size: 1552x942
+    type: image/png
+  - src: /img/cisco_screenshot-5.png
+    title: "Environment: temperature, fans and power supplies"
+    size: 1571x689
+    type: image/png
+icons:
+  - src: /img/cisco-logo.svg
+    title: Cisco IOS SNMP logo
+    size: 216x114
+    type: image/svg+xml
+policy_templates:
+  - name: cisco_ios_otel_snmp
+    type: metrics
+    title: Cisco IOS SNMP v2c Metrics
+    description: >-
+      Collect metrics from Cisco IOS devices over SNMP v2c using the OpenTelemetry snmpreceiver. For SNMP v3 devices, enable the SNMP v3 input instead. Profile: cisco_ios_generic.
+    input: otelcol
+    template_path: input_v2c.yml.hbs
+    vars:
+      # ── Connection ────────────────────────────────────────────────────────────
+      - name: hosts
+        type: text
+        title: Target Device Hosts
+        description: >-
+          IP addresses or hostnames of target Cisco devices (one per line). All listed devices are polled with the same SNMP credentials and port. Example: 192.168.1.1
+        required: true
+        show_user: true
+        multi: true
+        default:
+          - 192.168.1.1
+      - name: transport
+        type: select
+        title: Transport Protocol
+        description: >-
+          Transport protocol for SNMP polling. UDP (default) is standard for SNMP. Use TCP only when the device and network require it.
+        required: true
+        show_user: false
+        default: udp
+        options:
+          - value: udp
+            text: UDP (default)
+          - value: tcp
+            text: TCP
+      - name: port
+        type: integer
+        title: SNMP Port
+        description: Port for SNMP polling. Default is 161.
+        required: true
+        show_user: false
+        default: 161
+      - name: community
+        type: password
+        title: SNMP v2c Community String
+        description: >-
+          SNMP v2c read-only community string. Stored as a Fleet secret.
+        required: true
+        show_user: true
+        secret: true
+      - name: data_stream.dataset
+        type: text
+        title: Dataset
+        description: >-
+          Dataset used by Fleet to route metrics. Defaults to cisco_ios_otel_snmp so that SNMP v2c and v3 data end up in the same data stream, metrics-cisco_ios_otel_snmp.otel-<namespace>, which the dashboard reads. Do not change unless you know what you are doing.
+        required: true
+        show_user: false
+        default: cisco_ios_otel_snmp
+      - name: collection_interval
+        type: text
+        title: Collection Interval
+        description: >-
+          How often to poll the device. Accepts Go duration strings (e.g. 60s, 5m). Shorter intervals increase SNMP load on the device.
+        required: true
+        show_user: true
+        default: 60s
+  - name: cisco_ios_otel_snmp_v3
+    type: metrics
+    title: Cisco IOS SNMP v3 Metrics
+    description: >-
+      Collect metrics from Cisco IOS devices over SNMP v3 using the OpenTelemetry snmpreceiver. For SNMP v2c devices, enable the SNMP v2c input instead. Profile: cisco_ios_generic.
+    input: otelcol
+    template_path: input_v3.yml.hbs
+    vars:
+      # ── Connection ────────────────────────────────────────────────────────────
+      - name: hosts
+        type: text
+        title: Target Device Hosts
+        description: >-
+          IP addresses or hostnames of target Cisco devices (one per line). All listed devices are polled with the same SNMP credentials and port. Example: 192.168.1.1
+        required: true
+        show_user: true
+        multi: true
+        default:
+          - 192.168.1.1
+      - name: transport
+        type: select
+        title: Transport Protocol
+        description: >-
+          Transport protocol for SNMP polling. UDP (default) is standard for SNMP. Use TCP only when the device and network require it.
+        required: true
+        show_user: false
+        default: udp
+        options:
+          - value: udp
+            text: UDP (default)
+          - value: tcp
+            text: TCP
+      - name: port
+        type: integer
+        title: SNMP Port
+        description: Port for SNMP polling. Default is 161.
+        required: true
+        show_user: false
+        default: 161
+      - name: v3_user
+        type: text
+        title: SNMP v3 User
+        description: >-
+          SNMP v3 user name.
+        required: true
+        show_user: true
+      - name: v3_security_level
+        type: select
+        title: SNMP v3 Security Level
+        description: >-
+          Security level configured for the user on the device. auth_priv uses authentication and encryption, auth_no_priv uses authentication only, no_auth_no_priv uses neither. The authentication and privacy settings below must match the user on the device.
+        required: false
+        show_user: true
+        default: auth_priv
+        options:
+          - value: auth_priv
+            text: auth_priv (authentication and encryption)
+          - value: auth_no_priv
+            text: auth_no_priv (authentication only)
+          - value: no_auth_no_priv
+            text: no_auth_no_priv (no authentication, no encryption)
+      - name: v3_auth_type
+        type: select
+        title: SNMP v3 Authentication Protocol
+        description: >-
+          Authentication protocol of the SNMP v3 user. Ignored when no authentication password is set.
+        required: false
+        show_user: false
+        default: SHA
+        options:
+          - value: MD5
+            text: MD5
+          - value: SHA
+            text: SHA
+          - value: SHA224
+            text: SHA-224
+          - value: SHA256
+            text: SHA-256
+          - value: SHA384
+            text: SHA-384
+          - value: SHA512
+            text: SHA-512
+      - name: v3_auth_password
+        type: password
+        title: SNMP v3 Authentication Password
+        description: >-
+          Authentication password of the SNMP v3 user. Stored as a Fleet secret. Required for auth_priv and auth_no_priv. For no_auth_no_priv enter any value, it is not used.
+        required: true
+        show_user: true
+        secret: true
+      - name: v3_privacy_type
+        type: select
+        title: SNMP v3 Privacy Protocol
+        description: >-
+          Encryption protocol of the SNMP v3 user. AES is AES-128. Ignored when no privacy password is set.
+        required: false
+        show_user: false
+        default: AES
+        options:
+          - value: DES
+            text: DES
+          - value: AES
+            text: AES (128-bit)
+          - value: AES192
+            text: AES-192
+          - value: AES256
+            text: AES-256
+          - value: AES192c
+            text: AES-192 (Cisco)
+          - value: AES256c
+            text: AES-256 (Cisco)
+      - name: v3_privacy_password
+        type: password
+        title: SNMP v3 Privacy Password
+        description: >-
+          Privacy (encryption) password of the SNMP v3 user. Stored as a Fleet secret. Required for auth_priv. For the other security levels enter any value, it is not used.
+        required: true
+        show_user: true
+        secret: true
+      - name: data_stream.dataset
+        type: text
+        title: Dataset
+        description: >-
+          Dataset used by Fleet to route metrics. Defaults to cisco_ios_otel_snmp so that SNMP v2c and v3 data end up in the same data stream, metrics-cisco_ios_otel_snmp.otel-<namespace>, which the dashboard reads. Do not change unless you know what you are doing.
+        required: true
+        show_user: false
+        default: cisco_ios_otel_snmp
+      - name: collection_interval
+        type: text
+        title: Collection Interval
+        description: >-
+          How often to poll the device. Accepts Go duration strings (e.g. 60s, 5m). Shorter intervals increase SNMP load on the device.
+        required: true
+        show_user: true
+        default: 60s
+elasticsearch:
+  index_template:
+    mappings:
+      subobjects: false
+owner:
+  github: elastic/obs-infraobs-integrations
+  type: elastic

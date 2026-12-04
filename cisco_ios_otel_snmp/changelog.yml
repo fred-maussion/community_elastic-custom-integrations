@@ -1,0 +1,73 @@
+# newer versions go on top
+- version: "0.4.2"
+  changes:
+    - description: >-
+        Dashboard fixes. The interface status table now shows the interface speed (it was empty because a filter dropped the documents that carry the speed), and the Alias column is removed. FCS error and discard rate charts are now in packets/min like the error rate chart.
+      type: bugfix
+      link: https://github.com/elastic/integrations/pull/99999
+- version: "0.4.1"
+  changes:
+    - description: >-
+        Require the SNMP v3 authentication and privacy passwords, so a v3 input cannot be saved without the values the default auth_priv level needs. Dashboard rate charts (traffic, errors, FCS errors, discards) now use 5 minute buckets, so they are no longer empty on short time ranges. Add a link to the helper files, which now live outside the package.
+      type: bugfix
+      link: https://github.com/elastic/integrations/pull/99999
+- version: "0.4.0"
+  changes:
+    - description: >-
+        Split the integration into two policy templates, "SNMP v2c" and "SNMP v3", so v2c and v3 devices can be polled side by side in one integration policy. Each input has its own hosts and credentials and uses its own component IDs. Both inputs default to the dataset cisco_ios_otel_snmp (data_stream.dataset variable), so all data stays in one data stream. Fix the dashboard memory gauge always reading 0% (integer division). The "Use SNMP v3" checkbox is removed. Existing integration policies must be re-created by enabling the matching input.
+      type: breaking-change
+      link: https://github.com/elastic/integrations/pull/99999
+- version: "0.3.0"
+  changes:
+    - description: >-
+        Add SNMP v3 support through Fleet variables (Use SNMP v3, user, security level, authentication and privacy protocols and passwords). Passwords are stored as Fleet secrets. SNMP v2c remains the default and the community string is no longer required when v3 is used.
+      type: enhancement
+      link: https://github.com/elastic/integrations/pull/99999
+- version: "0.2.0"
+  changes:
+    - description: >-
+        Fix interface, memory pool and environment sensor attributes returning table indexes (if.152, pool.1, fan.1017) instead of names, by no longer setting indexed_value_prefix together with oid. Attribute values change, so existing data streams should be reset. if.type now holds the numeric ifType (6, 117, 161). Store the SNMP community string as a Fleet secret. Rename dashboard to follow the naming convention. Fix dashboard queries for physical interfaces down, interface status and the memory gauge.
+      type: breaking-change
+      link: https://github.com/elastic/integrations/pull/99999
+- version: "0.1.6"
+  changes:
+    - description: >-
+        Add Kibana dashboard, real logo and screenshots, event.module and event.dataset base fields, and a metrics reference in the README. Dashboard: fix CPU panels showing values multiplied by 100 (e.g. 200% instead of 2%), interface speed and utilization unit errors, memory gauge, and interface-down counts merging devices; query all namespaces (otel-*) instead of only default. Require Kibana ^9.5.0.
+      type: enhancement
+      link: https://github.com/elastic/integrations/pull/99999
+- version: "0.1.5"
+  changes:
+    - description: >-
+        Add server.address resource attribute with the polled host address so devices can be told apart when sysName is empty or duplicated. host.name now falls back to the polled address when sysName is unavailable. One pipeline per host.
+      type: enhancement
+      link: https://github.com/elastic/integrations/pull/99999
+- version: "0.1.4"
+  changes:
+    - description: >-
+        Fix CPU Rev metrics (5sec/1min/5min) reading the wrong OIDs. They polled cpmCPUMemory* columns (.17/.18/.19, bytes) instead of cpmCPUTotal*Rev (.6/.7/.8, percent), producing values in the millions.
+      type: bugfix
+      link: https://github.com/elastic/integrations/pull/99999
+- version: "0.1.3"
+  changes:
+    - description: >-
+        Fix CPU utilization display in Kibana: change unit from "%" to "1" to prevent Elastic OTel pipeline from normalizing SNMP integer values (0-100) by dividing by 100, which caused values to display as milli-percent (e.g. 500m% instead of 50%).
+      type: bugfix
+      link: https://github.com/elastic/integrations/pull/99999
+- version: "0.1.2"
+  changes:
+    - description: >-
+        Add interface type (ifType) attribute to status and speed metrics for physical/virtual interface filtering. Add dot3StatsAlignmentErrors alongside FCS errors (EtherLike-MIB). Add ciscoEnvMonTemperatureThreshold and ciscoEnvMonSupplySource metrics (CISCO-ENVMON-MIB).
+      type: enhancement
+      link: https://github.com/elastic/integrations/pull/99999
+- version: "0.1.1"
+  changes:
+    - description: >-
+        Fix host.name incorrectly set to Elastic Agent hostname instead of Cisco device. Remove resource_detection/system processor; device identity now comes from net.host.name (sysName). Add TCP transport option alongside UDP. Support multiple SNMP endpoints in a single policy via multi-value hosts field.
+      type: bugfix
+      link: https://github.com/elastic/integrations/pull/99999
+- version: "0.1.0"
+  changes:
+    - description: >-
+        Initial release of the Cisco IOS SNMP OpenTelemetry input package. Covers system uptime, interface status/traffic/errors/discards, CPU (Rev and legacy OIDs), memory, CRC/FCS errors, and environment sensors (temperature, fan, power supply).
+      type: enhancement
+      link: https://github.com/elastic/integrations/pull/99999

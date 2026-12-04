@@ -1,0 +1,433 @@
+# Cisco IOS SNMP — OpenTelemetry snmpreceiver input
+# Profile: cisco_ios_generic  |  SNMP v2c  |  POC v0.1
+#
+# OID groups collected:
+#   REQUIRED : system uptime, interface identity/status/traffic/errors/discards
+#   EXPECTED : CPU (CISCO-PROCESS-MIB), memory (CISCO-MEMORY-POOL-MIB)
+#   OPTIONAL : CRC/FCS errors (EtherLike-MIB), temperature/fan/PSU (CISCO-ENVMON-MIB)
+#
+# CPU note: both Rev OIDs (IOS 12.2(33)+) and legacy OIDs are collected under
+# different metric names. The one your device supports will have data; the other
+# will be absent. This is intentional — it identifies device OID capability
+# without requiring prior discovery.
+#
+# Missing optional metrics (environment, CRC) are expected on devices that do
+# not expose CISCO-ENVMON-MIB or EtherLike-MIB. Absence is not an error.
+#
+# SNMP version: v2c. Component IDs carry a "v2c" tag so this input can run next to
+# the other SNMP version input in the same integration policy.
+
+# ── SNMP receivers — one instance per host ────────────────────────────────────
+# Each host in the Fleet "hosts" list gets its own snmpreceiver instance.
+# All instances share the same port, SNMP credentials, and OID configuration.
+receivers:
+{{#each hosts}}
+  snmp/cisco_ios_v2c_{{@index}}:
+    collection_interval: {{../collection_interval}}
+    endpoint: "{{../transport}}://{{this}}:{{../port}}"
+    version: v2c
+    community: "{{../community}}"
+
+    # ── Resource attributes (scalar OIDs — applied to every metric) ─────────
+    # host.name maps to the ECS host.name field — this is how the Cisco device
+    # hostname (sysName) appears in Elasticsearch documents.
+    resource_attributes:
+      host.name:
+        scalar_oid: "1.3.6.1.2.1.1.5.0"           # sysName → ECS host.name
+      host.type:
+        scalar_oid: "1.3.6.1.2.1.1.1.0"           # sysDescr — IOS version string
+      net.host.object_id:
+        scalar_oid: "1.3.6.1.2.1.1.2.0"           # sysObjectID (Cisco OUI: 1.3.6.1.4.1.9)
+
+    # ── Metric attribute dimensions for table-indexed OIDs ──────────────────
+    attributes:
+      if.name:
+        oid: "1.3.6.1.2.1.31.1.1.1.1"      # ifName (short: Gi0/1)
+      if.description:
+        oid: "1.3.6.1.2.1.2.2.1.2"         # ifDescr (long description)
+      if.alias:
+        oid: "1.3.6.1.2.1.31.1.1.1.18"     # ifAlias (operator-assigned label)
+      if.type:
+        oid: "1.3.6.1.2.1.2.2.1.3"         # ifType (6=ethernetCsmacd 117=gigabitEthernet 161=ieee8023adLag)
+      cpu.index:
+        indexed_value_prefix: "cpu"         # CPU table index (usually 1 on single-chassis)
+      memory.pool.name:
+        oid: "1.3.6.1.4.1.9.9.48.1.1.1.2"  # ciscoMemoryPoolName (e.g. Processor, I/O)
+      env.temp.sensor:
+        oid: "1.3.6.1.4.1.9.9.13.1.3.1.2"  # ciscoEnvMonTemperatureStatusDescr
+      env.fan.sensor:
+        oid: "1.3.6.1.4.1.9.9.13.1.4.1.2"  # ciscoEnvMonFanStatusDescr
+      env.psu.sensor:
+        oid: "1.3.6.1.4.1.9.9.13.1.5.1.2"  # ciscoEnvMonSupplyStatusDescr
+
+    # ═════════════════════════════════════════════════════════════════════════
+    # METRICS
+    # ═════════════════════════════════════════════════════════════════════════
+    metrics:
+
+      # ── SYSTEM ─────────────────────────────────────────────────────────────
+      # sysUpTime — scalar, always present when SNMP is reachable.
+      # Unit: centiseconds (native SNMP; divide by 100 for seconds in Kibana).
+      cisco.system.uptime:
+        unit: "cs"
+        gauge:
+          value_type: int
+        scalar_oids:
+          - oid: "1.3.6.1.2.1.1.3.0"        # sysUpTime
+
+      # ── INTERFACE STATUS ───────────────────────────────────────────────────
+      # admin.status enum: 1=up  2=down  3=testing
+      # oper.status  enum: 1=up  2=down  3=testing  4=unknown  5=dormant
+      #                    6=notPresent  7=lowerLayerDown
+      cisco.interface.admin.status:
+        unit: "1"
+        gauge:
+          value_type: int
+        column_oids:
+          - oid: "1.3.6.1.2.1.2.2.1.7"      # ifAdminStatus
+            attributes:
+              - name: if.name
+              - name: if.description
+              - name: if.alias
+              - name: if.type
+
+      cisco.interface.oper.status:
+        unit: "1"
+        gauge:
+          value_type: int
+        column_oids:
+          - oid: "1.3.6.1.2.1.2.2.1.8"      # ifOperStatus
+            attributes:
+              - name: if.name
+              - name: if.description
+              - name: if.alias
+              - name: if.type
+
+      cisco.interface.speed:
+        unit: "Mbit/s"
+        gauge:
+          value_type: int
+        column_oids:
+          - oid: "1.3.6.1.2.1.31.1.1.1.15"  # ifHighSpeed (Mbps)
+            attributes:
+              - name: if.name
+              - name: if.description
+              - name: if.type
+
+      # ── INTERFACE TRAFFIC — 64-bit (IF-X-MIB, preferred) ─────────────────
+      # ifHCInOctets / ifHCOutOctets are 64-bit counters that don't wrap on
+      # Gigabit+ links. If these metrics are absent, the device only supports
+      # IF-MIB 32-bit counters (see ifInOctets / ifOutOctets below).
+      cisco.interface.in.octets:
+        unit: "By"
+        sum:
+          value_type: int
+          monotonic: true
+          aggregation: cumulative
+        column_oids:
+          - oid: "1.3.6.1.2.1.31.1.1.1.6"   # ifHCInOctets (64-bit)
+            attributes:
+              - name: if.name
+              - name: if.description
+
+      cisco.interface.out.octets:
+        unit: "By"
+        sum:
+          value_type: int
+          monotonic: true
+          aggregation: cumulative
+        column_oids:
+          - oid: "1.3.6.1.2.1.31.1.1.1.10"  # ifHCOutOctets (64-bit)
+            attributes:
+              - name: if.name
+              - name: if.description
+
+      # ── INTERFACE TRAFFIC — 32-bit fallback (IF-MIB) ─────────────────────
+      # These wrap at ~4 GB (~34s at 1 Gbps). Enabled alongside 64-bit OIDs so
+      # you can see which counter type the device actually supports on first deploy.
+      # Once confirmed 64-bit works, these can be removed to reduce cardinality.
+      cisco.interface.in.octets.32bit:
+        unit: "By"
+        sum:
+          value_type: int
+          monotonic: true
+          aggregation: cumulative
+        column_oids:
+          - oid: "1.3.6.1.2.1.2.2.1.10"     # ifInOctets (32-bit)
+            attributes:
+              - name: if.name
+              - name: if.description
+
+      cisco.interface.out.octets.32bit:
+        unit: "By"
+        sum:
+          value_type: int
+          monotonic: true
+          aggregation: cumulative
+        column_oids:
+          - oid: "1.3.6.1.2.1.2.2.1.16"     # ifOutOctets (32-bit)
+            attributes:
+              - name: if.name
+              - name: if.description
+
+      # ── INTERFACE ERRORS & DISCARDS ────────────────────────────────────────
+      cisco.interface.in.errors:
+        unit: "{packet}"
+        sum:
+          value_type: int
+          monotonic: true
+          aggregation: cumulative
+        column_oids:
+          - oid: "1.3.6.1.2.1.2.2.1.14"     # ifInErrors
+            attributes:
+              - name: if.name
+              - name: if.description
+
+      cisco.interface.out.errors:
+        unit: "{packet}"
+        sum:
+          value_type: int
+          monotonic: true
+          aggregation: cumulative
+        column_oids:
+          - oid: "1.3.6.1.2.1.2.2.1.20"     # ifOutErrors
+            attributes:
+              - name: if.name
+              - name: if.description
+
+      cisco.interface.in.discards:
+        unit: "{packet}"
+        sum:
+          value_type: int
+          monotonic: true
+          aggregation: cumulative
+        column_oids:
+          - oid: "1.3.6.1.2.1.2.2.1.13"     # ifInDiscards
+            attributes:
+              - name: if.name
+              - name: if.description
+
+      cisco.interface.out.discards:
+        unit: "{packet}"
+        sum:
+          value_type: int
+          monotonic: true
+          aggregation: cumulative
+        column_oids:
+          - oid: "1.3.6.1.2.1.2.2.1.19"     # ifOutDiscards
+            attributes:
+              - name: if.name
+              - name: if.description
+
+      # ── CPU — Rev OIDs (IOS 12.2(33)+) ──────────────────────────
+      # cpmCPUTotal*Rev (.17/.18/.19). These are present on all modern platforms.
+      # If absent, only the .legacy metrics below will have data — that tells you
+      # the device runs an older IOS version. Both sets are collected so you can
+      # see which applies without prior discovery.
+      cisco.cpu.utilization.5sec:
+        unit: "1"
+        gauge:
+          value_type: int
+        column_oids:
+          - oid: "1.3.6.1.4.1.9.9.109.1.1.1.1.6" # cpmCPUTotal5secRev
+            attributes:
+              - name: cpu.index
+
+      cisco.cpu.utilization.1min:
+        unit: "1"
+        gauge:
+          value_type: int
+        column_oids:
+          - oid: "1.3.6.1.4.1.9.9.109.1.1.1.1.7" # cpmCPUTotal1minRev
+            attributes:
+              - name: cpu.index
+
+      cisco.cpu.utilization.5min:
+        unit: "1"
+        gauge:
+          value_type: int
+        column_oids:
+          - oid: "1.3.6.1.4.1.9.9.109.1.1.1.1.8" # cpmCPUTotal5minRev
+            attributes:
+              - name: cpu.index
+
+      # ── CPU — Legacy OIDs (all Cisco IOS versions) ────────────────────────
+      # cpmCPUTotal* (.3/.4/.5) — deprecated but supported on all IOS versions.
+      # These will be absent on devices that only support Rev OIDs. Combined with
+      # the Rev metrics above, you can identify which OID set your device reports.
+      cisco.cpu.utilization.5sec.legacy:
+        unit: "1"
+        gauge:
+          value_type: int
+        column_oids:
+          - oid: "1.3.6.1.4.1.9.9.109.1.1.1.1.3"  # cpmCPUTotal5sec (legacy)
+            attributes:
+              - name: cpu.index
+
+      cisco.cpu.utilization.1min.legacy:
+        unit: "1"
+        gauge:
+          value_type: int
+        column_oids:
+          - oid: "1.3.6.1.4.1.9.9.109.1.1.1.1.4"  # cpmCPUTotal1min (legacy)
+            attributes:
+              - name: cpu.index
+
+      cisco.cpu.utilization.5min.legacy:
+        unit: "1"
+        gauge:
+          value_type: int
+        column_oids:
+          - oid: "1.3.6.1.4.1.9.9.109.1.1.1.1.5"  # cpmCPUTotal5min (legacy)
+            attributes:
+              - name: cpu.index
+
+      # ── MEMORY (CISCO-MEMORY-POOL-MIB) ────────────────────────────────────
+      # Pool names: Processor, I/O (common), pciBus, fastMemory, multiBus (rare).
+      # Absent on devices that don't implement CISCO-MEMORY-POOL-MIB (unusual).
+      cisco.memory.used:
+        unit: "By"
+        gauge:
+          value_type: int
+        column_oids:
+          - oid: "1.3.6.1.4.1.9.9.48.1.1.1.5"      # ciscoMemoryPoolUsed
+            attributes:
+              - name: memory.pool.name
+
+      cisco.memory.free:
+        unit: "By"
+        gauge:
+          value_type: int
+        column_oids:
+          - oid: "1.3.6.1.4.1.9.9.48.1.1.1.6"      # ciscoMemoryPoolFree
+            attributes:
+              - name: memory.pool.name
+
+      cisco.memory.largest_free:
+        unit: "By"
+        gauge:
+          value_type: int
+        column_oids:
+          - oid: "1.3.6.1.4.1.9.9.48.1.1.1.7"      # ciscoMemoryPoolLargestFree
+            attributes:
+              - name: memory.pool.name               # fragmentation indicator
+
+      # ── CRC / FCS + ALIGNMENT ERRORS (EtherLike-MIB) ────────────────────
+      # Absent on devices that don't implement EtherLike-MIB.
+      # Common on Catalyst switches; may be absent on routers.
+      cisco.interface.fcs.errors:
+        unit: "{packet}"
+        sum:
+          value_type: int
+          monotonic: true
+          aggregation: cumulative
+        column_oids:
+          - oid: "1.3.6.1.2.1.10.7.2.1.3"           # dot3StatsFCSErrors
+            attributes:
+              - name: if.name
+
+      cisco.interface.align.errors:
+        unit: "{packet}"
+        sum:
+          value_type: int
+          monotonic: true
+          aggregation: cumulative
+        column_oids:
+          - oid: "1.3.6.1.2.1.10.7.2.1.2"           # dot3StatsAlignmentErrors
+            attributes:
+              - name: if.name
+
+      # ── ENVIRONMENT (CISCO-ENVMON-MIB) ────────────────────────────────────
+      # State enum (all three tables):
+      #   1=normal  2=warning  3=critical  4=shutdown
+      #   5=notPresent  6=notFunctioning
+      #
+      # Absent on platforms that expose sensors only via
+      # CISCO-ENTITY-SENSOR-MIB (.1.3.6.1.4.1.9.9.91.*) — a future iteration
+      # should add those OIDs. If environment metrics are absent, check
+      # snmpwalk 1.3.6.1.4.1.9.9.91 on the device.
+
+      cisco.env.temperature:
+        unit: "Cel"
+        gauge:
+          value_type: int
+        column_oids:
+          - oid: "1.3.6.1.4.1.9.9.13.1.3.1.3"      # ciscoEnvMonTemperatureStatusValue
+            attributes:
+              - name: env.temp.sensor
+
+      cisco.env.temperature.threshold:
+        unit: "Cel"
+        gauge:
+          value_type: int
+        column_oids:
+          - oid: "1.3.6.1.4.1.9.9.13.1.3.1.4"      # ciscoEnvMonTemperatureThreshold
+            attributes:
+              - name: env.temp.sensor
+
+      cisco.env.temperature.state:
+        unit: "1"
+        gauge:
+          value_type: int
+        column_oids:
+          - oid: "1.3.6.1.4.1.9.9.13.1.3.1.6"      # ciscoEnvMonTemperatureState
+            attributes:
+              - name: env.temp.sensor
+
+      cisco.env.fan.state:
+        unit: "1"
+        gauge:
+          value_type: int
+        column_oids:
+          - oid: "1.3.6.1.4.1.9.9.13.1.4.1.3"      # ciscoEnvMonFanState
+            attributes:
+              - name: env.fan.sensor
+
+      cisco.env.psu.state:
+        unit: "1"
+        gauge:
+          value_type: int
+        column_oids:
+          - oid: "1.3.6.1.4.1.9.9.13.1.5.1.3"      # ciscoEnvMonSupplyState
+            attributes:
+              - name: env.psu.sensor
+
+      cisco.env.psu.source:
+        unit: "1"
+        gauge:
+          value_type: int
+        column_oids:
+          - oid: "1.3.6.1.4.1.9.9.13.1.5.1.4"      # ciscoEnvMonSupplySource (1=unknown 2=AC 3=DC 4=external 5=internal_redundant)
+            attributes:
+              - name: env.psu.sensor
+
+{{/each}}
+# ── Processors ────────────────────────────────────────────────────────────────
+# resource_detection/system is intentionally omitted — it would set host.name
+# to the Elastic Agent machine hostname, not the monitored Cisco device.
+# Device identity comes from host.name (sysName, set by the snmpreceiver).
+#
+# One transform processor per polled host (paired with one pipeline below):
+#   - server.address always carries the address configured in "hosts", so
+#     devices can be told apart even when sysName is empty or duplicated.
+#   - host.name falls back to that address only when sysName is missing/empty.
+processors:
+  batch/v2c: {}
+{{#each hosts}}
+  transform/v2c_target_{{@index}}:
+    error_mode: ignore
+    metric_statements:
+      - context: resource
+        statements:
+          - set(attributes["server.address"], "{{this}}")
+          - set(attributes["host.name"], "{{this}}") where attributes["host.name"] == nil or attributes["host.name"] == ""
+{{/each}}
+
+# ── Service ────────────────────────────────────────────────────────────────────
+service:
+  pipelines:
+{{#each hosts}}
+    metrics/v2c_target_{{@index}}:
+      receivers: [snmp/cisco_ios_v2c_{{@index}}]
+      processors: [transform/v2c_target_{{@index}}, batch/v2c]
+{{/each}}
