@@ -1,0 +1,104 @@
+# Mock CERT-FR portal for the advisory data stream (synthetic data).
+#
+# Request flow modelled (batch_size: 2, interval: 2s):
+#   run 1: list (req 1) -> candidates 9001,9002,9003,9099,9004,9005 -> detail 9001 (rev 1), 9002
+#   run 2: list (req 2) -> cursor resumes after 9002 on 2026-10-02 -> detail 9003, then 9099 (attempt 1, fails)
+#   run 3: 9099 attempt 2 (fails, failure counter persisted in the cursor)
+#   run 4: 9099 attempt 3 (fails) -> skipped: array-shaped error event, 9099 added to `seen`
+#   run 5: list (req 3) -> 9001 now listed with a newer revision date -> detail 9004, 9005
+#   run 6: list (req 4) -> detail 9001 (rev 2)
+#   run 7+: list -> nothing new (9001 is the watermark and already seen)
+# CERTFR-2026-AVI-9099 is listed but its detail endpoint always answers 302 -> HTML 404
+# page (what the real portal does for an unknown reference): it is never ingested.
+# CERTFR-2001-AVI-9000 is outside the lookback window and must never be fetched.
+# Total expected events: 6. A cleared cursor re-fetches 9001/9002 and exceeds 6.
+rules:
+  - path: /avis/json/
+    methods: ['GET']
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - 'application/json'
+        body: |-
+          [{"json_url":"/avis/CERTFR-2026-AVI-9099/json/","last_revision_date":"2026-10-03T00:00:00.000000","reference":"CERTFR-2026-AVI-9099","scada":false,"title":"Avis retiré du portail"},{"json_url":"/avis/CERTFR-2026-AVI-9004/json/","last_revision_date":"2026-10-05T00:00:00.000000","reference":"CERTFR-2026-AVI-9004","scada":false,"title":"Multiples vulnérabilités dans le noyau Example Linux"},{"json_url":"/avis/CERTFR-2026-AVI-9001/json/","last_revision_date":"{{ if lt .req_num 3 }}2026-10-01{{ else }}2026-10-09{{ end }}T00:00:00.000000","reference":"CERTFR-2026-AVI-9001","scada":false,"title":"Vulnérabilité dans Example Widget"},{"json_url":"/avis/CERTFR-2026-AVI-9005/json/","last_revision_date":"2026-10-06T00:00:00.000000","reference":"CERTFR-2026-AVI-9005","scada":false,"title":"Vulnérabilité dans Example Proxy"},{"json_url":"/avis/CERTFR-2001-AVI-9000/json/","last_revision_date":"2001-01-01T00:00:00.000000","reference":"CERTFR-2001-AVI-9000","scada":false,"title":"Vulnérabilité dans Example Legacy"},{"json_url":"/avis/CERTFR-2026-AVI-9003/json/","last_revision_date":"2026-10-02T00:00:00.000000","reference":"CERTFR-2026-AVI-9003","scada":false,"title":"Vulnérabilité dans Example Database"},{"json_url":"/avis/CERTFR-2026-AVI-9002/json/","last_revision_date":"2026-10-02T00:00:00.000000","reference":"CERTFR-2026-AVI-9002","scada":true,"title":"Multiples vulnérabilités dans les produits Example Industrial"}]
+  - path: /avis/CERTFR-2026-AVI-9001/json/
+    methods: ['GET']
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - 'application/json'
+        body: |-
+          {"$ref":"https://www.cert.ssi.gouv.fr/openapi.json","affected_systems":[{"description":"Example Widget versions antérieures à 1.2.3","product":{"name":"Example Widget","vendor":{"name":"Example Corp","scada":false}}}],"affected_systems_content":"","content":"## Solutions\n\nSe référer au bulletin de sécurité de l'éditeur pour l'obtention des correctifs (cf. section Documentation).","cves":[{"name":"CVE-2026-0001","url":"https://www.cve.org/CVERecord?id=CVE-2026-0001"}],"links":[],"reference":"CERTFR-2026-AVI-9001","revisions":[{"description":"Version initiale","revision_date":"2026-10-01T00:00:00.000000"}],"risks":[{"description":"Injection de code indirecte à distance (XSS)"}],"summary":"Une vulnérabilité a été découverte dans Example Widget. Elle permet à un attaquant de provoquer une injection de code indirecte à distance (XSS).","title":"Vulnérabilité dans Example Widget","vendor_advisories":[{"published_at":"2026-09-30","title":"Bulletin de sécurité Example Corp EXC-2026-0001","url":"https://vendor.example.com/advisories/EXC-2026-0001"}]}
+      - status_code: 200
+        headers:
+          Content-Type:
+            - 'application/json'
+        body: |-
+          {"$ref":"https://www.cert.ssi.gouv.fr/openapi.json","affected_systems":[{"description":"Example Widget versions antérieures à 1.2.3","product":{"name":"Example Widget","vendor":{"name":"Example Corp","scada":false}}}],"affected_systems_content":"","content":"## Solutions\n\nSe référer au bulletin de sécurité de l'éditeur pour l'obtention des correctifs (cf. section Documentation).","cves":[{"name":"CVE-2026-0001","url":"https://www.cve.org/CVERecord?id=CVE-2026-0001"},{"name":"CVE-2026-0002","url":"https://www.cve.org/CVERecord?id=CVE-2026-0002"}],"links":[],"reference":"CERTFR-2026-AVI-9001","revisions":[{"description":"Version initiale","revision_date":"2026-10-01T00:00:00.000000"},{"description":"Ajout des identifiants CVE.","revision_date":"2026-10-09T00:00:00.000000"}],"risks":[{"description":"Injection de code indirecte à distance (XSS)"}],"summary":"Une vulnérabilité a été découverte dans Example Widget. Elle permet à un attaquant de provoquer une injection de code indirecte à distance (XSS).","title":"Vulnérabilité dans Example Widget","vendor_advisories":[{"published_at":"2026-09-30","title":"Bulletin de sécurité Example Corp EXC-2026-0001","url":"https://vendor.example.com/advisories/EXC-2026-0001"}]}
+  - path: /avis/CERTFR-2026-AVI-9002/json/
+    methods: ['GET']
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - 'application/json'
+        body: |-
+          {"$ref":"https://www.cert.ssi.gouv.fr/openapi.json","affected_systems":[{"description":"Example Gateway Series versions antérieures à v2.0.1","product":{"name":"Example Gateway Series","vendor":{"name":"Example Industrial","scada":true}}},{"description":"Example Connect Suite versions antérieures à v3.1.0","product":{"name":"Example Connect Suite","vendor":{"name":"Example Industrial","scada":true}}}],"affected_systems_content":"L'éditeur indique que le produit Example Legacy Router est en fin de vie.","content":"## Solutions\n\nSe référer au bulletin de sécurité de l'éditeur pour l'obtention des correctifs (cf. section Documentation).","cves":[{"name":"CVE-2026-0003","url":"https://www.cve.org/CVERecord?id=CVE-2026-0003"},{"name":"CVE-2026-0004","url":"https://www.cve.org/CVERecord?id=CVE-2026-0004"}],"links":[],"reference":"CERTFR-2026-AVI-9002","revisions":[{"description":"Version initiale","revision_date":"2026-10-02T00:00:00.000000"}],"risks":[{"description":"Déni de service à distance"}],"summary":"De multiples vulnérabilités ont été découvertes dans les produits Example Industrial. Elles permettent à un attaquant de provoquer un déni de service à distance.","title":"Multiples vulnérabilités dans les produits Example Industrial","vendor_advisories":[{"published_at":"2026-10-01","title":"Bulletin de sécurité Example Industrial EI-SA-0002","url":"https://vendor.example.com/advisories/EI-SA-0002"}]}
+  - path: /avis/CERTFR-2026-AVI-9003/json/
+    methods: ['GET']
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - 'application/json'
+        body: |-
+          {"$ref":"https://www.cert.ssi.gouv.fr/openapi.json","affected_systems":[{"description":"Example Database versions 5.x antérieures à 5.7.2","product":{"name":"Example Database","vendor":{"name":"Example Software Foundation","scada":false}}}],"affected_systems_content":"","content":"## Solutions\n\nSe référer au bulletin de sécurité de l'éditeur pour l'obtention des correctifs (cf. section Documentation).","cves":[{"name":"CVE-2026-0005","url":"https://www.cve.org/CVERecord?id=CVE-2026-0005"}],"links":[{"title":"Avis CERT-FR CERTFR-2026-AVI-9002 du 2 octobre 2026","url":"/avis/CERTFR-2026-AVI-9002/"}],"reference":"CERTFR-2026-AVI-9003","revisions":[{"description":"Version initiale","revision_date":"2026-10-02T00:00:00.000000"}],"risks":[{"description":"Exécution de code arbitraire à distance"}],"summary":"Une vulnérabilité a été découverte dans Example Database. Elle permet à un attaquant de provoquer une exécution de code arbitraire à distance.","title":"Vulnérabilité dans Example Database","vendor_advisories":[]}
+  - path: /avis/CERTFR-2026-AVI-9004/json/
+    methods: ['GET']
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - 'application/json'
+        body: |-
+          {"$ref":"https://www.cert.ssi.gouv.fr/openapi.json","affected_systems":[{"description":"Example Linux versions 9.x antérieures à 9.4.1","product":{"name":"Example Linux","vendor":{"name":"Example Distro","scada":false}}},{"description":"N/A","product":{"name":"N/A","vendor":{"name":"Example Distro","scada":false}}}],"affected_systems_content":"","content":"## Solutions\n\nSe référer au bulletin de sécurité de l'éditeur pour l'obtention des correctifs (cf. section Documentation).","cves":[{"name":"CVE-2026-0006","url":"https://www.cve.org/CVERecord?id=CVE-2026-0006"},{"name":"CVE-2026-0007","url":"https://www.cve.org/CVERecord?id=CVE-2026-0007"},{"name":"CVE-2026-0008","url":"https://www.cve.org/CVERecord?id=CVE-2026-0008"}],"links":[],"reference":"CERTFR-2026-AVI-9004","revisions":[{"description":"Version initiale","revision_date":"2026-10-03T00:00:00.000000"},{"description":"Ajout des identifiants CVE-2026-0007 et CVE-2026-0008.","revision_date":"2026-10-04T00:00:00.000000"},{"description":"Correction des liens morts.","revision_date":"2026-10-05T00:00:00.000000"}],"risks":[{"description":"Élévation de privilèges"},{"description":"Atteinte à la confidentialité des données"}],"summary":"De multiples vulnérabilités ont été découvertes dans le noyau Example Linux. Elles permettent à un attaquant de provoquer une élévation de privilèges et une atteinte à la confidentialité des données.","title":"Multiples vulnérabilités dans le noyau Example Linux","vendor_advisories":[{"published_at":"2026-10-02","title":"Bulletin de sécurité Example Distro EDSA-2026-0004","url":"https://vendor.example.com/advisories/EDSA-2026-0004"}]}
+  - path: /avis/CERTFR-2026-AVI-9005/json/
+    methods: ['GET']
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - 'application/json'
+        body: |-
+          {"$ref":"https://www.cert.ssi.gouv.fr/openapi.json","affected_systems":[{"description":"Example Proxy versions antérieures à 4.8.0","product":{"name":"Example Proxy","vendor":{"name":"Example Networks","scada":false}}}],"affected_systems_content":"","content":"## Solutions\n\nSe référer au bulletin de sécurité de l'éditeur pour l'obtention des correctifs (cf. section Documentation).","cves":[{"name":"CVE-2026-0009","url":"https://www.cve.org/CVERecord?id=CVE-2026-0009"}],"links":[],"reference":"CERTFR-2026-AVI-9005","revisions":[{"description":"Version initiale","revision_date":"2026-10-06T00:00:00.000000"}],"risks":[{"description":"Contournement de la politique de sécurité"}],"summary":"Une vulnérabilité a été découverte dans Example Proxy. Elle permet à un attaquant de contourner la politique de sécurité.","title":"Vulnérabilité dans Example Proxy","vendor_advisories":[]}
+  - path: /avis/CERTFR-2001-AVI-9000/json/
+    methods: ['GET']
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - 'application/json'
+        body: |-
+          {"$ref":"https://www.cert.ssi.gouv.fr/openapi.json","affected_systems":[{"description":"Example Legacy toutes versions","product":{"name":"Example Legacy","vendor":{"name":"Example Corp","scada":false}}}],"affected_systems_content":"","content":"## Solutions\n\nSe référer au bulletin de sécurité de l'éditeur pour l'obtention des correctifs (cf. section Documentation).","cves":[],"links":[],"reference":"CERTFR-2001-AVI-9000","revisions":[{"description":"Version initiale","revision_date":"2001-01-01T00:00:00.000000"}],"risks":[{"description":"Non spécifié par l'éditeur"}],"summary":"Une vulnérabilité a été découverte dans Example Legacy.","title":"Vulnérabilité dans Example Legacy","vendor_advisories":[]}
+  # Unretrievable reference: like the real portal for an unknown reference, the
+  # detail endpoint answers 302 to the HTML "page not found" page (404, text/html).
+  # The program must retry it on 3 consecutive intervals, then skip it.
+  - path: /avis/CERTFR-2026-AVI-9099/json/
+    methods: ['GET']
+    responses:
+      - status_code: 302
+        headers:
+          Location:
+            - '/page-introuvable/'
+        body: ''
+  - path: /page-introuvable/
+    methods: ['GET']
+    responses:
+      - status_code: 404
+        headers:
+          Content-Type:
+            - 'text/html; charset=utf-8'
+        body: |-
+          <!DOCTYPE html><html lang="fr"><head><title>Page introuvable</title></head><body><h1>Page introuvable</h1></body></html>

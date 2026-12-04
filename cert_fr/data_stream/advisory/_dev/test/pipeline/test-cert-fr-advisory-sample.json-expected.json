@@ -1,0 +1,672 @@
+{
+    "expected": [
+        {
+            "@timestamp": "2026-10-01T00:00:00.000Z",
+            "cert_fr": {
+                "affected_systems": [
+                    {
+                        "description": "Example Widget versions antérieures à 1.2.3",
+                        "product": {
+                            "name": "Example Widget"
+                        },
+                        "vendor": {
+                            "name": "Example Corp",
+                            "scada": false
+                        }
+                    }
+                ],
+                "content": "## Solutions\n\nSe référer au bulletin de sécurité de l'éditeur pour l'obtention des correctifs (cf. section Documentation).",
+                "revisions": [
+                    {
+                        "date": "2026-10-01T00:00:00.000Z",
+                        "description": "Version initiale"
+                    }
+                ],
+                "risks": [
+                    "Injection de code indirecte à distance (XSS)"
+                ],
+                "scada": false,
+                "vendor_advisories": [
+                    {
+                        "published_at": "2026-09-30T00:00:00.000Z",
+                        "title": "Bulletin de sécurité Example Corp EXC-2026-0001",
+                        "url": "https://vendor.example.com/advisories/EXC-2026-0001"
+                    }
+                ]
+            },
+            "ecs": {
+                "version": "9.3.0"
+            },
+            "event": {
+                "category": [
+                    "vulnerability"
+                ],
+                "id": "CERTFR-2026-AVI-9001",
+                "kind": "event",
+                "original": "{\"$ref\":\"https://www.cert.ssi.gouv.fr/openapi.json\",\"affected_systems\":[{\"description\":\"Example Widget versions antérieures à 1.2.3\",\"product\":{\"name\":\"Example Widget\",\"vendor\":{\"name\":\"Example Corp\",\"scada\":false}}}],\"affected_systems_content\":\"\",\"content\":\"## Solutions\\n\\nSe référer au bulletin de sécurité de l'éditeur pour l'obtention des correctifs (cf. section Documentation).\",\"cves\":[{\"name\":\"CVE-2026-0001\",\"url\":\"https://www.cve.org/CVERecord?id=CVE-2026-0001\"}],\"links\":[],\"reference\":\"CERTFR-2026-AVI-9001\",\"revisions\":[{\"description\":\"Version initiale\",\"revision_date\":\"2026-10-01T00:00:00.000000\"}],\"risks\":[{\"description\":\"Injection de code indirecte à distance (XSS)\"}],\"summary\":\"Une vulnérabilité a été découverte dans Example Widget. Elle permet à un attaquant de provoquer une injection de code indirecte à distance (XSS).\",\"title\":\"Vulnérabilité dans Example Widget\",\"vendor_advisories\":[{\"published_at\":\"2026-09-30\",\"title\":\"Bulletin de sécurité Example Corp EXC-2026-0001\",\"url\":\"https://vendor.example.com/advisories/EXC-2026-0001\"}]}",
+                "provider": "CERT-FR",
+                "reference": "https://www.cert.cyber.gouv.fr/avis/CERTFR-2026-AVI-9001/",
+                "start": "2026-10-01T00:00:00.000Z",
+                "type": [
+                    "info"
+                ]
+            },
+            "message": "Vulnérabilité dans Example Widget",
+            "tags": [
+                "preserve_original_event"
+            ],
+            "url": {
+                "domain": "www.cert.cyber.gouv.fr",
+                "path": "/avis/CERTFR-2026-AVI-9001/",
+                "scheme": "https"
+            },
+            "vulnerability": {
+                "description": "Une vulnérabilité a été découverte dans Example Widget. Elle permet à un attaquant de provoquer une injection de code indirecte à distance (XSS).",
+                "id": [
+                    "CVE-2026-0001"
+                ],
+                "reference": [
+                    "https://www.cve.org/CVERecord?id=CVE-2026-0001",
+                    "https://vendor.example.com/advisories/EXC-2026-0001"
+                ]
+            }
+        },
+        {
+            "@timestamp": "2026-10-09T00:00:00.000Z",
+            "cert_fr": {
+                "affected_systems": [
+                    {
+                        "description": "Example Widget versions antérieures à 1.2.3",
+                        "product": {
+                            "name": "Example Widget"
+                        },
+                        "vendor": {
+                            "name": "Example Corp",
+                            "scada": false
+                        }
+                    }
+                ],
+                "content": "## Solutions\n\nSe référer au bulletin de sécurité de l'éditeur pour l'obtention des correctifs (cf. section Documentation).",
+                "revisions": [
+                    {
+                        "date": "2026-10-01T00:00:00.000Z",
+                        "description": "Version initiale"
+                    },
+                    {
+                        "date": "2026-10-09T00:00:00.000Z",
+                        "description": "Ajout des identifiants CVE."
+                    }
+                ],
+                "risks": [
+                    "Injection de code indirecte à distance (XSS)"
+                ],
+                "scada": false,
+                "vendor_advisories": [
+                    {
+                        "published_at": "2026-09-30T00:00:00.000Z",
+                        "title": "Bulletin de sécurité Example Corp EXC-2026-0001",
+                        "url": "https://vendor.example.com/advisories/EXC-2026-0001"
+                    }
+                ]
+            },
+            "ecs": {
+                "version": "9.3.0"
+            },
+            "event": {
+                "category": [
+                    "vulnerability"
+                ],
+                "id": "CERTFR-2026-AVI-9001",
+                "kind": "event",
+                "original": "{\"$ref\":\"https://www.cert.ssi.gouv.fr/openapi.json\",\"affected_systems\":[{\"description\":\"Example Widget versions antérieures à 1.2.3\",\"product\":{\"name\":\"Example Widget\",\"vendor\":{\"name\":\"Example Corp\",\"scada\":false}}}],\"affected_systems_content\":\"\",\"content\":\"## Solutions\\n\\nSe référer au bulletin de sécurité de l'éditeur pour l'obtention des correctifs (cf. section Documentation).\",\"cves\":[{\"name\":\"CVE-2026-0001\",\"url\":\"https://www.cve.org/CVERecord?id=CVE-2026-0001\"},{\"name\":\"CVE-2026-0002\",\"url\":\"https://www.cve.org/CVERecord?id=CVE-2026-0002\"}],\"links\":[],\"reference\":\"CERTFR-2026-AVI-9001\",\"revisions\":[{\"description\":\"Version initiale\",\"revision_date\":\"2026-10-01T00:00:00.000000\"},{\"description\":\"Ajout des identifiants CVE.\",\"revision_date\":\"2026-10-09T00:00:00.000000\"}],\"risks\":[{\"description\":\"Injection de code indirecte à distance (XSS)\"}],\"summary\":\"Une vulnérabilité a été découverte dans Example Widget. Elle permet à un attaquant de provoquer une injection de code indirecte à distance (XSS).\",\"title\":\"Vulnérabilité dans Example Widget\",\"vendor_advisories\":[{\"published_at\":\"2026-09-30\",\"title\":\"Bulletin de sécurité Example Corp EXC-2026-0001\",\"url\":\"https://vendor.example.com/advisories/EXC-2026-0001\"}]}",
+                "provider": "CERT-FR",
+                "reference": "https://www.cert.cyber.gouv.fr/avis/CERTFR-2026-AVI-9001/",
+                "start": "2026-10-01T00:00:00.000Z",
+                "type": [
+                    "info"
+                ]
+            },
+            "message": "Vulnérabilité dans Example Widget",
+            "tags": [
+                "preserve_original_event"
+            ],
+            "url": {
+                "domain": "www.cert.cyber.gouv.fr",
+                "path": "/avis/CERTFR-2026-AVI-9001/",
+                "scheme": "https"
+            },
+            "vulnerability": {
+                "description": "Une vulnérabilité a été découverte dans Example Widget. Elle permet à un attaquant de provoquer une injection de code indirecte à distance (XSS).",
+                "id": [
+                    "CVE-2026-0001",
+                    "CVE-2026-0002"
+                ],
+                "reference": [
+                    "https://www.cve.org/CVERecord?id=CVE-2026-0001",
+                    "https://www.cve.org/CVERecord?id=CVE-2026-0002",
+                    "https://vendor.example.com/advisories/EXC-2026-0001"
+                ]
+            }
+        },
+        {
+            "@timestamp": "2026-10-02T00:00:00.000Z",
+            "cert_fr": {
+                "affected_systems": [
+                    {
+                        "description": "Example Gateway Series versions antérieures à v2.0.1",
+                        "product": {
+                            "name": "Example Gateway Series"
+                        },
+                        "vendor": {
+                            "name": "Example Industrial",
+                            "scada": true
+                        }
+                    },
+                    {
+                        "description": "Example Connect Suite versions antérieures à v3.1.0",
+                        "product": {
+                            "name": "Example Connect Suite"
+                        },
+                        "vendor": {
+                            "name": "Example Industrial",
+                            "scada": true
+                        }
+                    }
+                ],
+                "affected_systems_content": "L'éditeur indique que le produit Example Legacy Router est en fin de vie.",
+                "content": "## Solutions\n\nSe référer au bulletin de sécurité de l'éditeur pour l'obtention des correctifs (cf. section Documentation).",
+                "revisions": [
+                    {
+                        "date": "2026-10-02T00:00:00.000Z",
+                        "description": "Version initiale"
+                    }
+                ],
+                "risks": [
+                    "Déni de service à distance"
+                ],
+                "scada": true,
+                "vendor_advisories": [
+                    {
+                        "published_at": "2026-10-01T00:00:00.000Z",
+                        "title": "Bulletin de sécurité Example Industrial EI-SA-0002",
+                        "url": "https://vendor.example.com/advisories/EI-SA-0002"
+                    }
+                ]
+            },
+            "ecs": {
+                "version": "9.3.0"
+            },
+            "event": {
+                "category": [
+                    "vulnerability"
+                ],
+                "id": "CERTFR-2026-AVI-9002",
+                "kind": "event",
+                "original": "{\"$ref\":\"https://www.cert.ssi.gouv.fr/openapi.json\",\"affected_systems\":[{\"description\":\"Example Gateway Series versions antérieures à v2.0.1\",\"product\":{\"name\":\"Example Gateway Series\",\"vendor\":{\"name\":\"Example Industrial\",\"scada\":true}}},{\"description\":\"Example Connect Suite versions antérieures à v3.1.0\",\"product\":{\"name\":\"Example Connect Suite\",\"vendor\":{\"name\":\"Example Industrial\",\"scada\":true}}}],\"affected_systems_content\":\"L'éditeur indique que le produit Example Legacy Router est en fin de vie.\",\"content\":\"## Solutions\\n\\nSe référer au bulletin de sécurité de l'éditeur pour l'obtention des correctifs (cf. section Documentation).\",\"cves\":[{\"name\":\"CVE-2026-0003\",\"url\":\"https://www.cve.org/CVERecord?id=CVE-2026-0003\"},{\"name\":\"CVE-2026-0004\",\"url\":\"https://www.cve.org/CVERecord?id=CVE-2026-0004\"}],\"links\":[],\"reference\":\"CERTFR-2026-AVI-9002\",\"revisions\":[{\"description\":\"Version initiale\",\"revision_date\":\"2026-10-02T00:00:00.000000\"}],\"risks\":[{\"description\":\"Déni de service à distance\"}],\"summary\":\"De multiples vulnérabilités ont été découvertes dans les produits Example Industrial. Elles permettent à un attaquant de provoquer un déni de service à distance.\",\"title\":\"Multiples vulnérabilités dans les produits Example Industrial\",\"vendor_advisories\":[{\"published_at\":\"2026-10-01\",\"title\":\"Bulletin de sécurité Example Industrial EI-SA-0002\",\"url\":\"https://vendor.example.com/advisories/EI-SA-0002\"}]}",
+                "provider": "CERT-FR",
+                "reference": "https://www.cert.cyber.gouv.fr/avis/CERTFR-2026-AVI-9002/",
+                "start": "2026-10-02T00:00:00.000Z",
+                "type": [
+                    "info"
+                ]
+            },
+            "message": "Multiples vulnérabilités dans les produits Example Industrial",
+            "tags": [
+                "preserve_original_event",
+                "scada"
+            ],
+            "url": {
+                "domain": "www.cert.cyber.gouv.fr",
+                "path": "/avis/CERTFR-2026-AVI-9002/",
+                "scheme": "https"
+            },
+            "vulnerability": {
+                "description": "De multiples vulnérabilités ont été découvertes dans les produits Example Industrial. Elles permettent à un attaquant de provoquer un déni de service à distance.",
+                "id": [
+                    "CVE-2026-0003",
+                    "CVE-2026-0004"
+                ],
+                "reference": [
+                    "https://www.cve.org/CVERecord?id=CVE-2026-0003",
+                    "https://www.cve.org/CVERecord?id=CVE-2026-0004",
+                    "https://vendor.example.com/advisories/EI-SA-0002"
+                ]
+            }
+        },
+        {
+            "@timestamp": "2026-10-02T00:00:00.000Z",
+            "cert_fr": {
+                "affected_systems": [
+                    {
+                        "description": "Example Database versions 5.x antérieures à 5.7.2",
+                        "product": {
+                            "name": "Example Database"
+                        },
+                        "vendor": {
+                            "name": "Example Software Foundation",
+                            "scada": false
+                        }
+                    }
+                ],
+                "content": "## Solutions\n\nSe référer au bulletin de sécurité de l'éditeur pour l'obtention des correctifs (cf. section Documentation).",
+                "links": [
+                    {
+                        "title": "Avis CERT-FR CERTFR-2026-AVI-9002 du 2 octobre 2026",
+                        "url": "https://www.cert.cyber.gouv.fr/avis/CERTFR-2026-AVI-9002/"
+                    }
+                ],
+                "revisions": [
+                    {
+                        "date": "2026-10-02T00:00:00.000Z",
+                        "description": "Version initiale"
+                    }
+                ],
+                "risks": [
+                    "Exécution de code arbitraire à distance"
+                ],
+                "scada": false,
+                "vendor_advisories": [
+                    {
+                        "published_at": "2026-10-01T00:00:00.000Z",
+                        "title": "Bulletin de sécurité Example Database EDB-2026-0003",
+                        "url": "https://www.cert.cyber.gouv.fr/avis/CERTFR-2026-AVI-9002/"
+                    }
+                ]
+            },
+            "ecs": {
+                "version": "9.3.0"
+            },
+            "event": {
+                "category": [
+                    "vulnerability"
+                ],
+                "id": "CERTFR-2026-AVI-9003",
+                "kind": "event",
+                "original": "{\"$ref\":\"https://www.cert.ssi.gouv.fr/openapi.json\",\"affected_systems\":[{\"description\":\"Example Database versions 5.x antérieures à 5.7.2\",\"product\":{\"name\":\"Example Database\",\"vendor\":{\"name\":\"Example Software Foundation\",\"scada\":false}}}],\"affected_systems_content\":\"\",\"content\":\"## Solutions\\n\\nSe référer au bulletin de sécurité de l'éditeur pour l'obtention des correctifs (cf. section Documentation).\",\"cves\":[{\"name\":\"CVE-2026-0005\",\"url\":\"https://www.cve.org/CVERecord?id=CVE-2026-0005\"}],\"links\":[{\"title\":\"Avis CERT-FR CERTFR-2026-AVI-9002 du 2 octobre 2026\",\"url\":\"/avis/CERTFR-2026-AVI-9002/\"}],\"reference\":\"CERTFR-2026-AVI-9003\",\"revisions\":[{\"description\":\"Version initiale\",\"revision_date\":\"2026-10-02T00:00:00.000000\"}],\"risks\":[{\"description\":\"Exécution de code arbitraire à distance\"}],\"summary\":\"Une vulnérabilité a été découverte dans Example Database. Elle permet à un attaquant de provoquer une exécution de code arbitraire à distance.\",\"title\":\"Vulnérabilité dans Example Database\",\"vendor_advisories\":[{\"published_at\":\"2026-10-01\",\"title\":\"Bulletin de sécurité Example Database EDB-2026-0003\",\"url\":\"/avis/CERTFR-2026-AVI-9002/\"}]}",
+                "provider": "CERT-FR",
+                "reference": "https://www.cert.cyber.gouv.fr/avis/CERTFR-2026-AVI-9003/",
+                "start": "2026-10-02T00:00:00.000Z",
+                "type": [
+                    "info"
+                ]
+            },
+            "message": "Vulnérabilité dans Example Database",
+            "tags": [
+                "preserve_original_event"
+            ],
+            "url": {
+                "domain": "www.cert.cyber.gouv.fr",
+                "path": "/avis/CERTFR-2026-AVI-9003/",
+                "scheme": "https"
+            },
+            "vulnerability": {
+                "description": "Une vulnérabilité a été découverte dans Example Database. Elle permet à un attaquant de provoquer une exécution de code arbitraire à distance.",
+                "id": [
+                    "CVE-2026-0005"
+                ],
+                "reference": [
+                    "https://www.cve.org/CVERecord?id=CVE-2026-0005",
+                    "https://www.cert.cyber.gouv.fr/avis/CERTFR-2026-AVI-9002/"
+                ]
+            }
+        },
+        {
+            "@timestamp": "2026-10-05T00:00:00.000Z",
+            "cert_fr": {
+                "affected_systems": [
+                    {
+                        "description": "Example Linux versions 9.x antérieures à 9.4.1",
+                        "product": {
+                            "name": "Example Linux"
+                        },
+                        "vendor": {
+                            "name": "Example Distro",
+                            "scada": false
+                        }
+                    },
+                    {
+                        "vendor": {
+                            "name": "Example Distro",
+                            "scada": false
+                        }
+                    }
+                ],
+                "content": "## Solutions\n\nSe référer au bulletin de sécurité de l'éditeur pour l'obtention des correctifs (cf. section Documentation).",
+                "revisions": [
+                    {
+                        "date": "2026-10-03T00:00:00.000Z",
+                        "description": "Version initiale"
+                    },
+                    {
+                        "date": "2026-10-04T00:00:00.000Z",
+                        "description": "Ajout des identifiants CVE-2026-0007 et CVE-2026-0008."
+                    },
+                    {
+                        "date": "2026-10-05T00:00:00.000Z",
+                        "description": "Correction des liens morts."
+                    }
+                ],
+                "risks": [
+                    "Élévation de privilèges",
+                    "Atteinte à la confidentialité des données"
+                ],
+                "scada": false,
+                "vendor_advisories": [
+                    {
+                        "published_at": "2026-10-02T00:00:00.000Z",
+                        "title": "Bulletin de sécurité Example Distro EDSA-2026-0004",
+                        "url": "https://vendor.example.com/advisories/EDSA-2026-0004"
+                    }
+                ]
+            },
+            "ecs": {
+                "version": "9.3.0"
+            },
+            "event": {
+                "category": [
+                    "vulnerability"
+                ],
+                "id": "CERTFR-2026-AVI-9004",
+                "kind": "event",
+                "original": "{\"$ref\":\"https://www.cert.ssi.gouv.fr/openapi.json\",\"affected_systems\":[{\"description\":\"Example Linux versions 9.x antérieures à 9.4.1\",\"product\":{\"name\":\"Example Linux\",\"vendor\":{\"name\":\"Example Distro\",\"scada\":false}}},{\"description\":\"N/A\",\"product\":{\"name\":\"N/A\",\"vendor\":{\"name\":\"Example Distro\",\"scada\":false}}}],\"affected_systems_content\":\"\",\"content\":\"## Solutions\\n\\nSe référer au bulletin de sécurité de l'éditeur pour l'obtention des correctifs (cf. section Documentation).\",\"cves\":[{\"name\":\"CVE-2026-0006\",\"url\":\"https://www.cve.org/CVERecord?id=CVE-2026-0006\"},{\"name\":\"CVE-2026-0007\",\"url\":\"https://www.cve.org/CVERecord?id=CVE-2026-0007\"},{\"name\":\"CVE-2026-0008\",\"url\":\"https://www.cve.org/CVERecord?id=CVE-2026-0008\"}],\"links\":[],\"reference\":\"CERTFR-2026-AVI-9004\",\"revisions\":[{\"description\":\"Version initiale\",\"revision_date\":\"2026-10-03T00:00:00.000000\"},{\"description\":\"Ajout des identifiants CVE-2026-0007 et CVE-2026-0008.\",\"revision_date\":\"2026-10-04T00:00:00.000000\"},{\"description\":\"Correction des liens morts.\",\"revision_date\":\"2026-10-05T00:00:00.000000\"}],\"risks\":[{\"description\":\"Élévation de privilèges\"},{\"description\":\"Atteinte à la confidentialité des données\"}],\"summary\":\"De multiples vulnérabilités ont été découvertes dans le noyau Example Linux. Elles permettent à un attaquant de provoquer une élévation de privilèges et une atteinte à la confidentialité des données.\",\"title\":\"Multiples vulnérabilités dans le noyau Example Linux\",\"vendor_advisories\":[{\"published_at\":\"2026-10-02\",\"title\":\"Bulletin de sécurité Example Distro EDSA-2026-0004\",\"url\":\"https://vendor.example.com/advisories/EDSA-2026-0004\"}]}",
+                "provider": "CERT-FR",
+                "reference": "https://www.cert.cyber.gouv.fr/avis/CERTFR-2026-AVI-9004/",
+                "start": "2026-10-03T00:00:00.000Z",
+                "type": [
+                    "info"
+                ]
+            },
+            "message": "Multiples vulnérabilités dans le noyau Example Linux",
+            "tags": [
+                "preserve_original_event"
+            ],
+            "url": {
+                "domain": "www.cert.cyber.gouv.fr",
+                "path": "/avis/CERTFR-2026-AVI-9004/",
+                "scheme": "https"
+            },
+            "vulnerability": {
+                "description": "De multiples vulnérabilités ont été découvertes dans le noyau Example Linux. Elles permettent à un attaquant de provoquer une élévation de privilèges et une atteinte à la confidentialité des données.",
+                "id": [
+                    "CVE-2026-0006",
+                    "CVE-2026-0007",
+                    "CVE-2026-0008"
+                ],
+                "reference": [
+                    "https://www.cve.org/CVERecord?id=CVE-2026-0006",
+                    "https://www.cve.org/CVERecord?id=CVE-2026-0007",
+                    "https://www.cve.org/CVERecord?id=CVE-2026-0008",
+                    "https://vendor.example.com/advisories/EDSA-2026-0004"
+                ]
+            }
+        },
+        {
+            "@timestamp": "2026-10-06T00:00:00.000Z",
+            "cert_fr": {
+                "affected_systems": [
+                    {
+                        "description": "Example Proxy versions antérieures à 4.8.0",
+                        "product": {
+                            "name": "Example Proxy"
+                        },
+                        "vendor": {
+                            "name": "Example Networks",
+                            "scada": false
+                        }
+                    }
+                ],
+                "affected_systems_content": "<P>Example Proxy versions 4.x</P>",
+                "content": "## Solutions\n\nSe référer au bulletin de sécurité de l'éditeur pour l'obtention des correctifs (cf. section Documentation).",
+                "revisions": [
+                    {
+                        "date": "2026-10-06T00:00:00.000Z",
+                        "description": "Version initiale"
+                    }
+                ],
+                "risks": [
+                    "Contournement de la politique de sécurité"
+                ],
+                "scada": false
+            },
+            "ecs": {
+                "version": "9.3.0"
+            },
+            "event": {
+                "category": [
+                    "vulnerability"
+                ],
+                "id": "CERTFR-2026-AVI-9005",
+                "kind": "event",
+                "original": "{\"$ref\":\"https://www.cert.ssi.gouv.fr/openapi.json\",\"affected_systems\":[{\"description\":\"Example Proxy versions antérieures à 4.8.0\",\"product\":{\"name\":\"Example Proxy\",\"vendor\":{\"name\":\"Example Networks\",\"scada\":false}}}],\"affected_systems_content\":\"<P>Example Proxy versions 4.x</P>\",\"content\":\"## Solutions\\n\\nSe référer au bulletin de sécurité de l'éditeur pour l'obtention des correctifs (cf. section Documentation).\",\"cves\":[{\"name\":\"CVE-2026-0009\",\"url\":\"https://www.cve.org/CVERecord?id=CVE-2026-0009\"}],\"links\":[],\"reference\":\"CERTFR-2026-AVI-9005\",\"revisions\":[{\"description\":\"Version initiale\",\"revision_date\":\"2026-10-06T00:00:00.000000\"}],\"risks\":[{\"description\":\"Contournement de la politique de sécurité\"}],\"summary\":\"<p>\\\\[Mise à jour du 6 octobre 2026\\\\]</p><p>Une vuln&eacute;rabilit&eacute; a &eacute;t&eacute; d&eacute;couverte dans <span class=\\\"textit\\\">Example Proxy</span>.<br/>Elle permet &agrave; un attaquant de contourner la politique de s&eacute;curit&eacute;.</p>\",\"title\":\"Vulnérabilité dans Example Proxy\",\"vendor_advisories\":[]}",
+                "provider": "CERT-FR",
+                "reference": "https://www.cert.cyber.gouv.fr/avis/CERTFR-2026-AVI-9005/",
+                "start": "2026-10-06T00:00:00.000Z",
+                "type": [
+                    "info"
+                ]
+            },
+            "message": "Vulnérabilité dans Example Proxy",
+            "tags": [
+                "preserve_original_event"
+            ],
+            "url": {
+                "domain": "www.cert.cyber.gouv.fr",
+                "path": "/avis/CERTFR-2026-AVI-9005/",
+                "scheme": "https"
+            },
+            "vulnerability": {
+                "description": "[Mise à jour du 6 octobre 2026]\n\nUne vulnérabilité a été découverte dans Example Proxy.\nElle permet à un attaquant de contourner la politique de sécurité.",
+                "id": [
+                    "CVE-2026-0009"
+                ],
+                "reference": [
+                    "https://www.cve.org/CVERecord?id=CVE-2026-0009"
+                ]
+            }
+        },
+        {
+            "@timestamp": "2026-10-07T00:00:00.000Z",
+            "cert_fr": {
+                "revisions": [
+                    {
+                        "date": "2026-10-07T00:00:00.000Z",
+                        "description": "Version initiale"
+                    }
+                ],
+                "risks": [
+                    "Non spécifié par l'éditeur"
+                ],
+                "scada": false
+            },
+            "ecs": {
+                "version": "9.3.0"
+            },
+            "event": {
+                "category": [
+                    "vulnerability"
+                ],
+                "id": "CERTFR-2026-AVI-9006",
+                "kind": "event",
+                "original": "{\"$ref\":\"https://www.cert.ssi.gouv.fr/openapi.json\",\"affected_systems\":[],\"affected_systems_content\":\"\",\"content\":\"\",\"cves\":[],\"links\":[],\"reference\":\"CERTFR-2026-AVI-9006\",\"revisions\":[{\"description\":\"Version initiale\",\"revision_date\":\"2026-10-07T00:00:00.000000\"}],\"risks\":[{\"description\":\"Non spécifié par l'éditeur\"}],\"summary\":\"Une vulnérabilité a été découverte dans Example Legacy.\",\"title\":\"Vulnérabilité dans Example Legacy\",\"vendor_advisories\":[]}",
+                "provider": "CERT-FR",
+                "reference": "https://www.cert.cyber.gouv.fr/avis/CERTFR-2026-AVI-9006/",
+                "start": "2026-10-07T00:00:00.000Z",
+                "type": [
+                    "info"
+                ]
+            },
+            "message": "Vulnérabilité dans Example Legacy",
+            "tags": [
+                "preserve_original_event"
+            ],
+            "url": {
+                "domain": "www.cert.cyber.gouv.fr",
+                "path": "/avis/CERTFR-2026-AVI-9006/",
+                "scheme": "https"
+            },
+            "vulnerability": {
+                "description": "Une vulnérabilité a été découverte dans Example Legacy."
+            }
+        },
+        {
+            "@timestamp": "2026-10-20T10:00:00.000Z",
+            "cert_fr": {
+                "scada": false
+            },
+            "ecs": {
+                "version": "9.3.0"
+            },
+            "event": {
+                "category": [
+                    "vulnerability"
+                ],
+                "id": "CERTFR-2026-AVI-9010",
+                "kind": "event",
+                "original": "{\"reference\":\"CERTFR-2026-AVI-9010\",\"title\":\"Document minimal sans revisions\",\"summary\":\"Document fictif sans clé optionnelle.\"}",
+                "provider": "CERT-FR",
+                "reference": "https://www.cert.cyber.gouv.fr/avis/CERTFR-2026-AVI-9010/",
+                "type": [
+                    "info"
+                ]
+            },
+            "message": "Document minimal sans revisions",
+            "tags": [
+                "preserve_original_event"
+            ],
+            "url": {
+                "domain": "www.cert.cyber.gouv.fr",
+                "path": "/avis/CERTFR-2026-AVI-9010/",
+                "scheme": "https"
+            },
+            "vulnerability": {
+                "description": "Document fictif sans clé optionnelle."
+            }
+        },
+        {
+            "@timestamp": "2026-10-20T10:05:00.000Z",
+            "cert_fr": {
+                "scada": false
+            },
+            "ecs": {
+                "version": "9.3.0"
+            },
+            "event": {
+                "category": [
+                    "vulnerability"
+                ],
+                "id": "CERTFR-2026-AVI-9011",
+                "kind": "event",
+                "original": "{\"$ref\":\"https://www.cert.ssi.gouv.fr/openapi.json\",\"reference\":\"CERTFR-2026-AVI-9011\",\"title\":\"Document minimal sans revisions\",\"summary\":\"Document fictif sans clé optionnelle.\",\"cves\":[],\"risks\":[],\"links\":[],\"affected_systems\":[],\"vendor_advisories\":[],\"revisions\":[]}",
+                "provider": "CERT-FR",
+                "reference": "https://www.cert.cyber.gouv.fr/avis/CERTFR-2026-AVI-9011/",
+                "type": [
+                    "info"
+                ]
+            },
+            "message": "Document minimal sans revisions",
+            "tags": [
+                "preserve_original_event"
+            ],
+            "url": {
+                "domain": "www.cert.cyber.gouv.fr",
+                "path": "/avis/CERTFR-2026-AVI-9011/",
+                "scheme": "https"
+            },
+            "vulnerability": {
+                "description": "Document fictif sans clé optionnelle."
+            }
+        },
+        {
+            "@timestamp": "2026-10-02T00:00:00.000Z",
+            "cert_fr": {
+                "affected_systems": [
+                    {
+                        "vendor": {
+                            "scada": true
+                        }
+                    },
+                    {
+                        "description": "Example Controller",
+                        "product": {
+                            "name": "Example Controller"
+                        }
+                    },
+                    {
+                        "description": "Example Panel",
+                        "product": {
+                            "name": "Example Panel"
+                        }
+                    }
+                ],
+                "links": [
+                    {
+                        "title": "Lien relatif",
+                        "url": "https://www.cert.cyber.gouv.fr/vulnerabilite/CVE-2026-0100/"
+                    }
+                ],
+                "revisions": [
+                    {
+                        "date": "2026-10-02T00:00:00.000Z",
+                        "description": "Version initiale"
+                    },
+                    {
+                        "description": "sans date"
+                    },
+                    {
+                        "date": 20261003,
+                        "description": "date non texte"
+                    }
+                ],
+                "risks": [
+                    "Atteinte à la confidentialité des données",
+                    ""
+                ],
+                "scada": true,
+                "vendor_advisories": [
+                    {
+                        "published_at": "2026-10-01T00:00:00.000Z",
+                        "title": "Bulletin",
+                        "url": "https://www.cert.cyber.gouv.fr/avis/example/"
+                    }
+                ]
+            },
+            "ecs": {
+                "version": "9.3.0"
+            },
+            "event": {
+                "category": [
+                    "vulnerability"
+                ],
+                "id": "CERTFR-2026-AVI-9012",
+                "kind": "event",
+                "original": "{\"$ref\":\"https://www.cert.ssi.gouv.fr/openapi.json\",\"reference\":\"CERTFR-2026-AVI-9012\",\"title\":\"Structures inattendues\",\"summary\":\"Document fictif sans clé optionnelle.\",\"cves\":[{\"name\":\"CVE-2026-0100\",\"url\":\"https://www.cve.org/CVERecord?id=CVE-2026-0100\"},{\"name\":\"CVE-2026-0100\",\"url\":\"https://www.cve.org/CVERecord?id=CVE-2026-0100\"}],\"risks\":[{\"description\":\"Atteinte à la confidentialité des données\"},{\"autre\":\"clé inconnue\"}],\"links\":[{\"title\":\"Lien relatif\",\"url\":\"/vulnerabilite/CVE-2026-0100/\"}],\"affected_systems\":[{\"description\":\"N/A\",\"product\":{\"name\":\"N/A\",\"vendor\":{\"name\":\"N/A\",\"scada\":true}}},\"texte inattendu\",{\"description\":\"Example Controller\",\"product\":{\"name\":\"Example Controller\",\"vendor\":\"Example Vendor\"}},{\"description\":\"Example Panel\",\"product\":{\"name\":\"Example Panel\"}}],\"vendor_advisories\":[{\"title\":\"Bulletin\",\"url\":\"/avis/example/\",\"published_at\":\"2026-10-01\"}],\"revisions\":[{\"description\":\"Version initiale\",\"revision_date\":\"2026-10-02T00:00:00.000000\"},{\"description\":\"sans date\"},{\"description\":\"date non texte\",\"revision_date\":20261003}]}",
+                "provider": "CERT-FR",
+                "reference": "https://www.cert.cyber.gouv.fr/avis/CERTFR-2026-AVI-9012/",
+                "start": "2026-10-02T00:00:00.000Z",
+                "type": [
+                    "info"
+                ]
+            },
+            "message": "Structures inattendues",
+            "tags": [
+                "preserve_original_event",
+                "scada"
+            ],
+            "url": {
+                "domain": "www.cert.cyber.gouv.fr",
+                "path": "/avis/CERTFR-2026-AVI-9012/",
+                "scheme": "https"
+            },
+            "vulnerability": {
+                "description": "Document fictif sans clé optionnelle.",
+                "id": [
+                    "CVE-2026-0100"
+                ],
+                "reference": [
+                    "https://www.cve.org/CVERecord?id=CVE-2026-0100",
+                    "https://www.cert.cyber.gouv.fr/avis/example/"
+                ]
+            }
+        }
+    ]
+}

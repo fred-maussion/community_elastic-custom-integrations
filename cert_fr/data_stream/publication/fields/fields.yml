@@ -1,0 +1,15 @@
+- name: cert_fr
+  type: group
+  fields:
+    - name: type
+      type: keyword
+      description: Publication type, `cti` (threat report) or `actualite` (weekly news bulletin). Taken from the feed the item was collected from, with the portal path of the link as a fallback.
+    - name: description
+      type: text
+      description: Feed description of the publication (truncated by the portal to about 300 characters), with markdown escapes and the update banner removed.
+    - name: updated
+      type: boolean
+      description: Set to `true` when the feed description carries the `Mise à jour du <date>` update banner.
+    - name: update_date
+      type: date
+      description: Date of the last update announced by the update banner (day granularity, UTC assumed). The `@timestamp` of the event stays the original publication date.

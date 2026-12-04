@@ -1,0 +1,146 @@
+interval: {{interval}}
+resource.tracer:
+  enabled: {{enable_request_tracer}}
+  filename: "../../logs/cel/http-request-trace-*.ndjson"
+  maxbackups: 5
+{{#if proxy_url}}
+resource.proxy_url: {{proxy_url}}
+{{/if}}
+{{#if ssl}}
+resource.ssl: {{ssl}}
+{{/if}}
+{{#if http_client_timeout}}
+resource.timeout: {{http_client_timeout}}
+{{/if}}
+resource.url: {{url}}
+resource.headers:
+  Accept: application/rss+xml, application/xml;q=0.9, text/xml;q=0.8
+  User-Agent: elastic-agent-cert_fr
+resource.rate_limit.limit: 10
+resource.rate_limit.burst: 5
+regexp:
+  rss_item: '(?s)<item>.*?</item>'
+  rss_ref: '<link>[^<]*/([^/<]+)/?</link>'
+state:
+  publication_types:
+{{#each publication_types as |publication_type|}}
+    - {{publication_type}}
+{{/each}}
+# Failure and cursor design:
+# - Both feeds are always fetched. A feed that fails (non-200 or not RSS) does not block
+#   the healthy one: the healthy feed's new items are emitted together with one error event
+#   per failing feed, as an ARRAY-shaped events value. The array form is required because a
+#   single-object error restores the last good cursor, which would lose the healthy feed's
+#   progress and re-ingest its items on the next run. The publication pipeline terminates
+#   the error events (error.message set, no message), so the failure stays visible as an
+#   error document while the real items are processed normally.
+# - cursor.seen is {feed: {ref: hash}}, rebuilt every run from the items currently present
+#   in each feed, so references that left the feed window are pruned. A failing feed keeps
+#   its previous entries untouched (nothing is dropped or re-emitted when it recovers).
+# - cursor.gone is a one-run grace: the entries that left a feed on the last run. An item
+#   that leaves the window and comes back unchanged on the next run is still deduplicated;
+#   after that it is forgotten, and an unchanged return would be re-emitted once (the
+#   pipeline's deterministic _id fingerprint dedupes identical content anyway).
+redact:
+  fields: ~
+program: |-
+  {
+    "seen": state.?cursor.seen.orValue({}),
+    "gone": state.?cursor.gone.orValue({}),
+  }.as(cur,
+    state.publication_types.filter(t, t in ["cti", "actualite"]).map(t,
+      request("GET", state.url.trim_right("/") + "/" + t + "/feed/").do_request().as(resp,
+        {
+          "feed": t,
+          "code": resp.StatusCode,
+          "status": resp.Status,
+          "body": string(resp.Body),
+        }
+      )
+    ).map(r,
+      (r.code == 200 && r.body.contains("<rss")).as(ok,
+        {
+          "feed": r.feed,
+          "ok": ok,
+          "code": r.code,
+          "status": r.status,
+          "body": ok ? "" : r.body,
+          "items": ok ?
+            r.body.re_find_all("rss_item").filter(it, it.re_match("rss_ref")).map(it,
+              {
+                "feed": r.feed,
+                "item": it,
+                "ref": it.re_find_submatch("rss_ref")[1],
+                "hash": bytes(it).sha256().hex().substring(0, 16),
+              }
+            )
+          :
+            [],
+        }
+      )
+    ).as(feeds,
+      state.with(
+        {
+          "events": feeds.map(f,
+            f.items.filter(i,
+              cur.seen[?f.feed][?i.ref].orValue(cur.gone[?f.feed][?i.ref].orValue("")) != i.hash
+            )
+          ).flatten().map(i, {"message": i.item, "feed_type": i.feed}) + feeds.filter(f, !f.ok).map(f,
+            {
+              "error": {
+                "code": string(f.code),
+                "id": f.status,
+                "message": "GET /" + f.feed + "/feed/: " + (
+                  (f.code == 200) ?
+                    "response is not RSS"
+                  : (size(f.body) != 0 && size(f.body) <= 512) ?
+                    f.body
+                  :
+                    f.status
+                ),
+              },
+            }
+          ),
+          "cursor": {
+            "seen": zip(
+              feeds.map(f, f.feed),
+              feeds.map(f,
+                f.ok ?
+                  (zip(f.items.map(i, i.ref), f.items.map(i, i.hash)))
+                :
+                  cur.seen[?f.feed].orValue({})
+              )
+            ),
+            "gone": zip(
+              feeds.map(f, f.feed),
+              feeds.map(f,
+                f.ok ?
+                  cur.seen[?f.feed].orValue({}).as(old,
+                    old.filter(r, !f.items.exists(i, i.ref == r)).as(left,
+                      zip(left, left.map(r, old[r]))
+                    )
+                  )
+                :
+                  cur.gone[?f.feed].orValue({})
+              )
+            ),
+          },
+          "want_more": false,
+        }
+      )
+    )
+  )
+tags:
+{{#if preserve_original_event}}
+  - preserve_original_event
+{{/if}}
+{{#each tags as |tag|}}
+  - {{tag}}
+{{/each}}
+{{#contains "forwarded" tags}}
+publisher_pipeline.disable_host: true
+{{/contains}}
+{{#if processors}}
+processors:
+{{processors}}
+{{/if}}

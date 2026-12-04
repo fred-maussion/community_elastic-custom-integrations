@@ -1,0 +1,40 @@
+services:
+  cert_fr_advisory:
+    image: docker.elastic.co/observability/stream:v0.22.0
+    hostname: cert_fr_advisory
+    ports:
+      - 8090
+    volumes:
+      - ./files:/files:ro
+    environment:
+      PORT: '8090'
+    command:
+      - http-server
+      - --addr=:8090
+      - --config=/files/config-advisory.yml
+  cert_fr_alert:
+    image: docker.elastic.co/observability/stream:v0.22.0
+    hostname: cert_fr_alert
+    ports:
+      - 8091
+    volumes:
+      - ./files:/files:ro
+    environment:
+      PORT: '8091'
+    command:
+      - http-server
+      - --addr=:8091
+      - --config=/files/config-alert.yml
+  cert_fr_publication:
+    image: docker.elastic.co/observability/stream:v0.22.0
+    hostname: cert_fr_publication
+    ports:
+      - 8092
+    volumes:
+      - ./files:/files:ro
+    environment:
+      PORT: '8092'
+    command:
+      - http-server
+      - --addr=:8092
+      - --config=/files/config-publication.yml

@@ -1,0 +1,60 @@
+{
+  "@timestamp": "2026-10-01T00:00:00.000Z",
+  "agent": {
+    "ephemeral_id": "6043c1de-f852-4da5-9799-5fd89261bfca",
+    "id": "3f25e2af-b94b-492b-8d23-5c7e879438fe",
+    "name": "elastic-agent-69162",
+    "type": "filebeat",
+    "version": "9.5.3"
+  },
+  "cert_fr": {
+    "description": "Rapport synthétique sur le mode opératoire du groupe fictif Example Group. Ce texte est entièrement fictif et sert uniquement aux tests...",
+    "type": "cti",
+    "updated": false
+  },
+  "data_stream": {
+    "dataset": "cert_fr.publication",
+    "namespace": "37203",
+    "type": "logs"
+  },
+  "ecs": {
+    "version": "9.3.0"
+  },
+  "elastic_agent": {
+    "id": "3f25e2af-b94b-492b-8d23-5c7e879438fe",
+    "snapshot": false,
+    "version": "9.5.3"
+  },
+  "event": {
+    "agent_id_status": "verified",
+    "category": [
+      "vulnerability"
+    ],
+    "dataset": "cert_fr.publication",
+    "id": "CERTFR-2026-CTI-901",
+    "ingested": "2026-11-04T23:35:25Z",
+    "kind": "event",
+    "module": "cert_fr",
+    "original": "<item><title>Le groupe Example Group (rapport synthétique) (01 octobre 2026)</title><link>https://www.cert.cyber.gouv.fr/cti/CERTFR-2026-CTI-901/</link><description>Rapport synthétique sur le mode opératoire du groupe fictif Example Group. Ce texte est entièrement fictif et sert uniquement aux tests...</description><guid isPermaLink=\"true\">https://www.cert.cyber.gouv.fr/cti/CERTFR-2026-CTI-901/</guid><pubDate>Thu, 01 Oct 2026 00:00:00 +0000</pubDate></item>",
+    "provider": "CERT-FR",
+    "reference": "https://www.cert.cyber.gouv.fr/cti/CERTFR-2026-CTI-901/",
+    "start": "2026-10-01T00:00:00.000Z",
+    "type": [
+      "info"
+    ]
+  },
+  "input": {
+    "type": "cel"
+  },
+  "message": "Le groupe Example Group (rapport synthétique)",
+  "tags": [
+    "preserve_original_event",
+    "forwarded",
+    "cert_fr"
+  ],
+  "url": {
+    "domain": "www.cert.cyber.gouv.fr",
+    "path": "/cti/CERTFR-2026-CTI-901/",
+    "scheme": "https"
+  }
+}

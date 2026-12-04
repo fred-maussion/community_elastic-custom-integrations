@@ -1,0 +1,401 @@
+---
+description: Pipeline for processing CERT-FR security advisories (AVI).
+processors:
+  - set:
+      field: ecs.version
+      tag: set_ecs_version
+      value: '9.3.0'
+  - remove:
+      field:
+        - organization
+        - division
+        - team
+      ignore_missing: true
+      if: ctx.organization instanceof String && ctx.division instanceof String && ctx.team instanceof String
+      tag: remove_agentless_tags
+      description: >-
+        Removes the fields added by Agentless as metadata,
+        as they can collide with ECS fields.
+  - terminate:
+      tag: data_collection_error
+      if: ctx.error?.message != null && ctx.message == null && ctx.event?.original == null
+      description: error message set and no data to process.
+  - rename:
+      field: message
+      tag: rename_message_to_event_original
+      target_field: event.original
+      ignore_missing: true
+      description: Renames the original `message` field to `event.original` to store a copy of the original message. The `event.original` field is not touched if the document already has one; it may happen when Logstash sends the document.
+      if: ctx.event?.original == null
+  - remove:
+      field: message
+      tag: remove_message
+      ignore_missing: true
+      description: The `message` field is no longer required if the document has an `event.original` field.
+      if: ctx.event?.original != null
+  - json:
+      field: event.original
+      target_field: json
+      tag: parse_json
+      if: ctx.event?.original != null
+
+  # --- Identity, provider, permalink, title ---
+  - rename:
+      field: json.reference
+      tag: rename_reference_to_event_id
+      target_field: event.id
+      ignore_missing: true
+  - set:
+      field: event.provider
+      tag: set_event_provider
+      value: CERT-FR
+  - set:
+      field: event.reference
+      tag: set_event_reference
+      value: 'https://www.cert.cyber.gouv.fr/avis/{{{event.id}}}/'
+      if: ctx.event?.id != null
+      description: The permalink is not part of the source document and is constructed from the reference.
+  - set:
+      field: url.full
+      tag: set_url_full
+      copy_from: event.reference
+      if: ctx.event?.reference != null
+  - uri_parts:
+      field: url.full
+      target_field: url
+      keep_original: false
+      ignore_failure: true
+      tag: parse_url_parts
+      if: ctx.url?.full != null
+  - rename:
+      field: json.title
+      tag: rename_title_to_message
+      target_field: message
+      ignore_missing: true
+
+  # --- Revisions: first = initial publication, max = last update (UTC, day granularity) ---
+  - script:
+      lang: painless
+      tag: compute_revision_bounds
+      description: Computes the first and the last revision dates (ISO strings sort lexicographically).
+      if: ctx.json?.revisions instanceof List && ctx.json.revisions.size() > 0
+      source: |-
+        String first = null;
+        String last = null;
+        for (def r : ctx.json.revisions) {
+          if (r instanceof Map && r.get('revision_date') instanceof String) {
+            String d = r.get('revision_date');
+            if (first == null || d.compareTo(first) < 0) {
+              first = d;
+            }
+            if (last == null || d.compareTo(last) > 0) {
+              last = d;
+            }
+          }
+        }
+        if (first != null) {
+          Map t = new HashMap();
+          t.put('first_revision', first);
+          t.put('last_revision', last);
+          ctx._temp = t;
+        }
+  - date:
+      field: _temp.last_revision
+      target_field: '@timestamp'
+      formats:
+        - yyyy-MM-dd'T'HH:mm:ss.SSSSSS
+        - ISO8601
+      timezone: UTC
+      tag: parse_last_revision_to_timestamp
+      if: ctx._temp?.last_revision != null
+  - date:
+      field: _temp.first_revision
+      target_field: event.start
+      formats:
+        - yyyy-MM-dd'T'HH:mm:ss.SSSSSS
+        - ISO8601
+      timezone: UTC
+      tag: parse_first_revision_to_event_start
+      if: ctx._temp?.first_revision != null
+  - foreach:
+      field: json.revisions
+      tag: foreach_rename_revision_date
+      if: ctx.json?.revisions instanceof List
+      processor:
+        rename:
+          field: _ingest._value.revision_date
+          target_field: _ingest._value.date
+          ignore_missing: true
+          tag: rename_revision_date
+  - foreach:
+      field: json.revisions
+      tag: foreach_parse_revision_date
+      if: ctx.json?.revisions instanceof List
+      processor:
+        date:
+          field: _ingest._value.date
+          target_field: _ingest._value.date
+          formats:
+            - yyyy-MM-dd'T'HH:mm:ss.SSSSSS
+            - ISO8601
+          timezone: UTC
+          tag: parse_revision_date
+          ignore_failure: true
+
+  # --- Vulnerability ---
+  - foreach:
+      field: json.cves
+      tag: foreach_cve_id
+      if: ctx.json?.cves instanceof List
+      processor:
+        append:
+          field: vulnerability.id
+          value: '{{{_ingest._value.name}}}'
+          allow_duplicates: false
+          tag: append_vulnerability_id
+  - foreach:
+      field: json.cves
+      tag: foreach_cve_reference
+      if: ctx.json?.cves instanceof List
+      processor:
+        append:
+          field: vulnerability.reference
+          value: '{{{_ingest._value.url}}}'
+          allow_duplicates: false
+          tag: append_cve_reference
+  - foreach:
+      field: json.vendor_advisories
+      tag: foreach_absolutize_vendor_advisory_url
+      if: ctx.json?.vendor_advisories instanceof List
+      processor:
+        gsub:
+          field: _ingest._value.url
+          pattern: '^/'
+          replacement: 'https://www.cert.cyber.gouv.fr/'
+          ignore_missing: true
+          tag: absolutize_vendor_advisory_url
+  - foreach:
+      field: json.vendor_advisories
+      tag: foreach_vendor_advisory_reference
+      if: ctx.json?.vendor_advisories instanceof List
+      processor:
+        append:
+          field: vulnerability.reference
+          value: '{{{_ingest._value.url}}}'
+          allow_duplicates: false
+          tag: append_vendor_advisory_reference
+  - foreach:
+      field: json.vendor_advisories
+      tag: foreach_parse_vendor_advisory_date
+      if: ctx.json?.vendor_advisories instanceof List
+      processor:
+        date:
+          field: _ingest._value.published_at
+          target_field: _ingest._value.published_at
+          formats:
+            - yyyy-MM-dd
+            - ISO8601
+          timezone: UTC
+          tag: parse_vendor_advisory_date
+          ignore_failure: true
+  - rename:
+      field: json.summary
+      tag: rename_summary_to_vulnerability_description
+      target_field: vulnerability.description
+      ignore_missing: true
+  - html_strip:
+      field: vulnerability.description
+      tag: strip_html_vulnerability_description
+      ignore_missing: true
+  - gsub:
+      field: vulnerability.description
+      tag: unescape_markdown_vulnerability_description
+      pattern: '\\([\[\]()*_#`>~|!.+\-])'
+      replacement: '$1'
+      ignore_missing: true
+      description: Removes markdown backslash escapes such as `\[Mise à jour ...\]`.
+  - trim:
+      field: vulnerability.description
+      tag: trim_vulnerability_description
+      ignore_missing: true
+
+  # --- Custom cert_fr.* fields ---
+  - foreach:
+      field: json.risks
+      tag: foreach_risks
+      if: ctx.json?.risks instanceof List
+      processor:
+        append:
+          field: cert_fr.risks
+          value: '{{{_ingest._value.description}}}'
+          allow_duplicates: false
+          tag: append_risk
+  - script:
+      lang: painless
+      tag: normalize_affected_systems
+      description: >-
+        Lifts the vendor out of the product object, drops the `N/A` null sentinel
+        and flags the advisory as SCADA when any vendor is SCADA.
+      if: ctx.json?.affected_systems instanceof List
+      source: |-
+        List out = new ArrayList();
+        boolean scada = false;
+        for (def s : ctx.json.affected_systems) {
+          if (!(s instanceof Map)) {
+            continue;
+          }
+          Map o = new HashMap();
+          def desc = s.get('description');
+          if (desc instanceof String && !desc.isEmpty() && !'N/A'.equals(desc)) {
+            o.put('description', desc);
+          }
+          def p = s.get('product');
+          if (p instanceof Map) {
+            def pn = p.get('name');
+            if (pn instanceof String && !pn.isEmpty() && !'N/A'.equals(pn)) {
+              Map po = new HashMap();
+              po.put('name', pn);
+              o.put('product', po);
+            }
+            def v = p.get('vendor');
+            if (v instanceof Map) {
+              Map vo = new HashMap();
+              def vn = v.get('name');
+              if (vn instanceof String && !vn.isEmpty() && !'N/A'.equals(vn)) {
+                vo.put('name', vn);
+              }
+              def vs = v.get('scada');
+              if (vs instanceof Boolean) {
+                vo.put('scada', vs);
+                if (vs) {
+                  scada = true;
+                }
+              }
+              if (!vo.isEmpty()) {
+                o.put('vendor', vo);
+              }
+            }
+          }
+          if (!o.isEmpty()) {
+            out.add(o);
+          }
+        }
+        if (ctx.cert_fr == null) {
+          ctx.cert_fr = new HashMap();
+        }
+        if (!out.isEmpty()) {
+          ctx.cert_fr.put('affected_systems', out);
+        }
+        ctx.cert_fr.put('scada', scada);
+  - set:
+      field: cert_fr.scada
+      tag: set_scada_default
+      value: false
+      if: ctx.cert_fr?.scada == null
+  - append:
+      field: tags
+      tag: append_scada_tag
+      value: scada
+      allow_duplicates: false
+      if: ctx.cert_fr?.scada == true
+  - rename:
+      field: json.affected_systems_content
+      tag: rename_affected_systems_content
+      target_field: cert_fr.affected_systems_content
+      ignore_missing: true
+      if: ctx.json?.affected_systems_content instanceof String && ctx.json.affected_systems_content.trim() != ''
+  - rename:
+      field: json.content
+      tag: rename_content
+      target_field: cert_fr.content
+      ignore_missing: true
+      if: ctx.json?.content instanceof String && ctx.json.content.trim() != ''
+  - foreach:
+      field: json.links
+      tag: foreach_absolutize_link_url
+      if: ctx.json?.links instanceof List
+      processor:
+        gsub:
+          field: _ingest._value.url
+          pattern: '^/'
+          replacement: 'https://www.cert.cyber.gouv.fr/'
+          ignore_missing: true
+          tag: absolutize_link_url
+  - rename:
+      field: json.links
+      tag: rename_links
+      target_field: cert_fr.links
+      ignore_missing: true
+      if: ctx.json?.links instanceof List && ctx.json.links.size() > 0
+  - rename:
+      field: json.vendor_advisories
+      tag: rename_vendor_advisories
+      target_field: cert_fr.vendor_advisories
+      ignore_missing: true
+      if: ctx.json?.vendor_advisories instanceof List && ctx.json.vendor_advisories.size() > 0
+  - rename:
+      field: json.revisions
+      tag: rename_revisions
+      target_field: cert_fr.revisions
+      ignore_missing: true
+      if: ctx.json?.revisions instanceof List && ctx.json.revisions.size() > 0
+
+  # --- ECS categorization ---
+  - set:
+      field: event.kind
+      tag: set_event_kind
+      value: event
+  - append:
+      field: event.category
+      tag: append_event_category
+      value: [vulnerability]
+      allow_duplicates: false
+  - append:
+      field: event.type
+      tag: append_event_type
+      value: [info]
+      allow_duplicates: false
+
+  # --- Deterministic document id ---
+  - fingerprint:
+      fields:
+        - event.id
+        - event.original
+      target_field: _id
+      method: SHA-256
+      ignore_missing: true
+      tag: fingerprint_document_id
+      if: ctx.event?.original != null
+      description: >-
+        Sets a deterministic document `_id` from the reference and the raw payload.
+        A re-collected identical document gets the same `_id` and is deduplicated,
+        while a revised document (different content) gets a new `_id` and is indexed.
+
+  # --- Cleanup ---
+  - remove:
+      field:
+        - json
+        - _temp
+      ignore_missing: true
+      tag: remove_temporary_fields
+  - append:
+      field: tags
+      tag: append_preserve_original_event_on_error
+      value: preserve_original_event
+      allow_duplicates: false
+      if: ctx.error?.message != null
+on_failure:
+  - append:
+      field: error.message
+      value: >-
+        Processor '{{{ _ingest.on_failure_processor_type }}}'
+        {{{#_ingest.on_failure_processor_tag}}}with tag '{{{ _ingest.on_failure_processor_tag }}}'
+        {{{/_ingest.on_failure_processor_tag}}}failed with message '{{{ _ingest.on_failure_message }}}'
+  - set:
+      field: event.kind
+      tag: set_pipeline_error_to_event_kind
+      value: pipeline_error
+  - append:
+      field: tags
+      value: preserve_original_event
+      allow_duplicates: false

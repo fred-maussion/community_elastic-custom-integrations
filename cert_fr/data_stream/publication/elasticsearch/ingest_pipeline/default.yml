@@ -1,0 +1,294 @@
+---
+description: Pipeline for processing CERT-FR publications (CTI threat reports and ACT weekly bulletins) from the RSS feeds.
+processors:
+  - set:
+      field: ecs.version
+      tag: set_ecs_version
+      value: '9.3.0'
+  - remove:
+      field:
+        - organization
+        - division
+        - team
+      ignore_missing: true
+      if: ctx.organization instanceof String && ctx.division instanceof String && ctx.team instanceof String
+      tag: remove_agentless_tags
+      description: >-
+        Removes the fields added by Agentless as metadata,
+        as they can collide with ECS fields.
+  - terminate:
+      tag: data_collection_error
+      if: ctx.error?.message != null && ctx.message == null && ctx.event?.original == null
+      description: error message set and no data to process.
+  - rename:
+      field: message
+      tag: rename_message_to_event_original
+      target_field: event.original
+      ignore_missing: true
+      description: Renames the original `message` field to `event.original` to store a copy of the original message. The `event.original` field is not touched if the document already has one; it may happen when Logstash sends the document.
+      if: ctx.event?.original == null
+  - remove:
+      field: message
+      tag: remove_message
+      ignore_missing: true
+      description: The `message` field is no longer required if the document has an `event.original` field.
+      if: ctx.event?.original != null
+  - grok:
+      field: event.original
+      tag: grok_rss_item
+      if: ctx.event?.original != null
+      patterns:
+        - '(?m)^\s*<item>\s*<title>%{DATA:_temp.title}</title>\s*<link>%{DATA:_temp.link}</link>\s*<description>%{DATA:_temp.description}</description>\s*<guid[^>]*>%{DATA:_temp.guid}</guid>\s*<pubDate>%{DATA:_temp.pub_date}</pubDate>\s*</item>\s*$'
+      description: >-
+        The Elasticsearch ingest has no XML processor. The RSS item always has
+        the same five children in the same order, so it is parsed with a single
+        grok pattern anchored on the element names.
+  - script:
+      lang: painless
+      tag: decode_xml_entities
+      if: ctx._temp != null
+      description: Unwraps CDATA sections and decodes the XML character entities of the extracted text values.
+      source: |-
+        for (String k : ['title', 'link', 'description', 'guid', 'pub_date']) {
+          def v = ctx._temp.get(k);
+          if (!(v instanceof String)) {
+            continue;
+          }
+          String s = v.trim();
+          if (s.startsWith('<![CDATA[') && s.endsWith(']]>')) {
+            s = s.substring(9, s.length() - 3);
+          } else {
+            s = s.replace('&lt;', '<').replace('&gt;', '>').replace('&quot;', '"')
+                 .replace('&apos;', "'").replace('&#39;', "'").replace('&#x27;', "'")
+                 .replace('&amp;', '&');
+          }
+          ctx._temp.put(k, s);
+        }
+
+  # --- Identity, provider, permalink ---
+  - dissect:
+      field: _temp.link
+      tag: dissect_link
+      pattern: '%{_temp.scheme}://%{_temp.domain}/%{_temp.link_type}/%{event.id}/'
+      if: ctx._temp?.link != null
+      description: The reference (CERTFR-YYYY-CTI-NNN / CERTFR-YYYY-ACT-NNN) is the last path segment of the link.
+  - rename:
+      field: _temp.link
+      tag: rename_link_to_event_reference
+      target_field: event.reference
+      ignore_missing: true
+  - set:
+      field: event.provider
+      tag: set_event_provider
+      value: CERT-FR
+  - set:
+      field: url.full
+      tag: set_url_full
+      copy_from: event.reference
+      if: ctx.event?.reference != null
+  - uri_parts:
+      field: url.full
+      target_field: url
+      keep_original: false
+      ignore_failure: true
+      tag: parse_url_parts
+      if: ctx.url?.full != null
+
+  # --- Publication type ---
+  - rename:
+      field: feed_type
+      tag: rename_feed_type
+      target_field: cert_fr.type
+      ignore_missing: true
+      if: ctx.feed_type instanceof String && (ctx.feed_type == 'cti' || ctx.feed_type == 'actualite')
+  - remove:
+      field: feed_type
+      tag: remove_feed_type
+      ignore_missing: true
+      description: Removes a raw `feed_type` that was not usable (unknown value).
+  - set:
+      field: cert_fr.type
+      tag: set_type_from_link
+      copy_from: _temp.link_type
+      if: ctx.cert_fr?.type == null && (ctx._temp?.link_type == 'cti' || ctx._temp?.link_type == 'actualite')
+      description: Fallback when the collector did not provide the feed type, derived from the portal path of the link.
+
+  # --- Title ---
+  - rename:
+      field: _temp.title
+      tag: rename_title_to_message
+      target_field: message
+      ignore_missing: true
+  - gsub:
+      field: message
+      tag: strip_title_date_suffix
+      pattern: '\s*\(\d{1,2}(?:er)? \p{L}+ \d{4}\)\s*$'
+      replacement: ''
+      ignore_missing: true
+      description: Removes the French publication date suffix, for example `(20 octobre 2026)`, appended to the title by the portal. Titles without the suffix are left unchanged.
+  - trim:
+      field: message
+      tag: trim_message
+      ignore_missing: true
+
+  # --- Publication date (original, never changes on update) ---
+  - date:
+      field: _temp.pub_date
+      target_field: '@timestamp'
+      formats:
+        - EEE, dd MMM yyyy HH:mm:ss Z
+        - EEE, d MMM yyyy HH:mm:ss Z
+        - RFC_1123_DATE_TIME
+      locale: en
+      timezone: UTC
+      tag: parse_pub_date_to_timestamp
+      if: ctx._temp?.pub_date != null
+  - set:
+      field: event.start
+      tag: set_event_start
+      copy_from: '@timestamp'
+      if: ctx._temp?.pub_date != null && ctx['@timestamp'] != null
+
+  # --- Description and update banner ---
+  - rename:
+      field: _temp.description
+      tag: rename_description
+      target_field: cert_fr.description
+      ignore_missing: true
+  - gsub:
+      field: cert_fr.description
+      tag: unescape_markdown_description
+      pattern: '\\([\[\]()*_#`>~|!.+\-])'
+      replacement: '$1'
+      ignore_missing: true
+      description: Removes markdown backslash escapes such as `\[Mise à jour ...\]`.
+  - trim:
+      field: cert_fr.description
+      tag: trim_description
+      ignore_missing: true
+  - set:
+      field: cert_fr.updated
+      tag: set_updated_true
+      value: true
+      if: ctx.cert_fr?.description instanceof String && ctx.cert_fr.description.startsWith('[Mise à jour du')
+  - set:
+      field: cert_fr.updated
+      tag: set_updated_false
+      value: false
+      if: ctx.cert_fr?.description != null && ctx.cert_fr?.updated == null
+  - grok:
+      field: cert_fr.description
+      tag: grok_update_banner
+      patterns:
+        - '^\[Mise à jour du %{INT:_temp.upd_day}(?:er)? (?<_temp.upd_month>\p{L}+) %{INT:_temp.upd_year}\]\s*%{GREEDYDATA:_temp.upd_rest}$'
+      ignore_failure: true
+      if: ctx.cert_fr?.updated == true
+      description: Splits the update banner from the description. A banner that does not match is left in the description.
+  - script:
+      lang: painless
+      tag: compute_update_date
+      if: ctx._temp?.upd_day != null && ctx._temp?.upd_month != null && ctx._temp?.upd_year != null
+      description: Converts the French date of the update banner to an ISO date. Unknown month names are ignored.
+      params:
+        months:
+          janvier: '01'
+          février: '02'
+          fevrier: '02'
+          mars: '03'
+          avril: '04'
+          mai: '05'
+          juin: '06'
+          juillet: '07'
+          août: '08'
+          aout: '08'
+          septembre: '09'
+          octobre: '10'
+          novembre: '11'
+          décembre: '12'
+          decembre: '12'
+      source: |-
+        String m = params.months.get(ctx._temp.upd_month.toLowerCase());
+        if (m != null) {
+          String d = ctx._temp.upd_day.toString();
+          if (d.length() == 1) {
+            d = '0' + d;
+          }
+          ctx._temp.update_date = ctx._temp.upd_year.toString() + '-' + m + '-' + d;
+        }
+  - date:
+      field: _temp.update_date
+      target_field: cert_fr.update_date
+      formats:
+        - yyyy-MM-dd
+      timezone: UTC
+      tag: parse_update_date
+      if: ctx._temp?.update_date != null
+  - set:
+      field: cert_fr.description
+      tag: set_description_without_banner
+      copy_from: _temp.upd_rest
+      if: ctx._temp?.upd_rest instanceof String && ctx._temp.upd_rest != ''
+  - remove:
+      field: cert_fr.description
+      tag: remove_empty_description
+      ignore_missing: true
+      if: ctx.cert_fr?.description instanceof String && ctx.cert_fr.description == ''
+
+  # --- ECS categorization ---
+  - set:
+      field: event.kind
+      tag: set_event_kind
+      value: event
+  - append:
+      field: event.type
+      tag: append_event_type
+      value: [info]
+      allow_duplicates: false
+  - append:
+      field: event.category
+      tag: append_event_category
+      value: [vulnerability]
+      allow_duplicates: false
+
+  # --- Deterministic document id ---
+  - fingerprint:
+      fields:
+        - event.id
+        - event.original
+      target_field: _id
+      method: SHA-256
+      ignore_missing: true
+      tag: fingerprint_document_id
+      if: ctx.event?.original != null
+      description: >-
+        Sets a deterministic document `_id` from the reference and the raw payload.
+        A re-collected identical document gets the same `_id` and is deduplicated,
+        while a revised document (different content) gets a new `_id` and is indexed.
+
+  # --- Cleanup ---
+  - remove:
+      field:
+        - _temp
+      ignore_missing: true
+      tag: remove_temporary_fields
+  - append:
+      field: tags
+      tag: append_preserve_original_event_on_error
+      value: preserve_original_event
+      allow_duplicates: false
+      if: ctx.error?.message != null
+on_failure:
+  - append:
+      field: error.message
+      value: >-
+        Processor '{{{ _ingest.on_failure_processor_type }}}'
+        {{{#_ingest.on_failure_processor_tag}}}with tag '{{{ _ingest.on_failure_processor_tag }}}'
+        {{{/_ingest.on_failure_processor_tag}}}failed with message '{{{ _ingest.on_failure_message }}}'
+  - set:
+      field: event.kind
+      tag: set_pipeline_error_to_event_kind
+      value: pipeline_error
+  - append:
+      field: tags
+      value: preserve_original_event
+      allow_duplicates: false
