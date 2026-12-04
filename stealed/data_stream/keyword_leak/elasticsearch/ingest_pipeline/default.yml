@@ -1,0 +1,478 @@
+---
+description: Parse Stealed keyword-matched leak rows (one event per credential hash).
+processors:
+  - set:
+      field: ecs.version
+      tag: set_ecs_version
+      value: '9.3.0'
+
+  # CEL input only: Agentless metadata and collector error placeholders
+  - remove:
+      field:
+        - organization
+        - division
+        - team
+      ignore_missing: true
+      if: ctx.organization instanceof String && ctx.division instanceof String && ctx.team instanceof String
+      tag: remove_agentless_tags
+      description: >-
+        Removes the fields added by Agentless as metadata,
+        as they can collide with ECS fields.
+  - terminate:
+      tag: data_collection_error
+      if: ctx.error?.message != null && ctx.message == null && ctx.event?.original == null
+      description: error message set and no data to process.
+
+  # message -> event.original (JSE00001)
+  - rename:
+      field: message
+      tag: rename_message_to_event_original
+      target_field: event.original
+      ignore_missing: true
+      description: >-
+        Renames the original `message` field to `event.original` to store a copy of the
+        original message. The `event.original` field is not touched if the document already
+        has one; it may happen when Logstash sends the document.
+      if: ctx.event?.original == null
+  - remove:
+      field: message
+      tag: remove_message
+      ignore_missing: true
+      description: The `message` field is no longer required if the document has an `event.original` field.
+      if: ctx.event?.original != null
+
+  - json:
+      field: event.original
+      target_field: json
+      tag: parse_json
+      if: ctx.event?.original != null
+
+  - script:
+      lang: painless
+      tag: drop_null_and_empty_values
+      description: >-
+        Removes null values and empty strings from the parsed row so combo-only rows
+        (null machine fields) do not produce null or empty target fields.
+      if: ctx.json instanceof Map
+      source: |-
+        def it = ctx.json.entrySet().iterator();
+        while (it.hasNext()) {
+          def v = it.next().getValue();
+          if (v == null || (v instanceof List && v.isEmpty()) || (v instanceof String && v.isEmpty())) {
+            it.remove();
+          }
+        }
+
+  # Password handling: only a 12-hex fingerprint is ever indexed.
+  - set:
+      field: _tmp.drop_password
+      value: true
+      tag: flag_unsafe_password
+      description: >-
+        Flags rows whose password value is not a 12-hex fingerprint (clear text, other length,
+        non-string) so it is never indexed.
+      if: |
+        def p = ctx.json?.password;
+        if (p == null) {
+          return false;
+        }
+        if (!(p instanceof String) || p.length() != 12) {
+          return true;
+        }
+        for (int i = 0; i < 12; i++) {
+          if (Character.digit(p.charAt(i), 16) < 0) {
+            return true;
+          }
+        }
+        return false;
+  - gsub:
+      field: event.original
+      pattern: '"password"\s*:\s*"(?:[^"\\]|\\.)*"'
+      replacement: '"password":"<redacted>"'
+      tag: redact_password_in_event_original
+      description: >-
+        Defensive redaction of the password value inside the preserved raw event when it is not a
+        fingerprint. This is the only place event.original is modified.
+      if: ctx._tmp?.drop_password == true && ctx.event?.original != null
+  - append:
+      field: tags
+      value: stealed_password_not_indexed
+      allow_duplicates: false
+      tag: tag_password_not_indexed
+      if: ctx._tmp?.drop_password == true
+  - rename:
+      field: json.password
+      target_field: stealed.keyword_leak.password_fingerprint
+      tag: rename_password_fingerprint
+      ignore_missing: true
+      if: ctx._tmp?.drop_password != true
+
+  # Timestamps: date-only or naive ISO datetimes; UTC is assumed.
+  - date:
+      field: json.last_seen
+      target_field: stealed.keyword_leak.last_seen
+      formats:
+        - ISO8601
+        - yyyy-MM-dd
+      timezone: UTC
+      tag: parse_last_seen
+      if: ctx.json?.last_seen != null
+      on_failure:
+        - append:
+            field: error.message
+            tag: on_failure_parse_last_seen_error_message
+            value: 'parse_last_seen: {{{ _ingest.on_failure_message }}}'
+  - date:
+      field: json.first_seen
+      target_field: stealed.keyword_leak.first_seen
+      formats:
+        - ISO8601
+        - yyyy-MM-dd
+      timezone: UTC
+      tag: parse_first_seen
+      if: ctx.json?.first_seen != null
+      on_failure:
+        - append:
+            field: error.message
+            tag: on_failure_parse_first_seen_error_message
+            value: 'parse_first_seen: {{{ _ingest.on_failure_message }}}'
+  - set:
+      field: '@timestamp'
+      copy_from: stealed.keyword_leak.last_seen
+      tag: set_timestamp_from_last_seen
+      if: ctx.stealed?.keyword_leak?.last_seen != null
+  - set:
+      field: '@timestamp'
+      copy_from: stealed.keyword_leak.first_seen
+      tag: set_timestamp_from_first_seen
+      description: Fallback when last_seen is absent.
+      if: ctx['@timestamp'] == null && ctx.stealed?.keyword_leak?.first_seen != null
+  - set:
+      field: '@timestamp'
+      value: '{{{_ingest.timestamp}}}'
+      tag: set_timestamp_from_ingest
+      description: Last resort when the row carries no usable Stealed date.
+      if: ctx['@timestamp'] == null
+
+  # Event identity: the credential hash. Not a file hash, so it is not mapped to related.hash/file.hash.
+  - rename:
+      field: json.hash
+      target_field: event.id
+      tag: rename_hash_to_event_id
+      ignore_missing: true
+  - fingerprint:
+      fields:
+        - event.id
+      target_field: _id
+      method: SHA-256
+      tag: fingerprint_document_id
+      ignore_missing: true
+      description: Keys the document on the credential hash (same decision as the leak data stream).
+
+  # Compromised identity (user.*)
+  - rename:
+      field: json.username
+      target_field: user.email
+      tag: rename_username_to_user_email
+      ignore_missing: true
+      if: ctx.json?.username instanceof String && ctx.json.username.contains('@')
+  - rename:
+      field: json.username
+      target_field: user.name
+      tag: rename_username_to_user_name
+      ignore_missing: true
+      if: ctx.json?.username != null
+  - rename:
+      field: json.email_domain
+      target_field: stealed.keyword_leak.email_domain
+      tag: rename_email_domain
+      ignore_missing: true
+  - rename:
+      field: json.local_part
+      target_field: stealed.keyword_leak.local_part
+      tag: rename_local_part
+      ignore_missing: true
+  # Leaked URL / host
+  - rename:
+      field: json.host
+      target_field: url.original
+      tag: rename_host_to_url_original
+      ignore_missing: true
+  - rename:
+      field: json.domain
+      target_field: url.domain
+      tag: rename_domain_to_url_domain
+      ignore_missing: true
+  - rename:
+      field: json.root_domain
+      target_field: url.registered_domain
+      tag: rename_root_domain_to_url_registered_domain
+      ignore_missing: true
+  # Victim machine (host.*)
+  - set:
+      field: host.hostname
+      copy_from: json.computer_name
+      tag: set_host_hostname
+      if: ctx.json?.computer_name != null
+  - rename:
+      field: json.computer_name
+      target_field: host.name
+      tag: rename_computer_name_to_host_name
+      ignore_missing: true
+  - rename:
+      field: json.hardware_id
+      target_field: host.id
+      tag: rename_hardware_id_to_host_id
+      ignore_missing: true
+  - set:
+      field: host.id
+      copy_from: json.machine_id
+      tag: set_host_id_from_machine_id
+      description: hardware_id is preferred; fall back to machine_id when it is absent.
+      if: ctx.host?.id == null && ctx.json?.machine_id != null
+  - rename:
+      field: json.machine_id
+      target_field: stealed.keyword_leak.machine_id
+      tag: rename_machine_id
+      ignore_missing: true
+  - rename:
+      field: json.machine_user
+      target_field: stealed.keyword_leak.machine_user
+      tag: rename_machine_user
+      ignore_missing: true
+  - rename:
+      field: json.country
+      target_field: host.geo.country_iso_code
+      tag: rename_country_to_host_geo_country_iso_code
+      ignore_missing: true
+  - append:
+      field: host.ip
+      value: '{{{json.ip_address}}}'
+      allow_duplicates: false
+      tag: append_ip_address_to_host_ip
+      if: ctx.json?.ip_address != null
+  - convert:
+      field: host.ip
+      type: ip
+      ignore_missing: true
+      tag: convert_host_ip
+      on_failure:
+        - remove:
+            field: host.ip
+            ignore_missing: true
+            tag: remove_invalid_host_ip
+        - append:
+            field: error.message
+            tag: on_failure_convert_host_ip_error_message
+            value: 'convert_host_ip: {{{ _ingest.on_failure_message }}}'
+  # Stealer family
+  - rename:
+      field: json.stealer_name
+      target_field: threat.software.name
+      tag: rename_stealer_name_to_threat_software_name
+      ignore_missing: true
+  - set:
+      field: threat.software.type
+      value: Malware
+      tag: set_threat_software_type
+      if: ctx.threat?.software?.name != null
+  # Custom stealed.keyword_leak.* fields
+  - rename:
+      field: json.password_masked
+      target_field: stealed.keyword_leak.password.masked
+      tag: rename_password_masked
+      ignore_missing: true
+  - rename:
+      field: json.type
+      target_field: stealed.keyword_leak.type
+      tag: rename_type
+      ignore_missing: true
+  - rename:
+      field: json.protocol
+      target_field: stealed.keyword_leak.protocol
+      tag: rename_protocol
+      ignore_missing: true
+  - rename:
+      field: json.software
+      target_field: stealed.keyword_leak.software
+      tag: rename_software
+      ignore_missing: true
+  - rename:
+      field: json.source_count
+      target_field: stealed.keyword_leak.source_count
+      tag: rename_source_count
+      ignore_missing: true
+  - rename:
+      field: json.matched_keyword
+      target_field: stealed.keyword_leak.matched_keyword
+      tag: rename_matched_keyword
+      ignore_missing: true
+  # ECS categorization (a single mapping, so no lookup table is needed)
+  - set:
+      field: event.kind
+      value: event
+      tag: set_event_kind
+  - set:
+      field: event.category
+      value:
+        - threat
+      tag: set_event_category
+  - set:
+      field: event.type
+      value:
+        - indicator
+      tag: set_event_type
+
+  # related.*
+  - append:
+      field: related.user
+      value: '{{{user.email}}}'
+      allow_duplicates: false
+      tag: append_user_email_to_related_user
+      if: ctx.user?.email != null
+  - append:
+      field: related.user
+      value: '{{{user.name}}}'
+      allow_duplicates: false
+      tag: append_user_name_to_related_user
+      if: ctx.user?.name != null
+  - append:
+      field: related.user
+      value: '{{{stealed.keyword_leak.local_part}}}'
+      allow_duplicates: false
+      tag: append_local_part_to_related_user
+      if: ctx.stealed?.keyword_leak?.local_part != null
+  - append:
+      field: related.user
+      value: '{{{stealed.keyword_leak.machine_user}}}'
+      allow_duplicates: false
+      tag: append_machine_user_to_related_user
+      if: ctx.stealed?.keyword_leak?.machine_user != null
+  - append:
+      field: related.hosts
+      value: '{{{host.name}}}'
+      allow_duplicates: false
+      tag: append_host_name_to_related_hosts
+      if: ctx.host?.name != null
+  - append:
+      field: related.hosts
+      value: '{{{url.domain}}}'
+      allow_duplicates: false
+      tag: append_url_domain_to_related_hosts
+      if: ctx.url?.domain != null
+  - foreach:
+      field: host.ip
+      tag: foreach_host_ip_to_related_ip
+      if: ctx.host?.ip instanceof List
+      processor:
+        append:
+          field: related.ip
+          value: '{{{_ingest._value}}}'
+          allow_duplicates: false
+          tag: append_host_ip_to_related_ip
+
+  # Cleanup
+  - remove:
+      field:
+        - json
+        - _tmp
+      ignore_missing: true
+      tag: remove_temporary_fields
+
+  - append:
+      field: tags
+      value: preserve_original_event
+      allow_duplicates: false
+      tag: append_preserve_original_event
+      if: ctx.error?.message != null
+
+on_failure:
+  # Security first: whatever failed and wherever, no raw password may survive in the indexed document.
+  # These run before the error reporting; they have ignore_failure so they never alter the failure metadata.
+  - gsub:
+      field: event.original
+      pattern: '"password"\s*:\s*"(?:[^"\\]|\\.)*"'
+      replacement: '"password":"<redacted>"'
+      ignore_missing: true
+      ignore_failure: true
+      tag: on_failure_redact_password_in_event_original
+      description: >-
+        Failure path: redacts every password value (fingerprints included, unconditionally) in the preserved
+        raw event, because the failure may have happened before the regular redaction step.
+  - remove:
+      field:
+        - json
+        - _tmp
+      ignore_missing: true
+      ignore_failure: true
+      tag: on_failure_remove_temporary_fields
+      description: >-
+        Failure path, drops the parsed row (which may hold the raw password) and the temporary flags.
+  - append:
+      field: error.message
+      tag: append_pipeline_error_message
+      value: >-
+        Processor '{{{ _ingest.on_failure_processor_type }}}'
+        {{{#_ingest.on_failure_processor_tag}}}with tag '{{{ _ingest.on_failure_processor_tag }}}'
+        {{{/_ingest.on_failure_processor_tag}}}failed with message '{{{ _ingest.on_failure_message }}}'
+  # Scrub error.message right after it is built. Parser errors (json: Jackson) quote the raw source and other
+  # processors may quote values, so quoted-source snippets and password values are removed from every element.
+  # error.message is a string when only this append wrote it, an array when a processor-level on_failure
+  # appended before; gsub cannot run on arrays, hence the foreach variants.
+  - gsub:
+      field: error.message
+      pattern: '(?s)\[Source: .*'
+      replacement: '[Source: <redacted>]'
+      ignore_missing: true
+      ignore_failure: true
+      if: ctx.error?.message instanceof String
+      tag: on_failure_scrub_source_in_error_message
+      description: >-
+        Failure path: removes the quoted source snippet from the error message (Jackson quotes the raw input).
+        Greedy to the end of the element on purpose, the snippet itself may contain a closing bracket.
+  - gsub:
+      field: error.message
+      pattern: '"password"\s*:\s*"(?:[^"\\]|\\.)*"'
+      replacement: '"password":"<redacted>"'
+      ignore_missing: true
+      ignore_failure: true
+      if: ctx.error?.message instanceof String
+      tag: on_failure_scrub_password_in_error_message
+      description: Failure path, redacts any password value quoted in the error message.
+  - foreach:
+      field: error.message
+      ignore_missing: true
+      ignore_failure: true
+      if: ctx.error?.message instanceof List
+      tag: on_failure_scrub_source_in_error_message_list
+      description: Same as the string variant, for error.message arrays.
+      processor:
+        gsub:
+          field: _ingest._value
+          pattern: '(?s)\[Source: .*'
+          replacement: '[Source: <redacted>]'
+          ignore_failure: true
+          tag: on_failure_scrub_source_in_error_message_item
+  - foreach:
+      field: error.message
+      ignore_missing: true
+      ignore_failure: true
+      if: ctx.error?.message instanceof List
+      tag: on_failure_scrub_password_in_error_message_list
+      description: Same as the string variant, for error.message arrays.
+      processor:
+        gsub:
+          field: _ingest._value
+          pattern: '"password"\s*:\s*"(?:[^"\\]|\\.)*"'
+          replacement: '"password":"<redacted>"'
+          ignore_failure: true
+          tag: on_failure_scrub_password_in_error_message_item
+  - set:
+      field: event.kind
+      tag: set_pipeline_error_to_event_kind
+      value: pipeline_error
+  - append:
+      field: tags
+      value: preserve_original_event
+      allow_duplicates: false
+      tag: append_preserve_original_event_on_failure

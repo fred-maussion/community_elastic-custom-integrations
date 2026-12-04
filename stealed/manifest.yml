@@ -1,0 +1,74 @@
+format_version: "3.4.2"
+name: stealed
+title: "Stealed"
+version: 0.1.0
+source:
+  license: "Apache-2.0"
+description: "Collect compromised credential leaks, keyword matches and infostealer-compromised machines from the Stealed REST API."
+type: integration
+categories:
+  - security
+  - threat_intel
+conditions:
+  kibana:
+    version: "^9.4.0"
+  elastic:
+    subscription: "basic"
+    capabilities:
+      - security
+screenshots:
+  - src: /img/stealed-exposure-overview.png
+    title: "Exposure overview: key metrics, leaks over time, and exposure by audience and domain"
+    size: 2128x1011
+    type: image/png
+  - src: /img/stealed-exposure-overview-breakdowns.png
+    title: "Exposure overview: leaks by stealer family, infected-machine country and software, and latest internal exposures"
+    size: 2128x1081
+    type: image/png
+  - src: /img/stealed-compromised-machines.png
+    title: "Compromised machines: current inventory, newly collected machines, and breakdown by stealer family and country"
+    size: 2128x1060
+    type: image/png
+  - src: /img/stealed-compromised-machines-exposure.png
+    title: "Compromised machines: scope, domain-joined and identity breakdowns, and internal machines with stolen credentials and cookies"
+    size: 2130x919
+    type: image/png
+  - src: /img/stealed-soc-triage.png
+    title: "SOC triage: open items by priority, new internal exposures per day, and internal machines with live session cookies"
+    size: 2124x1037
+    type: image/png
+  - src: /img/stealed-soc-triage-worklists.png
+    title: "SOC triage: new internal exposures and credentials stolen by an infostealer"
+    size: 2132x921
+    type: image/png
+icons:
+  - src: /img/stealed.svg
+    title: Stealed logo
+    size: 206x267
+    type: image/svg+xml
+policy_templates:
+  - name: stealed
+    title: Stealed
+    description: Collect credential leak and compromised machine data from Stealed
+    inputs:
+      - type: cel
+        title: Collect Stealed data via API
+        description: Collecting leaks, keyword leaks and compromised machines using the Stealed REST API (API key).
+        vars:
+          - name: url
+            type: url
+            title: Stealed API URL
+            description: Base URL of the Stealed API.
+            default: https://api.stealed.io
+            show_user: true
+            required: true
+          - name: api_key
+            type: password
+            title: API Key
+            description: Organization API key sent in the `X-Api-Key` header. Create it in Stealed under Organization Settings → API Keys. The key needs the `leaks:read` scope for all data streams. The `leaks:secrets` scope is only needed if you enable the optional clear-text password retrieval of the Credential Leaks data stream.
+            show_user: true
+            required: true
+            secret: true
+owner:
+  github: fred-maussion/community_elastic-custom-integrations
+  type: community

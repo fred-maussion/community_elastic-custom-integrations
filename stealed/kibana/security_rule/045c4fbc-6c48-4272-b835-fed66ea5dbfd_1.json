@@ -1,0 +1,108 @@
+{
+    "attributes": {
+        "author": [
+            "Community"
+        ],
+        "description": "Detects a successful sign-in for an account that Stealed reports as leaked in an infostealer log or combolist (internal scope). It compares successful authentications with the leaked account emails, matching on `user.email` or on a user name that holds the email. A leaked account that signs in may already be in use by an attacker.",
+        "false_positives": [
+            "The legitimate user signing in after resetting the password, old combolist entries for accounts that were already rotated, and service accounts that are exposed by design. Compare the sign-in time with stealed.leak.first_seen and check the sign-in source."
+        ],
+        "from": "now-2h",
+        "index": [
+            "logs-okta.system-*",
+            "logs-azure.signinlogs-*",
+            "logs-google_workspace.login-*",
+            "logs-o365.audit-*",
+            "logs-aws.cloudtrail-*",
+            "logs-system.auth-*"
+        ],
+        "interval": "1h",
+        "language": "kuery",
+        "license": "Apache-2.0",
+        "name": "Stealed: Successful Sign-In for an Account With Leaked Credentials",
+        "note": "## Triage and analysis\n\n> **Disclaimer**:\n> This investigation guide was created using generative AI technology and has been reviewed to improve its accuracy and relevance. While every effort has been made to ensure its quality, we recommend validating the content and adapting it to suit your specific environment and operational needs.\n\n### Investigating Successful Sign-In for an Account With Leaked Credentials\n\nStealed reports credentials stolen by infostealer malware and published in combolists and underground dumps. A leaked credential is only a risk until someone uses it. The detection rule is an indicator match rule: it compares successful authentications in your identity logs with the internal-scope credentials that Stealed reports as leaked, matching on the account email (`user.email`) or on a user name that holds the email (`user.name`). A match means a leaked account was used to sign in. The rule cannot tell whether the sign-in happened before or after the leak, so the leak dates have to be checked during triage. It alerts once per account for 24 hours.\n\n### Possible investigation steps\n\n- Review the alert details to identify the account (`user.email` or `user.name`), the identity source and the sign-in details (`source.ip`, `source.geo.country_iso_code`, `user_agent.original`, `event.action`).\n- Open the matched Stealed indicator in the enrichment details of the alert (`threat.enrichments`) and check the leak type (`stealed.leak.types`), when it was first seen (`stealed.leak.first_seen`), the audience (`stealed.leak.audience`) and `stealed.leak.has_machine`.\n- Compare the sign-in time with `stealed.leak.first_seen`. A sign-in after the leak date is the dangerous case. A sign-in long before the leak date is usually the legitimate user.\n- Check whether the sign-in source is expected: the user's usual IP addresses, countries and devices. Look for impossible travel, new devices, hosting-provider IPs and anonymizing services.\n- Review what the session did after sign-in: new MFA registrations, mailbox rules, OAuth consents, password or recovery changes and access to sensitive applications.\n- If `stealed.leak.has_machine` is true, the credential came from an infostealer log: review the user's machine and the `Compromised machines` data for the same user.\n- Correlate with other alerts for the same account, including the Stealed exposure alerts and sign-in anomaly rules from your identity integrations.\n\n### False positive analysis\n\n- The user may have rotated the password after the leak and be the one signing in. Compare the last password change with `stealed.leak.first_seen` and check whether MFA was satisfied.\n- Old credentials from combolists often belong to active accounts that were already reset. Prioritize alerts where the leak is recent and the sign-in source is unfamiliar.\n- Users who sign in every day will alert as soon as their account is exposed, since the rule only needs one matching sign-in. The 24-hour suppression limits repeats per account.\n- Service accounts and shared mailboxes can be exposed and used by automation. Create exceptions for known automation accounts after review.\n- Identity sources differ in how they fill `user.email` and `user.name`. If your source uses another field, the rule's index patterns and mapping need adapting, otherwise it will miss matches.\n\n### Response and remediation\n\n- Reset the password and revoke active sessions and refresh tokens for the account straight away when the sign-in source is not clearly the user.\n- Re-register MFA for the account, remove unknown MFA methods and review recent changes to recovery options.\n- Review mailbox rules, forwarding, OAuth application grants and API tokens created since the leak date, and remove anything unfamiliar.\n- If the credential came from an infostealer log, isolate and reimage the user's machine and rotate every credential stored on it.\n- Escalate to incident response when there is evidence of post-sign-in activity such as data access or configuration changes.\n- Record the account, the sign-in details, the leak dates and the actions taken in a case.",
+        "query": "event.category:authentication and event.outcome:success",
+        "references": [
+            "https://docs.stealed.io/api"
+        ],
+        "related_integrations": [
+            {
+                "package": "stealed",
+                "version": "^0.1.0"
+            }
+        ],
+        "required_fields": [],
+        "risk_score": 73,
+        "rule_id": "045c4fbc-6c48-4272-b835-fed66ea5dbfd",
+        "setup": "This rule correlates your own logs with data from the Stealed integration. Install and configure the Stealed integration and the integration that collects the logs named in the rule's index patterns, and edit the index patterns to match the sources you actually have. The rule uses `event.ingested` as its timestamp override because `@timestamp` of the Stealed data holds Stealed's own last-seen time (or, for machines, the daily snapshot time).",
+        "severity": "high",
+        "tags": [
+            "Data Source: Stealed",
+            "Use Case: Threat Detection",
+            "Domain: Identity",
+            "Tactic: Initial Access",
+            "Resources: Investigation Guide"
+        ],
+        "threat": [
+            {
+                "framework": "MITRE ATT&CK",
+                "tactic": {
+                    "id": "TA0001",
+                    "name": "Initial Access",
+                    "reference": "https://attack.mitre.org/tactics/TA0001/"
+                },
+                "technique": [
+                    {
+                        "id": "T1078",
+                        "name": "Valid Accounts",
+                        "reference": "https://attack.mitre.org/techniques/T1078/"
+                    }
+                ]
+            }
+        ],
+        "timestamp_override": "event.ingested",
+        "timestamp_override_fallback_disabled": false,
+        "type": "threat_match",
+        "version": 1,
+        "alert_suppression": {
+            "group_by": [
+                "user.name",
+                "user.email"
+            ],
+            "duration": {
+                "value": 24,
+                "unit": "h"
+            },
+            "missing_fields_strategy": "suppress"
+        },
+        "max_signals": 100,
+        "threat_index": [
+            "logs-stealed.leak-*"
+        ],
+        "threat_query": "event.dataset:\"stealed.leak\" and stealed.leak.scope:(internal or both)",
+        "threat_mapping": [
+            {
+                "entries": [
+                    {
+                        "field": "user.email",
+                        "type": "mapping",
+                        "value": "user.email"
+                    }
+                ]
+            },
+            {
+                "entries": [
+                    {
+                        "field": "user.name",
+                        "type": "mapping",
+                        "value": "user.email"
+                    }
+                ]
+            }
+        ],
+        "threat_language": "kuery",
+        "threat_indicator_path": "threat.indicator"
+    },
+    "id": "045c4fbc-6c48-4272-b835-fed66ea5dbfd_1",
+    "type": "security-rule"
+}

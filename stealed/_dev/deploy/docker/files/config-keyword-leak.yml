@@ -1,0 +1,117 @@
+rules:
+  # Guard (must stay first): unmask is opt-in. Any request carrying an unmask query parameter (any value) is rejected,
+  # so a regression that sends it by default fails this stream's system test. The unmask mock (config-leak-unmask.yml) covers the opt-in path.
+  - path: /leaks/keyword/search
+    methods: [GET]
+    query_params:
+      unmask: "{unmask:.*}"
+    responses:
+      - status_code: 400
+        headers:
+          Content-Type:
+            - "application/problem+json"
+        body: '{"type":"about:blank","title":"Bad Request","status":400,"detail":"unmask must not be sent unless enabled","instance":"/leaks/keyword/search"}'
+  # Round 2 (cursor resume): bookmark 2025-02-10 (newest last_seen of round 1) minus 1 day overlap = 2025-02-09. One new row, terminal.
+  - path: /leaks/keyword/search
+    methods: [GET]
+    query_params:
+      sort_by: "last_seen"
+      page_size: "{page_size:.*}"
+      page: "1"
+      start_date: "2025-02-09"
+      end_date: "{end_date:.*}"
+    request_headers:
+      X-Api-Key:
+        - "xxxx"
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - "application/json"
+        body: '{"data":[{"username":"frank.miller@example.com","password":"1a4587a4cd35","password_masked":true,"type":"Stealer","first_seen":"2025-02-11","last_seen":"2025-02-12","host":"app.brand-portal.example.com","domain":"app.brand-portal.example.com","local_part":"frank.miller","protocol":"https","email_domain":"example.com","root_domain":"brand-portal.example.com","country":"GB","software":"chrome, profile: 0","stealer_name":"Lumma","hash":"00000abc00000000000000000000b99a","machine_id":"MACH-F0006","computer_name":"DESKTOP-F0006","hardware_id":"hwid-F0006","machine_user":"user01","ip_address":"203.0.113.66","source_count":1,"matched_keyword":"example-brand"}],"total":1,"page":1,"page_size":2,"total_pages":1}'
+  # Round 3+: bookmark 2025-02-12 minus 1 day = 2025-02-11. Empty window (total_pages 0).
+  - path: /leaks/keyword/search
+    methods: [GET]
+    query_params:
+      sort_by: "last_seen"
+      page_size: "{page_size:.*}"
+      page: "1"
+      start_date: "2025-02-11"
+      end_date: "{end_date:.*}"
+    request_headers:
+      X-Api-Key:
+        - "xxxx"
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - "application/json"
+        body: '{"data":[],"total":0,"page":1,"page_size":2,"total_pages":0}'
+  # Round 1 page 2 (any window): more pages
+  - path: /leaks/keyword/search
+    methods: [GET]
+    query_params:
+      sort_by: "last_seen"
+      page_size: "{page_size:.*}"
+      page: "2"
+      start_date: "{start_date:.*}"
+      end_date: "{end_date:.*}"
+    request_headers:
+      X-Api-Key:
+        - "xxxx"
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - "application/json"
+        body: '{"data":[{"username":"carol.white@example.com","password":"8c1fb85803dc","password_masked":true,"type":"Combo","first_seen":"2025-01-15","last_seen":"2025-02-05","host":"www.example-brand-fans.example.org","domain":"www.example-brand-fans.example.org","local_part":"carol.white","protocol":"https","email_domain":"example.com","root_domain":"example.org","country":null,"software":null,"stealer_name":null,"hash":"00000abc000000000000000000005ccd","machine_id":null,"computer_name":null,"hardware_id":null,"machine_user":null,"ip_address":null,"source_count":2,"matched_keyword":"example-brand"},{"username":"dave.brown","password":"c3d2e1f0a9b8","password_masked":true,"type":"Combo","first_seen":"2025-01-12","last_seen":"2025-02-03","host":"forum.example-brand.example.org","domain":"forum.example-brand.example.org","local_part":"dave.brown","protocol":"https","email_domain":null,"root_domain":"example.org","country":null,"software":null,"stealer_name":null,"hash":"00000abc000000000000000000007bbc","machine_id":null,"computer_name":null,"hardware_id":null,"machine_user":null,"ip_address":null,"source_count":1,"matched_keyword":"example-brand"}],"total":5,"page":2,"page_size":2,"total_pages":3}'
+  # Round 1 page 3 (any window): terminal page (page >= total_pages)
+  - path: /leaks/keyword/search
+    methods: [GET]
+    query_params:
+      sort_by: "last_seen"
+      page_size: "{page_size:.*}"
+      page: "3"
+      start_date: "{start_date:.*}"
+      end_date: "{end_date:.*}"
+    request_headers:
+      X-Api-Key:
+        - "xxxx"
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - "application/json"
+        body: '{"data":[{"username":"erin.davis@example.com","password":"410ccf6a83ad","password_masked":true,"type":"Stealer","first_seen":"2025-01-05","last_seen":"2025-01-30","host":"id.brand-store.example.net","domain":"id.brand-store.example.net","local_part":"erin.davis","protocol":"https","email_domain":"example.com","root_domain":"brand-store.example.net","country":"US","software":"edge, profile: 1","stealer_name":"Vidar","hash":"00000abc000000000000000000009aab","machine_id":"MACH-E0005","computer_name":"DESKTOP-E0005","hardware_id":"hwid-E0005","machine_user":"user01","ip_address":"198.51.100.55","source_count":4,"matched_keyword":"example-brand"}],"total":5,"page":3,"page_size":2,"total_pages":3}'
+  # Round 1 page 1 (initial window = now - initial_interval; rows sorted by last_seen desc, newest first). First match returns rows 1-2 (3 pages). Any later match means the bookmark regressed and returns 3 extra guard rows so hit_count overshoots.
+  - path: /leaks/keyword/search
+    methods: [GET]
+    query_params:
+      sort_by: "last_seen"
+      page_size: "{page_size:.*}"
+      page: "1"
+      start_date: "{start_date:.*}"
+      end_date: "{end_date:.*}"
+    request_headers:
+      X-Api-Key:
+        - "xxxx"
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - "application/json"
+        body: '{"data":[{"username":"alice.johnson@example.com","password":"858c06cf9c50","password_masked":true,"type":"Stealer","first_seen":"2025-01-20","last_seen":"2025-02-10","host":"login.brand-portal.example.com","domain":"login.brand-portal.example.com","local_part":"alice.johnson","protocol":"https","email_domain":"example.com","root_domain":"brand-portal.example.com","country":"FR","software":"chrome, profile: 0","stealer_name":"RedLine","hash":"00000abc000000000000000000001eef","machine_id":"MACH-A0001","computer_name":"DESKTOP-A0001","hardware_id":"hwid-A0001","machine_user":"user01","ip_address":"198.51.100.11","source_count":3,"matched_keyword":"example-brand"},{"username":"bob.smith@example.net","password":"2f94c1d07ab3","password_masked":true,"type":"Stealer","first_seen":"2025-01-18","last_seen":"2025-02-08","host":"shop.example-brand.example.org","domain":"shop.example-brand.example.org","local_part":"bob.smith","protocol":"https","email_domain":"example.net","root_domain":"example.org","country":"DE","software":"firefox","stealer_name":"Raccoon","hash":"00000abc000000000000000000003dde","machine_id":"MACH-B0002","computer_name":"DESKTOP-B0002","hardware_id":"hwid-B0002","machine_user":"user01","ip_address":"203.0.113.21","source_count":1,"matched_keyword":"example-brand"}],"total":5,"page":1,"page_size":2,"total_pages":3}'
+      - status_code: 200
+        headers:
+          Content-Type:
+            - "application/json"
+        body: '{"data":[{"username":"regression.guard0@example.com","password":"86e7dfd76017","password_masked":true,"type":"Combo","first_seen":"2025-01-01","last_seen":"2025-01-02","host":"guard.example-brand.example.org","domain":"guard.example-brand.example.org","local_part":"regression.guard0","protocol":"https","email_domain":"example.com","root_domain":"example.org","country":null,"software":null,"stealer_name":null,"hash":"00000abc0000000000000000000c155c","machine_id":null,"computer_name":null,"hardware_id":null,"machine_user":null,"ip_address":null,"source_count":1,"matched_keyword":"example-brand"},{"username":"regression.guard1@example.com","password":"86e7dfd76017","password_masked":true,"type":"Combo","first_seen":"2025-01-01","last_seen":"2025-01-02","host":"guard.example-brand.example.org","domain":"guard.example-brand.example.org","local_part":"regression.guard1","protocol":"https","email_domain":"example.com","root_domain":"example.org","country":null,"software":null,"stealer_name":null,"hash":"00000abc0000000000000000000c344b","machine_id":null,"computer_name":null,"hardware_id":null,"machine_user":null,"ip_address":null,"source_count":1,"matched_keyword":"example-brand"},{"username":"regression.guard2@example.com","password":"86e7dfd76017","password_masked":true,"type":"Combo","first_seen":"2025-01-01","last_seen":"2025-01-02","host":"guard.example-brand.example.org","domain":"guard.example-brand.example.org","local_part":"regression.guard2","protocol":"https","email_domain":"example.com","root_domain":"example.org","country":null,"software":null,"stealer_name":null,"hash":"00000abc0000000000000000000c533a","machine_id":null,"computer_name":null,"hardware_id":null,"machine_user":null,"ip_address":null,"source_count":1,"matched_keyword":"example-brand"}],"total":3,"page":1,"page_size":2,"total_pages":2}'
+  # Any other /leaks/keyword/search request (missing/invalid key or unexpected params)
+  - path: /leaks/keyword/search
+    methods: [GET]
+    responses:
+      - status_code: 401
+        headers:
+          Content-Type:
+            - "application/problem+json"
+        body: '{"type":"about:blank","title":"Unauthorized","status":401,"detail":"Invalid or missing API key","instance":"/leaks/keyword/search"}'

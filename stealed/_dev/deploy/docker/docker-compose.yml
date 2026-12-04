@@ -1,0 +1,53 @@
+services:
+  stealed_leak:
+    image: docker.elastic.co/observability/stream:v0.22.0
+    hostname: stealed_leak
+    ports:
+      - 8090
+    volumes:
+      - ./files:/files:ro
+    environment:
+      PORT: '8090'
+    command:
+      - http-server
+      - --addr=:8090
+      - --config=/files/config-leak.yml
+  stealed_keyword_leak:
+    image: docker.elastic.co/observability/stream:v0.22.0
+    hostname: stealed_keyword_leak
+    ports:
+      - 8091
+    volumes:
+      - ./files:/files:ro
+    environment:
+      PORT: '8091'
+    command:
+      - http-server
+      - --addr=:8091
+      - --config=/files/config-keyword-leak.yml
+  stealed_machine:
+    image: docker.elastic.co/observability/stream:v0.22.0
+    hostname: stealed_machine
+    ports:
+      - 8092
+    volumes:
+      - ./files:/files:ro
+    environment:
+      PORT: '8092'
+    command:
+      - http-server
+      - --addr=:8092
+      - --config=/files/config-machine.yml
+  stealed_leak_unmask:
+    image: docker.elastic.co/observability/stream:v0.22.0
+    hostname: stealed_leak_unmask
+    ports:
+      - 8093
+    volumes:
+      - ./files:/files:ro
+    environment:
+      PORT: '8093'
+    command:
+      - http-server
+      - --addr=:8093
+      - --config=/files/config-leak-unmask.yml

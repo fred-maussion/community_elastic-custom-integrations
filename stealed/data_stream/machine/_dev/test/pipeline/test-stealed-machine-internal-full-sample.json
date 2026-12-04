@@ -1,0 +1,7 @@
+{
+    "events": [
+        {
+            "message": "{\"machine_hash\":\"a1b2c3d4e5f60718293a4b5c6d7e8f90\",\"origin_hash\":\"0f1e2d3c4b5a69788796a5b4c3d2e1f0\",\"computer_name\":\"WORKSTATION-01\",\"machine_user\":\"user01\",\"hwid\":\"hwid-0000-0001\",\"stealer_family\":\"lumma\",\"country\":\"FR\",\"city\":\"Paris\",\"scope\":\"internal\",\"domain_joined\":true,\"first_collected\":\"2026-10-20\",\"last_collected\":\"2026-10-27\",\"log_date\":\"2026-10-18\",\"captures\":[{\"captured_on\":\"2026-10-10\",\"stealer_family\":\"redline\"},{\"captured_on\":\"2026-10-18\",\"stealer_family\":\"lumma\"}],\"last_captured_on\":\"2026-10-18\",\"logs\":2,\"credentials_total\":101,\"credentials_on_domains\":4,\"credentials_internal\":4,\"credentials_external\":97,\"cookies\":2001,\"has_live_cookies\":true,\"software\":81,\"processes\":61,\"has_stealer_path\":true,\"physical_identity\":\"hw\",\"sources\":[{\"channel\":\"example_channel\",\"channels\":[\"example_channel\",\"example_backup\"],\"file_name\":\"logs-2026-10-18.zip\",\"origin\":\"telegram\"}]}"
+        }
+    ]
+}

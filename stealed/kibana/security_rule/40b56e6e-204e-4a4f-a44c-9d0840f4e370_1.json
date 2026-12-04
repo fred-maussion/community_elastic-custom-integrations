@@ -1,0 +1,78 @@
+{
+    "attributes": {
+        "author": [
+            "Community"
+        ],
+        "description": "Detects a burst of newly collected leaked credentials for the same email domain. A large number of distinct credentials for one domain in 24 hours often means a fresh infostealer campaign, a combolist or a breach affecting that domain.",
+        "false_positives": [
+            "The 25-credential default can be too low for very large organizations or after the first import of historical data. Tune the threshold to your normal volume."
+        ],
+        "from": "now-24h",
+        "index": [
+            "logs-stealed.leak-*"
+        ],
+        "interval": "1h",
+        "language": "kuery",
+        "license": "Apache-2.0",
+        "name": "Stealed: Credential Dump Spike",
+        "note": "## Triage and analysis\n\n> **Disclaimer**:\n> This investigation guide was created using generative AI technology and has been reviewed to improve its accuracy and relevance. While every effort has been made to ensure its quality, we recommend validating the content and adapting it to suit your specific environment and operational needs.\n\n### Investigating Credential Dump Spike\n\nStealed reports each leaked credential as one event. A sudden burst of distinct credentials for the same email domain often points to a fresh infostealer campaign, a newly published combolist or a breach of a service used by that domain's users. The detection rule is a threshold rule: it groups events by `user.domain` and alerts when at least 25 distinct credentials (`event.id`) are collected in 24 hours.\n\n### Possible investigation steps\n\n- Review the alert details to identify the affected domain (`user.domain`) and whether it is your own domain or a partner's.\n- Open the leaks for that domain and review the leak types (`stealed.leak.types`), the audience categories (`stealed.leak.audience`) and the services involved (`url.registered_domain`).\n- Check the first-seen dates (`stealed.leak.first_seen`) to see whether the credentials are new or an old collection that Stealed just ingested.\n- Look at `stealed.leak.sources` and `stealed.leak.occurrences` to see whether the credentials are widely circulated.\n- For `Stealer` rows, check the stealer family (`threat.software.name`) and countries (`host.geo.country_iso_code`) to determine whether one campaign explains the spike.\n- Determine which affected accounts are active and privileged, and prioritize them with the internal exposure alert for the same `user.email`.\n\n### False positive analysis\n\n- The first collection of historical data, or a change to the integration's initial interval, raises this alert once. Confirm whether the collection just started.\n- The default of 25 credentials can be too low for large organizations or too high for small ones. Adjust the threshold to your normal volume.\n- Large partner or customer domains can legitimately have many exposed credentials. Create an exception for known domains after review.\n\n### Response and remediation\n\n- Treat every affected account of your own domain as exposed: reset passwords and revoke sessions, starting with privileged accounts.\n- Identify the source of the spike (campaign, combolist or third-party breach) and warn the affected business owners.\n- For `Stealer` rows, investigate the infected machines and follow the machine response steps.\n- Enforce MFA and review conditional access for the affected population.\n- Raise the incident with incident response when the affected domain is yours and the credentials are recent.\n- Document the spike in a case, including the domain, count, types and sources.",
+        "query": "event.dataset:\"stealed.leak\" and stealed.leak.scope:(internal or both)",
+        "references": [
+            "https://docs.stealed.io/api"
+        ],
+        "related_integrations": [
+            {
+                "package": "stealed",
+                "version": "^0.1.0"
+            }
+        ],
+        "required_fields": [],
+        "risk_score": 47,
+        "rule_id": "40b56e6e-204e-4a4f-a44c-9d0840f4e370",
+        "setup": "This rule uses data from the Stealed integration. Install and configure the Stealed integration and enable the data stream named in the rule's index pattern. The rule uses `event.ingested` as its timestamp override because `@timestamp` holds Stealed's own last-seen time (or, for the machine data stream, the daily snapshot ingest time).",
+        "severity": "medium",
+        "tags": [
+            "Data Source: Stealed",
+            "Use Case: Threat Detection",
+            "Domain: Identity",
+            "Tactic: Initial Access",
+            "Resources: Investigation Guide"
+        ],
+        "threat": [
+            {
+                "framework": "MITRE ATT&CK",
+                "tactic": {
+                    "id": "TA0001",
+                    "name": "Initial Access",
+                    "reference": "https://attack.mitre.org/tactics/TA0001/"
+                },
+                "technique": [
+                    {
+                        "id": "T1078",
+                        "name": "Valid Accounts",
+                        "reference": "https://attack.mitre.org/techniques/T1078/"
+                    }
+                ]
+            }
+        ],
+        "timestamp_override": "event.ingested",
+        "timestamp_override_fallback_disabled": false,
+        "type": "threshold",
+        "version": 1,
+        "threshold": {
+            "field": [
+                "stealed.leak.email_domain"
+            ],
+            "value": 25,
+            "cardinality": [
+                {
+                    "field": "event.id",
+                    "value": 25
+                }
+            ]
+        },
+        "max_signals": 100
+    },
+    "id": "40b56e6e-204e-4a4f-a44c-9d0840f4e370_1",
+    "type": "security-rule"
+}

@@ -1,0 +1,1565 @@
+{
+    "accessControl": {
+        "accessMode": "default",
+        "owner": "u_ns-iZ98BUGs0TCCAcTtsKYrKVLCPcMXGOcSxvEeLfxM_0"
+    },
+    "attributes": {
+        "description": "Infostealer-compromised machines from the Stealed daily machine inventory snapshot (logs-stealed.machine-*). Current-state panels use only the latest snapshot (the most recent collection run, derived from the data) and count machines by distinct event.id (the hwid, or the machine hash when the hwid is masked). No secrets are collected.",
+        "esqlApproximation": false,
+        "kibanaSavedObjectMeta": {
+            "searchSourceJSON": {
+                "query": {
+                    "language": "kuery",
+                    "query": ""
+                }
+            }
+        },
+        "optionsJSON": {
+            "autoApplyFilters": true,
+            "hidePanelBorders": false,
+            "hidePanelTitles": false,
+            "syncColors": false,
+            "syncCursor": true,
+            "syncTooltips": false,
+            "useMargins": true
+        },
+        "panelsJSON": [
+            {
+                "embeddableConfig": {
+                    "content": "Stealed: [Exposure overview](/app/dashboards#/view/stealed-c073ee9f-4854-46f0-b9d1-d0b24f0c9f55) \u00b7 Compromised machines \u00b7 [SOC triage](/app/dashboards#/view/stealed-6460cea8-41f9-490c-bdea-4c1135bdd3c9)",
+                    "settings": {
+                        "open_links_in_new_tab": false
+                    }
+                },
+                "gridData": {
+                    "h": 3,
+                    "i": "m-header",
+                    "w": 48,
+                    "x": 0,
+                    "y": 0
+                },
+                "panelIndex": "m-header",
+                "type": "markdown"
+            },
+            {
+                "embeddableConfig": {
+                    "attributes": {
+                        "references": [],
+                        "state": {
+                            "adHocDataViews": {
+                                "logs-stealed.machine-*-b8aa9ab3051a6e671a237a739a9fc6666d9ed21d3a1a0691e7e2cbf977e5db94": {
+                                    "allowNoIndex": false,
+                                    "id": "logs-stealed.machine-*-b8aa9ab3051a6e671a237a739a9fc6666d9ed21d3a1a0691e7e2cbf977e5db94",
+                                    "name": "logs-stealed.machine-*",
+                                    "sourceFilters": [],
+                                    "title": "logs-stealed.machine-*",
+                                    "type": "esql"
+                                }
+                            },
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "layer_0": {
+                                            "columns": [
+                                                {
+                                                    "columnId": "metric_accessor_metric",
+                                                    "customLabel": true,
+                                                    "fieldName": "Distinct Hosts",
+                                                    "label": "Compromised machines",
+                                                    "meta": {
+                                                        "type": "number"
+                                                    }
+                                                }
+                                            ],
+                                            "ignoreGlobalFilters": false,
+                                            "index": "logs-stealed.machine-*-b8aa9ab3051a6e671a237a739a9fc6666d9ed21d3a1a0691e7e2cbf977e5db94",
+                                            "query": {
+                                                "esql": "FROM logs-stealed.machine-*\n| WHERE event.kind == \"state\"\n| INLINE STATS latest = MAX(@timestamp)\n| WHERE @timestamp >= latest - 1 hour\n| STATS `Distinct Hosts` = COUNT_DISTINCT(event.id)"
+                                            }
+                                        }
+                                    }
+                                }
+                            },
+                            "filters": [],
+                            "internalReferences": [
+                                {
+                                    "id": "logs-stealed.machine-*-b8aa9ab3051a6e671a237a739a9fc6666d9ed21d3a1a0691e7e2cbf977e5db94",
+                                    "name": "indexpattern-datasource-layer-layer_0",
+                                    "type": "index-pattern"
+                                }
+                            ],
+                            "query": {
+                                "esql": "FROM logs-stealed.machine-*\n| WHERE event.kind == \"state\"\n| INLINE STATS latest = MAX(@timestamp)\n| WHERE @timestamp >= latest - 1 hour\n| STATS `Distinct Hosts` = COUNT_DISTINCT(event.id)"
+                            },
+                            "visualization": {
+                                "density": "default",
+                                "layerId": "layer_0",
+                                "layerType": "data",
+                                "metricAccessor": "metric_accessor_metric",
+                                "primaryAlign": "right",
+                                "primaryPosition": "bottom",
+                                "showBar": false,
+                                "titlesTextAlign": "left",
+                                "valueFontMode": "default"
+                            }
+                        },
+                        "title": "",
+                        "version": 3,
+                        "visualizationType": "lnsMetric"
+                    },
+                    "drilldowns": []
+                },
+                "gridData": {
+                    "h": 5,
+                    "i": "m-kpi-machines",
+                    "sectionId": "m-kpis",
+                    "w": 8,
+                    "x": 0,
+                    "y": 0
+                },
+                "panelIndex": "m-kpi-machines",
+                "type": "vis"
+            },
+            {
+                "embeddableConfig": {
+                    "attributes": {
+                        "references": [],
+                        "state": {
+                            "adHocDataViews": {
+                                "logs-stealed.machine-*-432184f183af6140687375a4dd5a172025963686a48dd2bf1753e22b1a7605d4": {
+                                    "allowNoIndex": false,
+                                    "id": "logs-stealed.machine-*-432184f183af6140687375a4dd5a172025963686a48dd2bf1753e22b1a7605d4",
+                                    "name": "logs-stealed.machine-*",
+                                    "sourceFilters": [],
+                                    "title": "logs-stealed.machine-*",
+                                    "type": "esql"
+                                }
+                            },
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "layer_0": {
+                                            "columns": [
+                                                {
+                                                    "columnId": "metric_accessor_metric",
+                                                    "fieldName": "Internal machines",
+                                                    "meta": {
+                                                        "type": "number"
+                                                    }
+                                                }
+                                            ],
+                                            "ignoreGlobalFilters": false,
+                                            "index": "logs-stealed.machine-*-432184f183af6140687375a4dd5a172025963686a48dd2bf1753e22b1a7605d4",
+                                            "query": {
+                                                "esql": "FROM logs-stealed.machine-*\n| WHERE stealed.machine.scope == \"internal\" AND event.kind == \"state\"\n| INLINE STATS latest = MAX(@timestamp)\n| WHERE @timestamp >= latest - 1 hour\n| STATS `Internal machines` = COUNT_DISTINCT(event.id)"
+                                            }
+                                        }
+                                    }
+                                }
+                            },
+                            "filters": [],
+                            "internalReferences": [
+                                {
+                                    "id": "logs-stealed.machine-*-432184f183af6140687375a4dd5a172025963686a48dd2bf1753e22b1a7605d4",
+                                    "name": "indexpattern-datasource-layer-layer_0",
+                                    "type": "index-pattern"
+                                }
+                            ],
+                            "query": {
+                                "esql": "FROM logs-stealed.machine-*\n| WHERE stealed.machine.scope == \"internal\" AND event.kind == \"state\"\n| INLINE STATS latest = MAX(@timestamp)\n| WHERE @timestamp >= latest - 1 hour\n| STATS `Internal machines` = COUNT_DISTINCT(event.id)"
+                            },
+                            "visualization": {
+                                "density": "default",
+                                "layerId": "layer_0",
+                                "layerType": "data",
+                                "metricAccessor": "metric_accessor_metric",
+                                "primaryAlign": "right",
+                                "primaryPosition": "bottom",
+                                "showBar": false,
+                                "titlesTextAlign": "left",
+                                "valueFontMode": "default"
+                            }
+                        },
+                        "title": "",
+                        "version": 3,
+                        "visualizationType": "lnsMetric"
+                    },
+                    "drilldowns": []
+                },
+                "gridData": {
+                    "h": 5,
+                    "i": "m-kpi-internal",
+                    "sectionId": "m-kpis",
+                    "w": 8,
+                    "x": 8,
+                    "y": 0
+                },
+                "panelIndex": "m-kpi-internal",
+                "type": "vis"
+            },
+            {
+                "embeddableConfig": {
+                    "attributes": {
+                        "references": [],
+                        "state": {
+                            "adHocDataViews": {
+                                "logs-stealed.machine-*-4cadc4168d473bbbb2164267a6325a0326587db41a634e33bb5c2eeccfa1bd7c": {
+                                    "allowNoIndex": false,
+                                    "id": "logs-stealed.machine-*-4cadc4168d473bbbb2164267a6325a0326587db41a634e33bb5c2eeccfa1bd7c",
+                                    "name": "logs-stealed.machine-*",
+                                    "sourceFilters": [],
+                                    "title": "logs-stealed.machine-*",
+                                    "type": "esql"
+                                }
+                            },
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "layer_0": {
+                                            "columns": [
+                                                {
+                                                    "columnId": "metric_accessor_metric",
+                                                    "fieldName": "Machines with live cookies",
+                                                    "meta": {
+                                                        "type": "number"
+                                                    }
+                                                }
+                                            ],
+                                            "ignoreGlobalFilters": false,
+                                            "index": "logs-stealed.machine-*-4cadc4168d473bbbb2164267a6325a0326587db41a634e33bb5c2eeccfa1bd7c",
+                                            "query": {
+                                                "esql": "FROM logs-stealed.machine-*\n| WHERE stealed.machine.has_live_cookies == true AND event.kind == \"state\"\n| INLINE STATS latest = MAX(@timestamp)\n| WHERE @timestamp >= latest - 1 hour\n| STATS `Machines with live cookies` = COUNT_DISTINCT(event.id)"
+                                            }
+                                        }
+                                    }
+                                }
+                            },
+                            "filters": [],
+                            "internalReferences": [
+                                {
+                                    "id": "logs-stealed.machine-*-4cadc4168d473bbbb2164267a6325a0326587db41a634e33bb5c2eeccfa1bd7c",
+                                    "name": "indexpattern-datasource-layer-layer_0",
+                                    "type": "index-pattern"
+                                }
+                            ],
+                            "query": {
+                                "esql": "FROM logs-stealed.machine-*\n| WHERE stealed.machine.has_live_cookies == true AND event.kind == \"state\"\n| INLINE STATS latest = MAX(@timestamp)\n| WHERE @timestamp >= latest - 1 hour\n| STATS `Machines with live cookies` = COUNT_DISTINCT(event.id)"
+                            },
+                            "visualization": {
+                                "density": "default",
+                                "layerId": "layer_0",
+                                "layerType": "data",
+                                "metricAccessor": "metric_accessor_metric",
+                                "primaryAlign": "right",
+                                "primaryPosition": "bottom",
+                                "showBar": false,
+                                "titlesTextAlign": "left",
+                                "valueFontMode": "default"
+                            }
+                        },
+                        "title": "",
+                        "version": 3,
+                        "visualizationType": "lnsMetric"
+                    },
+                    "drilldowns": []
+                },
+                "gridData": {
+                    "h": 5,
+                    "i": "m-kpi-live",
+                    "sectionId": "m-kpis",
+                    "w": 8,
+                    "x": 16,
+                    "y": 0
+                },
+                "panelIndex": "m-kpi-live",
+                "type": "vis"
+            },
+            {
+                "embeddableConfig": {
+                    "attributes": {
+                        "references": [],
+                        "state": {
+                            "adHocDataViews": {
+                                "logs-stealed.machine-*-c0b2addfb379b90ad414b5bb2331b732c977873579fcf68b341b66e820f91bab": {
+                                    "allowNoIndex": false,
+                                    "id": "logs-stealed.machine-*-c0b2addfb379b90ad414b5bb2331b732c977873579fcf68b341b66e820f91bab",
+                                    "name": "logs-stealed.machine-*",
+                                    "sourceFilters": [],
+                                    "title": "logs-stealed.machine-*",
+                                    "type": "esql"
+                                }
+                            },
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "layer_0": {
+                                            "columns": [
+                                                {
+                                                    "columnId": "metric_accessor_metric",
+                                                    "fieldName": "Domain-joined machines",
+                                                    "meta": {
+                                                        "type": "number"
+                                                    }
+                                                }
+                                            ],
+                                            "ignoreGlobalFilters": false,
+                                            "index": "logs-stealed.machine-*-c0b2addfb379b90ad414b5bb2331b732c977873579fcf68b341b66e820f91bab",
+                                            "query": {
+                                                "esql": "FROM logs-stealed.machine-*\n| WHERE stealed.machine.domain_joined == true AND event.kind == \"state\"\n| INLINE STATS latest = MAX(@timestamp)\n| WHERE @timestamp >= latest - 1 hour\n| STATS `Domain-joined machines` = COUNT_DISTINCT(event.id)"
+                                            }
+                                        }
+                                    }
+                                }
+                            },
+                            "filters": [],
+                            "internalReferences": [
+                                {
+                                    "id": "logs-stealed.machine-*-c0b2addfb379b90ad414b5bb2331b732c977873579fcf68b341b66e820f91bab",
+                                    "name": "indexpattern-datasource-layer-layer_0",
+                                    "type": "index-pattern"
+                                }
+                            ],
+                            "query": {
+                                "esql": "FROM logs-stealed.machine-*\n| WHERE stealed.machine.domain_joined == true AND event.kind == \"state\"\n| INLINE STATS latest = MAX(@timestamp)\n| WHERE @timestamp >= latest - 1 hour\n| STATS `Domain-joined machines` = COUNT_DISTINCT(event.id)"
+                            },
+                            "visualization": {
+                                "density": "default",
+                                "layerId": "layer_0",
+                                "layerType": "data",
+                                "metricAccessor": "metric_accessor_metric",
+                                "primaryAlign": "right",
+                                "primaryPosition": "bottom",
+                                "showBar": false,
+                                "titlesTextAlign": "left",
+                                "valueFontMode": "default"
+                            }
+                        },
+                        "title": "",
+                        "version": 3,
+                        "visualizationType": "lnsMetric"
+                    },
+                    "drilldowns": []
+                },
+                "gridData": {
+                    "h": 5,
+                    "i": "m-kpi-dj",
+                    "sectionId": "m-kpis",
+                    "w": 12,
+                    "x": 24,
+                    "y": 0
+                },
+                "panelIndex": "m-kpi-dj",
+                "type": "vis"
+            },
+            {
+                "embeddableConfig": {
+                    "attributes": {
+                        "references": [],
+                        "state": {
+                            "adHocDataViews": {
+                                "logs-stealed.machine-*-3ee51cd151eb833ef93d0f07146f0c0f4c1a923c52f52552a12dc94b5b231294": {
+                                    "allowNoIndex": false,
+                                    "id": "logs-stealed.machine-*-3ee51cd151eb833ef93d0f07146f0c0f4c1a923c52f52552a12dc94b5b231294",
+                                    "name": "logs-stealed.machine-*",
+                                    "sourceFilters": [],
+                                    "title": "logs-stealed.machine-*",
+                                    "type": "esql"
+                                }
+                            },
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "layer_0": {
+                                            "columns": [
+                                                {
+                                                    "columnId": "metric_accessor_metric",
+                                                    "customLabel": true,
+                                                    "fieldName": "Distinct Hosts",
+                                                    "label": "Machines with a stealer path",
+                                                    "meta": {
+                                                        "type": "number"
+                                                    }
+                                                }
+                                            ],
+                                            "ignoreGlobalFilters": false,
+                                            "index": "logs-stealed.machine-*-3ee51cd151eb833ef93d0f07146f0c0f4c1a923c52f52552a12dc94b5b231294",
+                                            "query": {
+                                                "esql": "FROM logs-stealed.machine-*\n| WHERE stealed.machine.has_stealer_path == true\n  AND event.kind == \"state\"\n| INLINE STATS latest = MAX(@timestamp)\n| WHERE @timestamp >= latest - 1 hour\n| STATS `Distinct Hosts` = COUNT_DISTINCT(event.id)"
+                                            }
+                                        }
+                                    }
+                                }
+                            },
+                            "filters": [],
+                            "internalReferences": [
+                                {
+                                    "id": "logs-stealed.machine-*-3ee51cd151eb833ef93d0f07146f0c0f4c1a923c52f52552a12dc94b5b231294",
+                                    "name": "indexpattern-datasource-layer-layer_0",
+                                    "type": "index-pattern"
+                                }
+                            ],
+                            "query": {
+                                "esql": "FROM logs-stealed.machine-*\n| WHERE stealed.machine.has_stealer_path == true\n  AND event.kind == \"state\"\n| INLINE STATS latest = MAX(@timestamp)\n| WHERE @timestamp >= latest - 1 hour\n| STATS `Distinct Hosts` = COUNT_DISTINCT(event.id)"
+                            },
+                            "visualization": {
+                                "density": "default",
+                                "layerId": "layer_0",
+                                "layerType": "data",
+                                "metricAccessor": "metric_accessor_metric",
+                                "primaryAlign": "right",
+                                "primaryPosition": "bottom",
+                                "showBar": false,
+                                "titlesTextAlign": "left",
+                                "valueFontMode": "default"
+                            }
+                        },
+                        "title": "",
+                        "version": 3,
+                        "visualizationType": "lnsMetric"
+                    },
+                    "drilldowns": []
+                },
+                "gridData": {
+                    "h": 5,
+                    "i": "m-kpi-sp",
+                    "sectionId": "m-kpis",
+                    "w": 12,
+                    "x": 36,
+                    "y": 0
+                },
+                "panelIndex": "m-kpi-sp",
+                "type": "vis"
+            },
+            {
+                "embeddableConfig": {
+                    "attributes": {
+                        "references": [],
+                        "state": {
+                            "adHocDataViews": {
+                                "logs-stealed.machine-*-bcfdf36a00714b06639d67cb391590a9a23ad3146967e6517173445a098ef6cf": {
+                                    "allowNoIndex": false,
+                                    "id": "logs-stealed.machine-*-bcfdf36a00714b06639d67cb391590a9a23ad3146967e6517173445a098ef6cf",
+                                    "name": "logs-stealed.machine-*",
+                                    "sourceFilters": [],
+                                    "title": "logs-stealed.machine-*",
+                                    "type": "esql"
+                                }
+                            },
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "bar_stacked_0": {
+                                            "columns": [
+                                                {
+                                                    "columnId": "bar_stacked_0_x",
+                                                    "fieldName": "day",
+                                                    "meta": {
+                                                        "type": "date"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "bar_stacked_0_y_0",
+                                                    "fieldName": "Newly collected machines",
+                                                    "meta": {
+                                                        "type": "number"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "bar_stacked_0_breakdown",
+                                                    "fieldName": "scope",
+                                                    "meta": {
+                                                        "type": "string"
+                                                    }
+                                                }
+                                            ],
+                                            "ignoreGlobalFilters": false,
+                                            "index": "logs-stealed.machine-*-bcfdf36a00714b06639d67cb391590a9a23ad3146967e6517173445a098ef6cf",
+                                            "query": {
+                                                "esql": "FROM logs-stealed.machine-*\n| WHERE event.kind == \"state\" AND stealed.machine.first_collected IS NOT NULL\n| EVAL `scope` = COALESCE(stealed.machine.scope, \"(missing)\")\n| STATS `Newly collected machines` = COUNT_DISTINCT(event.id) BY `day` = BUCKET(stealed.machine.first_collected, 1 day), `scope`\n| SORT `day`"
+                                            }
+                                        }
+                                    }
+                                }
+                            },
+                            "filters": [],
+                            "internalReferences": [
+                                {
+                                    "id": "logs-stealed.machine-*-bcfdf36a00714b06639d67cb391590a9a23ad3146967e6517173445a098ef6cf",
+                                    "name": "indexpattern-datasource-layer-bar_stacked_0",
+                                    "type": "index-pattern"
+                                }
+                            ],
+                            "query": {
+                                "esql": "FROM logs-stealed.machine-*\n| WHERE event.kind == \"state\" AND stealed.machine.first_collected IS NOT NULL\n| EVAL `scope` = COALESCE(stealed.machine.scope, \"(missing)\")\n| STATS `Newly collected machines` = COUNT_DISTINCT(event.id) BY `day` = BUCKET(stealed.machine.first_collected, 1 day), `scope`\n| SORT `day`"
+                            },
+                            "visualization": {
+                                "axisTitlesVisibilitySettings": {
+                                    "x": false,
+                                    "yLeft": false,
+                                    "yRight": true
+                                },
+                                "gridlinesVisibilitySettings": {
+                                    "x": true,
+                                    "yLeft": true,
+                                    "yRight": true
+                                },
+                                "hideEndzones": true,
+                                "labelsOrientation": {
+                                    "x": 0,
+                                    "yLeft": 0,
+                                    "yRight": 0
+                                },
+                                "layers": [
+                                    {
+                                        "accessors": [
+                                            "bar_stacked_0_y_0"
+                                        ],
+                                        "colorMapping": {
+                                            "assignments": [],
+                                            "colorMode": {
+                                                "type": "categorical"
+                                            },
+                                            "paletteId": "default",
+                                            "specialAssignments": [
+                                                {
+                                                    "color": {
+                                                        "type": "loop"
+                                                    },
+                                                    "rules": [
+                                                        {
+                                                            "type": "other"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        },
+                                        "layerId": "bar_stacked_0",
+                                        "layerType": "data",
+                                        "seriesType": "bar_stacked",
+                                        "splitAccessors": [
+                                            "bar_stacked_0_breakdown"
+                                        ],
+                                        "xAccessor": "bar_stacked_0_x",
+                                        "yConfig": [
+                                            {
+                                                "axisMode": "left",
+                                                "forAccessor": "bar_stacked_0_y_0"
+                                            }
+                                        ]
+                                    }
+                                ],
+                                "legend": {
+                                    "isVisible": true,
+                                    "legendStats": [
+                                        "average",
+                                        "min",
+                                        "max"
+                                    ],
+                                    "maxLines": 1,
+                                    "position": "bottom",
+                                    "showSingleSeries": true
+                                },
+                                "minBarHeight": 1,
+                                "preferredSeriesType": "bar_stacked",
+                                "showCurrentTimeMarker": false,
+                                "tickLabelsVisibilitySettings": {
+                                    "x": true,
+                                    "yLeft": true,
+                                    "yRight": true
+                                },
+                                "valueLabels": "hide",
+                                "xExtent": {
+                                    "mode": "dataBounds",
+                                    "niceValues": false
+                                },
+                                "yLeftExtent": {
+                                    "mode": "full",
+                                    "niceValues": true
+                                },
+                                "yLeftScale": "linear"
+                            }
+                        },
+                        "title": "Newly collected machines per day",
+                        "version": 3,
+                        "visualizationType": "lnsXY"
+                    },
+                    "drilldowns": [],
+                    "title": "Newly collected machines per day"
+                },
+                "gridData": {
+                    "h": 10,
+                    "i": "m-new-per-day",
+                    "sectionId": "m-trend",
+                    "w": 48,
+                    "x": 0,
+                    "y": 0
+                },
+                "panelIndex": "m-new-per-day",
+                "type": "vis"
+            },
+            {
+                "embeddableConfig": {
+                    "attributes": {
+                        "references": [],
+                        "state": {
+                            "adHocDataViews": {
+                                "logs-stealed.machine-*-6c2d3d9aa3d22f4ba5e7e80b97a4b7afe669900a2ac7808cc74f9fca03c46985": {
+                                    "allowNoIndex": false,
+                                    "id": "logs-stealed.machine-*-6c2d3d9aa3d22f4ba5e7e80b97a4b7afe669900a2ac7808cc74f9fca03c46985",
+                                    "name": "logs-stealed.machine-*",
+                                    "sourceFilters": [],
+                                    "title": "logs-stealed.machine-*",
+                                    "type": "esql"
+                                }
+                            },
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "bar_horizontal_0": {
+                                            "columns": [
+                                                {
+                                                    "columnId": "bar_horizontal_0_x",
+                                                    "fieldName": "Stealer Family",
+                                                    "meta": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "bar_horizontal_0_y_0",
+                                                    "fieldName": "Distinct Hosts",
+                                                    "meta": {
+                                                        "type": "number"
+                                                    }
+                                                }
+                                            ],
+                                            "ignoreGlobalFilters": false,
+                                            "index": "logs-stealed.machine-*-6c2d3d9aa3d22f4ba5e7e80b97a4b7afe669900a2ac7808cc74f9fca03c46985",
+                                            "query": {
+                                                "esql": "FROM logs-stealed.machine-*\n| WHERE event.kind == \"state\"\n| INLINE STATS latest = MAX(@timestamp)\n| WHERE @timestamp >= latest - 1 hour\n| STATS `Distinct Hosts` = COUNT_DISTINCT(event.id) BY `Stealer Family` = COALESCE(threat.software.name, \"(missing)\")\n| SORT `Distinct Hosts` DESC\n| LIMIT 10"
+                                            }
+                                        }
+                                    }
+                                }
+                            },
+                            "filters": [],
+                            "internalReferences": [
+                                {
+                                    "id": "logs-stealed.machine-*-6c2d3d9aa3d22f4ba5e7e80b97a4b7afe669900a2ac7808cc74f9fca03c46985",
+                                    "name": "indexpattern-datasource-layer-bar_horizontal_0",
+                                    "type": "index-pattern"
+                                }
+                            ],
+                            "query": {
+                                "esql": "FROM logs-stealed.machine-*\n| WHERE event.kind == \"state\"\n| INLINE STATS latest = MAX(@timestamp)\n| WHERE @timestamp >= latest - 1 hour\n| STATS `Distinct Hosts` = COUNT_DISTINCT(event.id) BY `Stealer Family` = COALESCE(threat.software.name, \"(missing)\")\n| SORT `Distinct Hosts` DESC\n| LIMIT 10"
+                            },
+                            "visualization": {
+                                "axisTitlesVisibilitySettings": {
+                                    "x": false,
+                                    "yLeft": false,
+                                    "yRight": true
+                                },
+                                "gridlinesVisibilitySettings": {
+                                    "x": true,
+                                    "yLeft": true,
+                                    "yRight": true
+                                },
+                                "hideEndzones": true,
+                                "labelsOrientation": {
+                                    "x": 0,
+                                    "yLeft": 0,
+                                    "yRight": 0
+                                },
+                                "layers": [
+                                    {
+                                        "accessors": [
+                                            "bar_horizontal_0_y_0"
+                                        ],
+                                        "layerId": "bar_horizontal_0",
+                                        "layerType": "data",
+                                        "seriesType": "bar_horizontal",
+                                        "xAccessor": "bar_horizontal_0_x",
+                                        "yConfig": [
+                                            {
+                                                "axisMode": "left",
+                                                "forAccessor": "bar_horizontal_0_y_0"
+                                            }
+                                        ]
+                                    }
+                                ],
+                                "legend": {
+                                    "isVisible": true,
+                                    "layout": "list",
+                                    "position": "bottom"
+                                },
+                                "minBarHeight": 1,
+                                "preferredSeriesType": "bar_horizontal",
+                                "showCurrentTimeMarker": false,
+                                "tickLabelsVisibilitySettings": {
+                                    "x": true,
+                                    "yLeft": true,
+                                    "yRight": true
+                                },
+                                "valueLabels": "hide",
+                                "xExtent": {
+                                    "mode": "dataBounds",
+                                    "niceValues": false
+                                },
+                                "yLeftExtent": {
+                                    "mode": "full",
+                                    "niceValues": true
+                                },
+                                "yLeftScale": "linear"
+                            }
+                        },
+                        "title": "Machines by stealer family",
+                        "version": 3,
+                        "visualizationType": "lnsXY"
+                    },
+                    "drilldowns": [],
+                    "title": "Machines by stealer family"
+                },
+                "gridData": {
+                    "h": 10,
+                    "i": "m-by-family",
+                    "sectionId": "m-breakdowns",
+                    "w": 24,
+                    "x": 0,
+                    "y": 0
+                },
+                "panelIndex": "m-by-family",
+                "type": "vis"
+            },
+            {
+                "embeddableConfig": {
+                    "attributes": {
+                        "references": [],
+                        "state": {
+                            "adHocDataViews": {
+                                "logs-stealed.machine-*-04288115702ef8cf3d36923f2a2c0564e55a18f0253a040f1dfa6d6de2bb8f18": {
+                                    "allowNoIndex": false,
+                                    "id": "logs-stealed.machine-*-04288115702ef8cf3d36923f2a2c0564e55a18f0253a040f1dfa6d6de2bb8f18",
+                                    "name": "logs-stealed.machine-*",
+                                    "sourceFilters": [],
+                                    "title": "logs-stealed.machine-*",
+                                    "type": "esql"
+                                }
+                            },
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "layer_0": {
+                                            "columns": [
+                                                {
+                                                    "columnId": "region_map_accessor_metric",
+                                                    "customLabel": true,
+                                                    "fieldName": "Machines by country",
+                                                    "label": "Machines",
+                                                    "meta": {
+                                                        "type": "number"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "region_map_accessor_region",
+                                                    "customLabel": true,
+                                                    "fieldName": "host.geo.country_iso_code",
+                                                    "label": "Country",
+                                                    "meta": {
+                                                        "type": "string"
+                                                    }
+                                                }
+                                            ],
+                                            "ignoreGlobalFilters": false,
+                                            "index": "logs-stealed.machine-*-04288115702ef8cf3d36923f2a2c0564e55a18f0253a040f1dfa6d6de2bb8f18",
+                                            "query": {
+                                                "esql": "FROM logs-stealed.machine-*\n| WHERE event.kind == \"state\" AND host.geo.country_iso_code IS NOT NULL\n| INLINE STATS latest = MAX(@timestamp)\n| WHERE @timestamp >= latest - 1 hour\n| STATS `Machines by country` = COUNT_DISTINCT(event.id) BY host.geo.country_iso_code\n| SORT `Machines by country` DESC\n| LIMIT 100"
+                                            }
+                                        }
+                                    }
+                                }
+                            },
+                            "filters": [],
+                            "internalReferences": [
+                                {
+                                    "id": "logs-stealed.machine-*-04288115702ef8cf3d36923f2a2c0564e55a18f0253a040f1dfa6d6de2bb8f18",
+                                    "name": "indexpattern-datasource-layer-layer_0",
+                                    "type": "index-pattern"
+                                }
+                            ],
+                            "query": {
+                                "esql": "FROM logs-stealed.machine-*\n| WHERE event.kind == \"state\" AND host.geo.country_iso_code IS NOT NULL\n| INLINE STATS latest = MAX(@timestamp)\n| WHERE @timestamp >= latest - 1 hour\n| STATS `Machines by country` = COUNT_DISTINCT(event.id) BY host.geo.country_iso_code\n| SORT `Machines by country` DESC\n| LIMIT 100"
+                            },
+                            "visualization": {
+                                "emsField": "iso2",
+                                "emsLayerId": "world_countries",
+                                "layerId": "layer_0",
+                                "regionAccessor": "region_map_accessor_region",
+                                "valueAccessor": "region_map_accessor_metric"
+                            }
+                        },
+                        "title": "Machines by country",
+                        "version": 3,
+                        "visualizationType": "lnsChoropleth"
+                    },
+                    "drilldowns": [],
+                    "title": "Machines by country"
+                },
+                "gridData": {
+                    "h": 10,
+                    "i": "m-by-country",
+                    "sectionId": "m-breakdowns",
+                    "w": 24,
+                    "x": 24,
+                    "y": 0
+                },
+                "panelIndex": "m-by-country",
+                "type": "vis"
+            },
+            {
+                "embeddableConfig": {
+                    "attributes": {
+                        "references": [],
+                        "state": {
+                            "adHocDataViews": {
+                                "logs-stealed.machine-*-eac49d1ae5af679e89e9d1d189b52882f89eb67f9b20d304a1f6de15add1fa17": {
+                                    "allowNoIndex": false,
+                                    "id": "logs-stealed.machine-*-eac49d1ae5af679e89e9d1d189b52882f89eb67f9b20d304a1f6de15add1fa17",
+                                    "name": "logs-stealed.machine-*",
+                                    "sourceFilters": [],
+                                    "title": "logs-stealed.machine-*",
+                                    "type": "esql"
+                                }
+                            },
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "layer_0": {
+                                            "columns": [
+                                                {
+                                                    "columnId": "partition_value_accessor_metric_0",
+                                                    "fieldName": "Distinct Machines",
+                                                    "meta": {
+                                                        "type": "number"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "partition_value_accessor_group_by_0",
+                                                    "fieldName": "Scope",
+                                                    "meta": {
+                                                        "type": "string"
+                                                    }
+                                                }
+                                            ],
+                                            "ignoreGlobalFilters": false,
+                                            "index": "logs-stealed.machine-*-eac49d1ae5af679e89e9d1d189b52882f89eb67f9b20d304a1f6de15add1fa17",
+                                            "query": {
+                                                "esql": "FROM logs-stealed.machine-*\n| WHERE event.kind == \"state\"\n| INLINE STATS latest = MAX(@timestamp)\n| WHERE @timestamp >= latest - 1 hour\n| STATS `Distinct Machines` = COUNT_DISTINCT(event.id) BY `Scope` = COALESCE(stealed.machine.scope, \"(missing)\")\n| SORT `Distinct Machines` DESC\n| LIMIT 100"
+                                            }
+                                        }
+                                    }
+                                }
+                            },
+                            "filters": [],
+                            "internalReferences": [
+                                {
+                                    "id": "logs-stealed.machine-*-eac49d1ae5af679e89e9d1d189b52882f89eb67f9b20d304a1f6de15add1fa17",
+                                    "name": "indexpattern-datasource-layer-layer_0",
+                                    "type": "index-pattern"
+                                }
+                            ],
+                            "query": {
+                                "esql": "FROM logs-stealed.machine-*\n| WHERE event.kind == \"state\"\n| INLINE STATS latest = MAX(@timestamp)\n| WHERE @timestamp >= latest - 1 hour\n| STATS `Distinct Machines` = COUNT_DISTINCT(event.id) BY `Scope` = COALESCE(stealed.machine.scope, \"(missing)\")\n| SORT `Distinct Machines` DESC\n| LIMIT 100"
+                            },
+                            "visualization": {
+                                "layers": [
+                                    {
+                                        "allowMultipleMetrics": false,
+                                        "categoryDisplay": "default",
+                                        "colorMapping": {
+                                            "assignments": [],
+                                            "colorMode": {
+                                                "type": "categorical"
+                                            },
+                                            "paletteId": "default",
+                                            "specialAssignments": [
+                                                {
+                                                    "color": {
+                                                        "type": "loop"
+                                                    },
+                                                    "rules": [
+                                                        {
+                                                            "type": "other"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        },
+                                        "emptySizeRatio": 0.54,
+                                        "layerId": "layer_0",
+                                        "layerType": "data",
+                                        "legendDisplay": "default",
+                                        "metrics": [
+                                            "partition_value_accessor_metric_0"
+                                        ],
+                                        "numberDisplay": "percent",
+                                        "primaryGroups": [
+                                            "partition_value_accessor_group_by_0"
+                                        ],
+                                        "truncateLegend": false
+                                    }
+                                ],
+                                "shape": "donut"
+                            }
+                        },
+                        "title": "Machines by scope",
+                        "version": 3,
+                        "visualizationType": "lnsPie"
+                    },
+                    "drilldowns": [],
+                    "title": "Machines by scope"
+                },
+                "gridData": {
+                    "h": 10,
+                    "i": "m-by-scope",
+                    "sectionId": "m-breakdowns",
+                    "w": 16,
+                    "x": 0,
+                    "y": 10
+                },
+                "panelIndex": "m-by-scope",
+                "type": "vis"
+            },
+            {
+                "embeddableConfig": {
+                    "attributes": {
+                        "references": [],
+                        "state": {
+                            "adHocDataViews": {
+                                "logs-stealed.machine-*-48d0858c3e46fd8bccc02341281c5ad2b415f847a0d8c2f0770f5249680143cf": {
+                                    "allowNoIndex": false,
+                                    "id": "logs-stealed.machine-*-48d0858c3e46fd8bccc02341281c5ad2b415f847a0d8c2f0770f5249680143cf",
+                                    "name": "logs-stealed.machine-*",
+                                    "sourceFilters": [],
+                                    "title": "logs-stealed.machine-*",
+                                    "type": "esql"
+                                }
+                            },
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "layer_0": {
+                                            "columns": [
+                                                {
+                                                    "columnId": "partition_value_accessor_metric_0",
+                                                    "fieldName": "Distinct Host Count",
+                                                    "meta": {
+                                                        "type": "number"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "partition_value_accessor_group_by_0",
+                                                    "fieldName": "Domain-joined",
+                                                    "meta": {
+                                                        "type": "string"
+                                                    }
+                                                }
+                                            ],
+                                            "ignoreGlobalFilters": false,
+                                            "index": "logs-stealed.machine-*-48d0858c3e46fd8bccc02341281c5ad2b415f847a0d8c2f0770f5249680143cf",
+                                            "query": {
+                                                "esql": "FROM logs-stealed.machine-*\n| WHERE event.kind == \"state\"\n| INLINE STATS latest = MAX(@timestamp)\n| WHERE @timestamp >= latest - 1 hour\n| STATS `Distinct Host Count` = COUNT_DISTINCT(event.id) BY `Domain-joined` = COALESCE(TO_STRING(stealed.machine.domain_joined), \"(missing)\")"
+                                            }
+                                        }
+                                    }
+                                }
+                            },
+                            "filters": [],
+                            "internalReferences": [
+                                {
+                                    "id": "logs-stealed.machine-*-48d0858c3e46fd8bccc02341281c5ad2b415f847a0d8c2f0770f5249680143cf",
+                                    "name": "indexpattern-datasource-layer-layer_0",
+                                    "type": "index-pattern"
+                                }
+                            ],
+                            "query": {
+                                "esql": "FROM logs-stealed.machine-*\n| WHERE event.kind == \"state\"\n| INLINE STATS latest = MAX(@timestamp)\n| WHERE @timestamp >= latest - 1 hour\n| STATS `Distinct Host Count` = COUNT_DISTINCT(event.id) BY `Domain-joined` = COALESCE(TO_STRING(stealed.machine.domain_joined), \"(missing)\")"
+                            },
+                            "visualization": {
+                                "layers": [
+                                    {
+                                        "allowMultipleMetrics": false,
+                                        "categoryDisplay": "default",
+                                        "colorMapping": {
+                                            "assignments": [],
+                                            "colorMode": {
+                                                "type": "categorical"
+                                            },
+                                            "paletteId": "default",
+                                            "specialAssignments": [
+                                                {
+                                                    "color": {
+                                                        "type": "loop"
+                                                    },
+                                                    "rules": [
+                                                        {
+                                                            "type": "other"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        },
+                                        "emptySizeRatio": 0.54,
+                                        "layerId": "layer_0",
+                                        "layerType": "data",
+                                        "legendDisplay": "default",
+                                        "metrics": [
+                                            "partition_value_accessor_metric_0"
+                                        ],
+                                        "numberDisplay": "percent",
+                                        "primaryGroups": [
+                                            "partition_value_accessor_group_by_0"
+                                        ],
+                                        "truncateLegend": false
+                                    }
+                                ],
+                                "shape": "donut"
+                            }
+                        },
+                        "title": "Domain-joined",
+                        "version": 3,
+                        "visualizationType": "lnsPie"
+                    },
+                    "drilldowns": [],
+                    "title": "Domain-joined"
+                },
+                "gridData": {
+                    "h": 10,
+                    "i": "m-by-dj",
+                    "sectionId": "m-breakdowns",
+                    "w": 16,
+                    "x": 16,
+                    "y": 10
+                },
+                "panelIndex": "m-by-dj",
+                "type": "vis"
+            },
+            {
+                "embeddableConfig": {
+                    "attributes": {
+                        "references": [],
+                        "state": {
+                            "adHocDataViews": {
+                                "logs-stealed.machine-*-0be6d5e41eedb9051dd071d12f0ddbd41233aaa04792fbc6a089acf6702298de": {
+                                    "allowNoIndex": false,
+                                    "id": "logs-stealed.machine-*-0be6d5e41eedb9051dd071d12f0ddbd41233aaa04792fbc6a089acf6702298de",
+                                    "name": "logs-stealed.machine-*",
+                                    "sourceFilters": [],
+                                    "title": "logs-stealed.machine-*",
+                                    "type": "esql"
+                                }
+                            },
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "layer_0": {
+                                            "columns": [
+                                                {
+                                                    "columnId": "partition_value_accessor_metric_0",
+                                                    "fieldName": "Distinct Host Count",
+                                                    "meta": {
+                                                        "type": "number"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "partition_value_accessor_group_by_0",
+                                                    "fieldName": "Physical identity",
+                                                    "meta": {
+                                                        "type": "string"
+                                                    }
+                                                }
+                                            ],
+                                            "ignoreGlobalFilters": false,
+                                            "index": "logs-stealed.machine-*-0be6d5e41eedb9051dd071d12f0ddbd41233aaa04792fbc6a089acf6702298de",
+                                            "query": {
+                                                "esql": "FROM logs-stealed.machine-*\n| WHERE event.kind == \"state\"\n| INLINE STATS latest = MAX(@timestamp)\n| WHERE @timestamp >= latest - 1 hour\n| EVAL `Physical identity` = COALESCE(stealed.machine.physical_identity, \"(missing)\")\n| STATS `Distinct Host Count` = COUNT_DISTINCT(event.id) BY `Physical identity`\n| SORT `Distinct Host Count` DESC\n| LIMIT 100"
+                                            }
+                                        }
+                                    }
+                                }
+                            },
+                            "filters": [],
+                            "internalReferences": [
+                                {
+                                    "id": "logs-stealed.machine-*-0be6d5e41eedb9051dd071d12f0ddbd41233aaa04792fbc6a089acf6702298de",
+                                    "name": "indexpattern-datasource-layer-layer_0",
+                                    "type": "index-pattern"
+                                }
+                            ],
+                            "query": {
+                                "esql": "FROM logs-stealed.machine-*\n| WHERE event.kind == \"state\"\n| INLINE STATS latest = MAX(@timestamp)\n| WHERE @timestamp >= latest - 1 hour\n| EVAL `Physical identity` = COALESCE(stealed.machine.physical_identity, \"(missing)\")\n| STATS `Distinct Host Count` = COUNT_DISTINCT(event.id) BY `Physical identity`\n| SORT `Distinct Host Count` DESC\n| LIMIT 100"
+                            },
+                            "visualization": {
+                                "layers": [
+                                    {
+                                        "allowMultipleMetrics": false,
+                                        "categoryDisplay": "default",
+                                        "colorMapping": {
+                                            "assignments": [],
+                                            "colorMode": {
+                                                "type": "categorical"
+                                            },
+                                            "paletteId": "default",
+                                            "specialAssignments": [
+                                                {
+                                                    "color": {
+                                                        "type": "loop"
+                                                    },
+                                                    "rules": [
+                                                        {
+                                                            "type": "other"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        },
+                                        "emptySizeRatio": 0.54,
+                                        "layerId": "layer_0",
+                                        "layerType": "data",
+                                        "legendDisplay": "default",
+                                        "metrics": [
+                                            "partition_value_accessor_metric_0"
+                                        ],
+                                        "numberDisplay": "percent",
+                                        "primaryGroups": [
+                                            "partition_value_accessor_group_by_0"
+                                        ],
+                                        "truncateLegend": false
+                                    }
+                                ],
+                                "shape": "donut"
+                            }
+                        },
+                        "title": "Physical identity",
+                        "version": 3,
+                        "visualizationType": "lnsPie"
+                    },
+                    "drilldowns": [],
+                    "title": "Physical identity"
+                },
+                "gridData": {
+                    "h": 10,
+                    "i": "m-by-pi",
+                    "sectionId": "m-breakdowns",
+                    "w": 16,
+                    "x": 32,
+                    "y": 10
+                },
+                "panelIndex": "m-by-pi",
+                "type": "vis"
+            },
+            {
+                "embeddableConfig": {
+                    "attributes": {
+                        "references": [],
+                        "state": {
+                            "adHocDataViews": {
+                                "logs-stealed.machine-*-6d5427ede5a64cb5160c097b070bb37032253ab2d47f3a445774847a28372ea9": {
+                                    "allowNoIndex": false,
+                                    "id": "logs-stealed.machine-*-6d5427ede5a64cb5160c097b070bb37032253ab2d47f3a445774847a28372ea9",
+                                    "name": "logs-stealed.machine-*",
+                                    "sourceFilters": [],
+                                    "title": "logs-stealed.machine-*",
+                                    "type": "esql"
+                                }
+                            },
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "layer_0": {
+                                            "columns": [
+                                                {
+                                                    "columnId": "metric_accessor_metric",
+                                                    "fieldName": "Internal credentials on internal machines",
+                                                    "meta": {
+                                                        "type": "number"
+                                                    }
+                                                }
+                                            ],
+                                            "ignoreGlobalFilters": false,
+                                            "index": "logs-stealed.machine-*-6d5427ede5a64cb5160c097b070bb37032253ab2d47f3a445774847a28372ea9",
+                                            "query": {
+                                                "esql": "FROM logs-stealed.machine-*\n| WHERE stealed.machine.scope == \"internal\"\n  AND event.kind == \"state\"\n| INLINE STATS latest = MAX(@timestamp)\n| WHERE @timestamp >= latest - 1 hour\n| EVAL credentials = COALESCE(stealed.machine.credentials_internal, 0::long)\n| STATS credentials = MAX(credentials) BY event.id\n| STATS `Internal credentials on internal machines` = SUM(credentials)"
+                                            }
+                                        }
+                                    }
+                                }
+                            },
+                            "filters": [],
+                            "internalReferences": [
+                                {
+                                    "id": "logs-stealed.machine-*-6d5427ede5a64cb5160c097b070bb37032253ab2d47f3a445774847a28372ea9",
+                                    "name": "indexpattern-datasource-layer-layer_0",
+                                    "type": "index-pattern"
+                                }
+                            ],
+                            "query": {
+                                "esql": "FROM logs-stealed.machine-*\n| WHERE stealed.machine.scope == \"internal\"\n  AND event.kind == \"state\"\n| INLINE STATS latest = MAX(@timestamp)\n| WHERE @timestamp >= latest - 1 hour\n| EVAL credentials = COALESCE(stealed.machine.credentials_internal, 0::long)\n| STATS credentials = MAX(credentials) BY event.id\n| STATS `Internal credentials on internal machines` = SUM(credentials)"
+                            },
+                            "visualization": {
+                                "density": "default",
+                                "layerId": "layer_0",
+                                "layerType": "data",
+                                "metricAccessor": "metric_accessor_metric",
+                                "primaryAlign": "right",
+                                "primaryPosition": "bottom",
+                                "showBar": false,
+                                "titlesTextAlign": "left",
+                                "valueFontMode": "default"
+                            }
+                        },
+                        "title": "",
+                        "version": 3,
+                        "visualizationType": "lnsMetric"
+                    },
+                    "drilldowns": []
+                },
+                "gridData": {
+                    "h": 6,
+                    "i": "m-sum-cred-int",
+                    "sectionId": "m-internal",
+                    "w": 24,
+                    "x": 0,
+                    "y": 0
+                },
+                "panelIndex": "m-sum-cred-int",
+                "type": "vis"
+            },
+            {
+                "embeddableConfig": {
+                    "attributes": {
+                        "references": [],
+                        "state": {
+                            "adHocDataViews": {
+                                "logs-stealed.machine-*-6ad852f507c8649dc265c06059325a81c28c0768519d176c972d50f32c1f92b2": {
+                                    "allowNoIndex": false,
+                                    "id": "logs-stealed.machine-*-6ad852f507c8649dc265c06059325a81c28c0768519d176c972d50f32c1f92b2",
+                                    "name": "logs-stealed.machine-*",
+                                    "sourceFilters": [],
+                                    "title": "logs-stealed.machine-*",
+                                    "type": "esql"
+                                }
+                            },
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "layer_0": {
+                                            "columns": [
+                                                {
+                                                    "columnId": "metric_accessor_metric",
+                                                    "fieldName": "Cookies on internal machines",
+                                                    "meta": {
+                                                        "type": "number"
+                                                    }
+                                                }
+                                            ],
+                                            "ignoreGlobalFilters": false,
+                                            "index": "logs-stealed.machine-*-6ad852f507c8649dc265c06059325a81c28c0768519d176c972d50f32c1f92b2",
+                                            "query": {
+                                                "esql": "FROM logs-stealed.machine-*\n| WHERE stealed.machine.scope == \"internal\" AND event.kind == \"state\"\n| INLINE STATS latest = MAX(@timestamp)\n| WHERE @timestamp >= latest - 1 hour\n| EVAL cookies = COALESCE(stealed.machine.cookies, TO_LONG(0))\n| STATS cookies = MAX(cookies) BY event.id\n| STATS `Cookies on internal machines` = SUM(cookies)"
+                                            }
+                                        }
+                                    }
+                                }
+                            },
+                            "filters": [],
+                            "internalReferences": [
+                                {
+                                    "id": "logs-stealed.machine-*-6ad852f507c8649dc265c06059325a81c28c0768519d176c972d50f32c1f92b2",
+                                    "name": "indexpattern-datasource-layer-layer_0",
+                                    "type": "index-pattern"
+                                }
+                            ],
+                            "query": {
+                                "esql": "FROM logs-stealed.machine-*\n| WHERE stealed.machine.scope == \"internal\" AND event.kind == \"state\"\n| INLINE STATS latest = MAX(@timestamp)\n| WHERE @timestamp >= latest - 1 hour\n| EVAL cookies = COALESCE(stealed.machine.cookies, TO_LONG(0))\n| STATS cookies = MAX(cookies) BY event.id\n| STATS `Cookies on internal machines` = SUM(cookies)"
+                            },
+                            "visualization": {
+                                "density": "default",
+                                "layerId": "layer_0",
+                                "layerType": "data",
+                                "metricAccessor": "metric_accessor_metric",
+                                "primaryAlign": "right",
+                                "primaryPosition": "bottom",
+                                "showBar": false,
+                                "titlesTextAlign": "left",
+                                "valueFontMode": "default"
+                            }
+                        },
+                        "title": "",
+                        "version": 3,
+                        "visualizationType": "lnsMetric"
+                    },
+                    "drilldowns": []
+                },
+                "gridData": {
+                    "h": 6,
+                    "i": "m-sum-cookies",
+                    "sectionId": "m-internal",
+                    "w": 24,
+                    "x": 24,
+                    "y": 0
+                },
+                "panelIndex": "m-sum-cookies",
+                "type": "vis"
+            },
+            {
+                "embeddableConfig": {
+                    "attributes": {
+                        "references": [],
+                        "state": {
+                            "adHocDataViews": {
+                                "logs-stealed.machine-*-5acdd2f6d21a5eb584f6214d871aabd5b1cd4638a1068dd022a6d29f172e2550": {
+                                    "allowNoIndex": false,
+                                    "id": "logs-stealed.machine-*-5acdd2f6d21a5eb584f6214d871aabd5b1cd4638a1068dd022a6d29f172e2550",
+                                    "name": "logs-stealed.machine-*",
+                                    "sourceFilters": [],
+                                    "title": "logs-stealed.machine-*",
+                                    "type": "esql"
+                                }
+                            },
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "layer_0": {
+                                            "columns": [
+                                                {
+                                                    "columnId": "datatable_accessor_row_0",
+                                                    "fieldName": "event.id",
+                                                    "meta": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "datatable_accessor_row_1",
+                                                    "fieldName": "host.name",
+                                                    "meta": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "datatable_accessor_row_2",
+                                                    "customLabel": true,
+                                                    "fieldName": "threat.software.name",
+                                                    "label": "Family",
+                                                    "meta": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "datatable_accessor_row_3",
+                                                    "customLabel": true,
+                                                    "fieldName": "host.geo.country_iso_code",
+                                                    "label": "Country",
+                                                    "meta": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "datatable_accessor_row_4",
+                                                    "customLabel": true,
+                                                    "fieldName": "stealed.machine.has_live_cookies",
+                                                    "label": "Live cookies",
+                                                    "meta": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "datatable_accessor_row_5",
+                                                    "customLabel": true,
+                                                    "fieldName": "stealed.machine.first_collected",
+                                                    "label": "First collected",
+                                                    "meta": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "datatable_accessor_metric_0",
+                                                    "fieldName": "credentials_internal",
+                                                    "inMetricDimension": true,
+                                                    "meta": {
+                                                        "type": "number"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "datatable_accessor_metric_1",
+                                                    "fieldName": "cookies",
+                                                    "inMetricDimension": true,
+                                                    "meta": {
+                                                        "type": "number"
+                                                    }
+                                                }
+                                            ],
+                                            "ignoreGlobalFilters": false,
+                                            "index": "logs-stealed.machine-*-5acdd2f6d21a5eb584f6214d871aabd5b1cd4638a1068dd022a6d29f172e2550",
+                                            "query": {
+                                                "esql": "FROM logs-stealed.machine-*\n| WHERE event.kind == \"state\" AND stealed.machine.scope == \"internal\"\n| INLINE STATS latest = MAX(@timestamp)\n| WHERE @timestamp >= latest - 1 hour\n| STATS credentials_internal = MAX(stealed.machine.credentials_internal), cookies = MAX(stealed.machine.cookies) BY event.id, host.name, threat.software.name, host.geo.country_iso_code, stealed.machine.has_live_cookies, stealed.machine.first_collected\n| SORT stealed.machine.has_live_cookies DESC, credentials_internal DESC NULLS LAST\n| LIMIT 100"
+                                            }
+                                        }
+                                    }
+                                }
+                            },
+                            "filters": [],
+                            "internalReferences": [
+                                {
+                                    "id": "logs-stealed.machine-*-5acdd2f6d21a5eb584f6214d871aabd5b1cd4638a1068dd022a6d29f172e2550",
+                                    "name": "indexpattern-datasource-layer-layer_0",
+                                    "type": "index-pattern"
+                                }
+                            ],
+                            "query": {
+                                "esql": "FROM logs-stealed.machine-*\n| WHERE event.kind == \"state\" AND stealed.machine.scope == \"internal\"\n| INLINE STATS latest = MAX(@timestamp)\n| WHERE @timestamp >= latest - 1 hour\n| STATS credentials_internal = MAX(stealed.machine.credentials_internal), cookies = MAX(stealed.machine.cookies) BY event.id, host.name, threat.software.name, host.geo.country_iso_code, stealed.machine.has_live_cookies, stealed.machine.first_collected\n| SORT stealed.machine.has_live_cookies DESC, credentials_internal DESC NULLS LAST\n| LIMIT 100"
+                            },
+                            "visualization": {
+                                "columns": [
+                                    {
+                                        "alignment": "left",
+                                        "columnId": "datatable_accessor_row_0",
+                                        "hidden": true,
+                                        "isMetric": false,
+                                        "isTransposed": false,
+                                        "oneClickFilter": false
+                                    },
+                                    {
+                                        "alignment": "left",
+                                        "columnId": "datatable_accessor_row_1",
+                                        "hidden": false,
+                                        "isMetric": false,
+                                        "isTransposed": false,
+                                        "oneClickFilter": false
+                                    },
+                                    {
+                                        "alignment": "left",
+                                        "columnId": "datatable_accessor_row_2",
+                                        "hidden": false,
+                                        "isMetric": false,
+                                        "isTransposed": false,
+                                        "oneClickFilter": false
+                                    },
+                                    {
+                                        "alignment": "left",
+                                        "columnId": "datatable_accessor_row_3",
+                                        "hidden": false,
+                                        "isMetric": false,
+                                        "isTransposed": false,
+                                        "oneClickFilter": false
+                                    },
+                                    {
+                                        "alignment": "left",
+                                        "columnId": "datatable_accessor_row_4",
+                                        "hidden": false,
+                                        "isMetric": false,
+                                        "isTransposed": false,
+                                        "oneClickFilter": false
+                                    },
+                                    {
+                                        "alignment": "left",
+                                        "columnId": "datatable_accessor_row_5",
+                                        "hidden": false,
+                                        "isMetric": false,
+                                        "isTransposed": false,
+                                        "oneClickFilter": false
+                                    },
+                                    {
+                                        "alignment": "right",
+                                        "columnId": "datatable_accessor_metric_0",
+                                        "hidden": false,
+                                        "isMetric": true,
+                                        "isTransposed": false
+                                    },
+                                    {
+                                        "alignment": "right",
+                                        "columnId": "datatable_accessor_metric_1",
+                                        "hidden": false,
+                                        "isMetric": true,
+                                        "isTransposed": false
+                                    }
+                                ],
+                                "layerId": "layer_0",
+                                "layerType": "data"
+                            }
+                        },
+                        "title": "Internal compromised machines",
+                        "version": 3,
+                        "visualizationType": "lnsDatatable"
+                    },
+                    "drilldowns": [],
+                    "title": "Internal compromised machines"
+                },
+                "gridData": {
+                    "h": 14,
+                    "i": "m-internal-table",
+                    "sectionId": "m-internal",
+                    "w": 48,
+                    "x": 0,
+                    "y": 6
+                },
+                "panelIndex": "m-internal-table",
+                "type": "vis"
+            }
+        ],
+        "refreshInterval": {
+            "pause": true,
+            "value": 0
+        },
+        "sections": [
+            {
+                "collapsed": false,
+                "gridData": {
+                    "i": "m-kpis",
+                    "y": 3
+                },
+                "title": "Current state (latest snapshot)"
+            },
+            {
+                "collapsed": false,
+                "gridData": {
+                    "i": "m-trend",
+                    "y": 4
+                },
+                "title": "New machines over time"
+            },
+            {
+                "collapsed": false,
+                "gridData": {
+                    "i": "m-breakdowns",
+                    "y": 5
+                },
+                "title": "Breakdowns (latest snapshot)"
+            },
+            {
+                "collapsed": false,
+                "gridData": {
+                    "i": "m-internal",
+                    "y": 6
+                },
+                "title": "Internal exposure (latest snapshot)"
+            }
+        ],
+        "timeFrom": "now-90d/d",
+        "timeRestore": true,
+        "timeTo": "now",
+        "title": "[Logs Stealed] Compromised machines"
+    },
+    "coreMigrationVersion": "8.8.0",
+    "created_at": "2026-10-29T20:32:18.059Z",
+    "created_by": "u_ns-iZ98BUGs0TCCAcTtsKYrKVLCPcMXGOcSxvEeLfxM_0",
+    "id": "stealed-64de8871-a949-47e6-b7b8-144d10add7c6",
+    "references": [
+        {
+            "id": "stealed-endpoint-security-solution-default",
+            "name": "tag-ref-endpoint-security-solution-default",
+            "type": "tag"
+        }
+    ],
+    "type": "dashboard",
+    "typeMigrationVersion": "10.3.0",
+    "updated_by": "u_ns-iZ98BUGs0TCCAcTtsKYrKVLCPcMXGOcSxvEeLfxM_0"
+}

@@ -1,0 +1,156 @@
+{
+    "expected": [
+        {
+            "@timestamp": "2025-01-30T00:00:00.000Z",
+            "ecs": {
+                "version": "9.3.0"
+            },
+            "event": {
+                "category": [
+                    "threat"
+                ],
+                "id": "00000abc000000000000000000009aab",
+                "kind": "event",
+                "original": "{\"username\":\"erin.davis@example.com\",\"password\":\"410ccf6a83ad\",\"password_masked\":true,\"type\":\"Combo\",\"first_seen\":\"2025-01-05\",\"last_seen\":\"2025-01-30\",\"host\":\"id.brand-store.example.net\",\"domain\":\"id.brand-store.example.net\",\"local_part\":null,\"protocol\":\"https\",\"email_domain\":\"example.com\",\"root_domain\":\"brand-store.example.net\",\"country\":null,\"software\":null,\"stealer_name\":null,\"hash\":\"00000abc000000000000000000009aab\",\"machine_id\":null,\"computer_name\":null,\"hardware_id\":null,\"machine_user\":null,\"ip_address\":null,\"source_count\":1,\"matched_keyword\":\"example-brand\"}",
+                "type": [
+                    "indicator"
+                ]
+            },
+            "related": {
+                "hosts": [
+                    "id.brand-store.example.net"
+                ],
+                "user": [
+                    "erin.davis@example.com"
+                ]
+            },
+            "stealed": {
+                "keyword_leak": {
+                    "email_domain": "example.com",
+                    "first_seen": "2025-01-05T00:00:00.000Z",
+                    "last_seen": "2025-01-30T00:00:00.000Z",
+                    "matched_keyword": "example-brand",
+                    "password": {
+                        "masked": true
+                    },
+                    "password_fingerprint": "410ccf6a83ad",
+                    "protocol": "https",
+                    "source_count": 1,
+                    "type": "Combo"
+                }
+            },
+            "tags": [
+                "preserve_original_event"
+            ],
+            "url": {
+                "domain": "id.brand-store.example.net",
+                "original": "id.brand-store.example.net",
+                "registered_domain": "brand-store.example.net"
+            },
+            "user": {
+                "email": "erin.davis@example.com"
+            }
+        },
+        {
+            "@timestamp": "2025-02-12T09:30:45.000Z",
+            "ecs": {
+                "version": "9.3.0"
+            },
+            "event": {
+                "category": [
+                    "threat"
+                ],
+                "id": "00000abc00000000000000000000b99a",
+                "kind": "event",
+                "original": "{\"username\":\"frank.miller@example.com\",\"password\":\"1a4587a4cd35\",\"password_masked\":true,\"type\":\"Combo\",\"first_seen\":\"2025-02-11T08:15:00\",\"last_seen\":\"2025-02-12T09:30:45\",\"host\":\"app.brand-portal.example.com\",\"domain\":\"app.brand-portal.example.com\",\"local_part\":null,\"protocol\":\"https\",\"email_domain\":\"example.com\",\"root_domain\":\"brand-portal.example.com\",\"country\":null,\"software\":null,\"stealer_name\":null,\"hash\":\"00000abc00000000000000000000b99a\",\"machine_id\":null,\"computer_name\":null,\"hardware_id\":null,\"machine_user\":null,\"ip_address\":null,\"source_count\":1,\"matched_keyword\":\"example-brand\"}",
+                "type": [
+                    "indicator"
+                ]
+            },
+            "related": {
+                "hosts": [
+                    "app.brand-portal.example.com"
+                ],
+                "user": [
+                    "frank.miller@example.com"
+                ]
+            },
+            "stealed": {
+                "keyword_leak": {
+                    "email_domain": "example.com",
+                    "first_seen": "2025-02-11T08:15:00.000Z",
+                    "last_seen": "2025-02-12T09:30:45.000Z",
+                    "matched_keyword": "example-brand",
+                    "password": {
+                        "masked": true
+                    },
+                    "password_fingerprint": "1a4587a4cd35",
+                    "protocol": "https",
+                    "source_count": 1,
+                    "type": "Combo"
+                }
+            },
+            "tags": [
+                "preserve_original_event"
+            ],
+            "url": {
+                "domain": "app.brand-portal.example.com",
+                "original": "app.brand-portal.example.com",
+                "registered_domain": "brand-portal.example.com"
+            },
+            "user": {
+                "email": "frank.miller@example.com"
+            }
+        },
+        {
+            "@timestamp": "2025-01-10T00:00:00.000Z",
+            "ecs": {
+                "version": "9.3.0"
+            },
+            "event": {
+                "category": [
+                    "threat"
+                ],
+                "id": "00000abc00000000000000000000c001",
+                "kind": "event",
+                "original": "{\"username\":\"gina.lopez@example.com\",\"password\":\"9f8e7d6c5b4a\",\"password_masked\":true,\"type\":\"Combo\",\"first_seen\":\"2025-01-10\",\"last_seen\":null,\"host\":\"app.brand-portal.example.com\",\"domain\":\"app.brand-portal.example.com\",\"local_part\":null,\"protocol\":\"https\",\"email_domain\":\"example.com\",\"root_domain\":\"brand-portal.example.com\",\"country\":null,\"software\":null,\"stealer_name\":null,\"hash\":\"00000abc00000000000000000000c001\",\"machine_id\":null,\"computer_name\":null,\"hardware_id\":null,\"machine_user\":null,\"ip_address\":null,\"source_count\":1,\"matched_keyword\":\"example-brand\"}",
+                "type": [
+                    "indicator"
+                ]
+            },
+            "related": {
+                "hosts": [
+                    "app.brand-portal.example.com"
+                ],
+                "user": [
+                    "gina.lopez@example.com"
+                ]
+            },
+            "stealed": {
+                "keyword_leak": {
+                    "email_domain": "example.com",
+                    "first_seen": "2025-01-10T00:00:00.000Z",
+                    "matched_keyword": "example-brand",
+                    "password": {
+                        "masked": true
+                    },
+                    "password_fingerprint": "9f8e7d6c5b4a",
+                    "protocol": "https",
+                    "source_count": 1,
+                    "type": "Combo"
+                }
+            },
+            "tags": [
+                "preserve_original_event"
+            ],
+            "url": {
+                "domain": "app.brand-portal.example.com",
+                "original": "app.brand-portal.example.com",
+                "registered_domain": "brand-portal.example.com"
+            },
+            "user": {
+                "email": "gina.lopez@example.com"
+            }
+        }
+    ]
+}

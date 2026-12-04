@@ -1,0 +1,40 @@
+{
+    "expected": [
+        {
+            "@timestamp": "2026-10-29T21:50:17.134212514Z",
+            "ecs": {
+                "version": "9.3.0"
+            },
+            "event": {
+                "category": [
+                    "host"
+                ],
+                "id": "e5f60718293a4b5c6d7e8f90a1b2c3d4",
+                "kind": "state",
+                "original": "{\"machine_hash\":\"e5f60718293a4b5c6d7e8f90a1b2c3d4\",\"computer_name\":\"SPARSE-05\",\"scope\":\"external\",\"logs\":1}",
+                "type": [
+                    "info"
+                ]
+            },
+            "host": {
+                "hostname": "SPARSE-05",
+                "name": "SPARSE-05"
+            },
+            "related": {
+                "hosts": [
+                    "SPARSE-05"
+                ]
+            },
+            "stealed": {
+                "machine": {
+                    "hash": "e5f60718293a4b5c6d7e8f90a1b2c3d4",
+                    "logs": 1,
+                    "scope": "external"
+                }
+            },
+            "tags": [
+                "preserve_original_event"
+            ]
+        }
+    ]
+}

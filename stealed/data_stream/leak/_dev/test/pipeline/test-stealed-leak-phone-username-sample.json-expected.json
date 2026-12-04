@@ -1,0 +1,116 @@
+{
+    "expected": [
+        {
+            "@timestamp": "2025-01-17T06:10:00.000Z",
+            "ecs": {
+                "version": "9.3.0"
+            },
+            "event": {
+                "category": [
+                    "threat"
+                ],
+                "id": "6f409bcf10b6b9c1b1e215a24b4351e0",
+                "kind": "event",
+                "original": "{\"username\":\"+33600000042\",\"password\":\"5daa6ff7253b\",\"password_masked\":true,\"password_locked\":false,\"password_format\":\"fingerprint\",\"has_machine\":true,\"types\":[\"Stealer\"],\"type\":\"Stealer\",\"scope\":\"external\",\"audience\":\"users_personal\",\"first_seen\":\"2025-01-16T19:20:00\",\"last_seen\":\"2025-01-17T06:10:00\",\"host\":\"android://app.example.net\",\"domain\":\"app.example.net\",\"protocol\":\"android\",\"email_domain\":null,\"root_domain\":\"example.com\",\"upload_date\":null,\"log_date\":null,\"machine_id\":\"MACHINE-0004\",\"computer_name\":\"PHONE-04\",\"hardware_id\":\"hwid-0000-0004\",\"machine_user\":\"user4\",\"ip_address\":\"198.51.100.14\",\"country\":\"FR\",\"software\":\"chrome, profile: 0\",\"stealer_name\":\"ExampleStealer\",\"countries\":[\"FR\"],\"stealers\":[\"ExampleStealer\"],\"softwares\":[\"chrome, profile: 0\"],\"protocols\":[\"android\"],\"hosts\":[\"app.example.net\"],\"ip_addresses\":[\"198.51.100.14\"],\"machine_users\":[\"user4\"],\"computer_names\":[\"PHONE-04\"],\"machine_ids\":[\"MACHINE-0004\"],\"hardware_ids\":[\"hwid-0000-0004\"],\"hash\":\"6f409bcf10b6b9c1b1e215a24b4351e0\",\"source_count\":1,\"sources\":1,\"occurrences\":1,\"files\":1}",
+                "type": [
+                    "indicator"
+                ]
+            },
+            "host": {
+                "geo": {
+                    "country_iso_code": "FR"
+                },
+                "hostname": "PHONE-04",
+                "id": "hwid-0000-0004",
+                "ip": [
+                    "198.51.100.14"
+                ],
+                "name": "PHONE-04"
+            },
+            "related": {
+                "hosts": [
+                    "PHONE-04",
+                    "app.example.net"
+                ],
+                "ip": [
+                    "198.51.100.14"
+                ],
+                "user": [
+                    "+33600000042",
+                    "user4"
+                ]
+            },
+            "stealed": {
+                "leak": {
+                    "audience": "users_personal",
+                    "computer_names": [
+                        "PHONE-04"
+                    ],
+                    "countries": [
+                        "FR"
+                    ],
+                    "files": 1,
+                    "first_seen": "2025-01-16T19:20:00.000Z",
+                    "hardware_ids": [
+                        "hwid-0000-0004"
+                    ],
+                    "has_machine": true,
+                    "hosts": [
+                        "app.example.net"
+                    ],
+                    "last_seen": "2025-01-17T06:10:00.000Z",
+                    "machine_id": "MACHINE-0004",
+                    "machine_ids": [
+                        "MACHINE-0004"
+                    ],
+                    "machine_user": "user4",
+                    "machine_users": [
+                        "user4"
+                    ],
+                    "occurrences": 1,
+                    "password": {
+                        "format": "fingerprint",
+                        "locked": false,
+                        "masked": true
+                    },
+                    "password_fingerprint": "5daa6ff7253b",
+                    "protocol": "android",
+                    "protocols": [
+                        "android"
+                    ],
+                    "scope": "external",
+                    "software": "chrome, profile: 0",
+                    "softwares": [
+                        "chrome, profile: 0"
+                    ],
+                    "source_count": 1,
+                    "sources": 1,
+                    "stealers": [
+                        "ExampleStealer"
+                    ],
+                    "type": "Stealer",
+                    "types": [
+                        "Stealer"
+                    ]
+                }
+            },
+            "tags": [
+                "preserve_original_event"
+            ],
+            "threat": {
+                "software": {
+                    "name": "ExampleStealer",
+                    "type": "Malware"
+                }
+            },
+            "url": {
+                "domain": "app.example.net",
+                "original": "android://app.example.net",
+                "registered_domain": "example.com"
+            },
+            "user": {
+                "name": "+33600000042"
+            }
+        }
+    ]
+}

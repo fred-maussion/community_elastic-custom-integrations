@@ -1,0 +1,69 @@
+{
+    "expected": [
+        {
+            "@timestamp": "2026-10-29T21:50:08.225467993Z",
+            "ecs": {
+                "version": "9.3.0"
+            },
+            "event": {
+                "category": [
+                    "host"
+                ],
+                "id": "hwid-0000-0004",
+                "kind": "state",
+                "original": "{\"machine_hash\":\"d4e5f60718293a4b5c6d7e8f90a1b2c3\",\"origin_hash\":\"3e4d5c6b7a89887796a5b4c3d2e1f003\",\"computer_name\":\"DESKTOP-04\",\"machine_user\":\"user01\",\"hwid\":\"hwid-0000-0004\",\"stealer_family\":\"lumma\",\"country\":\"FR\",\"city\":\"Paris\",\"scope\":\"internal\",\"domain_joined\":true,\"first_collected\":\"2026-10-20\",\"last_collected\":\"2026-10-27\",\"log_date\":null,\"captures\":[],\"last_captured_on\":null,\"logs\":2,\"credentials_total\":101,\"credentials_on_domains\":4,\"credentials_internal\":4,\"credentials_external\":97,\"cookies\":2001,\"has_live_cookies\":true,\"software\":81,\"processes\":61,\"has_stealer_path\":true,\"physical_identity\":\"hw\",\"sources\":null}",
+                "type": [
+                    "info"
+                ]
+            },
+            "host": {
+                "geo": {
+                    "city_name": "Paris",
+                    "country_iso_code": "FR"
+                },
+                "hostname": "DESKTOP-04",
+                "id": "hwid-0000-0004",
+                "name": "DESKTOP-04"
+            },
+            "related": {
+                "hosts": [
+                    "DESKTOP-04"
+                ],
+                "user": [
+                    "user01"
+                ]
+            },
+            "stealed": {
+                "machine": {
+                    "cookies": 2001,
+                    "credentials_external": 97,
+                    "credentials_internal": 4,
+                    "credentials_on_domains": 4,
+                    "credentials_total": 101,
+                    "domain_joined": true,
+                    "first_collected": "2026-10-20T00:00:00.000Z",
+                    "has_live_cookies": true,
+                    "has_stealer_path": true,
+                    "hash": "d4e5f60718293a4b5c6d7e8f90a1b2c3",
+                    "last_collected": "2026-10-27T00:00:00.000Z",
+                    "logs": 2,
+                    "machine_user": "user01",
+                    "origin_hash": "3e4d5c6b7a89887796a5b4c3d2e1f003",
+                    "physical_identity": "hw",
+                    "processes": 61,
+                    "scope": "internal",
+                    "software": 81
+                }
+            },
+            "tags": [
+                "preserve_original_event"
+            ],
+            "threat": {
+                "software": {
+                    "name": "lumma",
+                    "type": "Malware"
+                }
+            }
+        }
+    ]
+}

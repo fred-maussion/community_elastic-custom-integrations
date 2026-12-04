@@ -1,0 +1,128 @@
+interval: {{interval}}
+resource.tracer:
+  enabled: {{enable_request_tracer}}
+  filename: "../../logs/cel/http-request-trace-*.ndjson"
+  maxbackups: 5
+{{#if proxy_url}}
+resource.proxy_url: {{proxy_url}}
+{{/if}}
+{{#if ssl}}
+resource.ssl: {{ssl}}
+{{/if}}
+{{#if http_client_timeout}}
+resource.timeout: {{http_client_timeout}}
+{{/if}}
+resource.rate_limit.limit: 0.3
+resource.rate_limit.burst: 1
+resource.url: {{url}}
+state:
+  api_key: {{api_key}}
+  initial_interval: {{initial_interval}}
+  page_size: {{page_size}}
+redact:
+  fields:
+    - api_key
+# Bookmark: cursor.last_seen (YYYY-MM-DD, newest last_seen of the last completed run); each run restarts one day earlier.
+# The endpoint sorts by last_seen, most recent first (sort_dir is ignored here), and its window defaults to all-time, so the window is always bounded explicitly.
+# Newest first means the first row of page 1 carries the newest last_seen of the window; it is carried in session state and committed to the cursor only on the terminal page.
+# Pagination (page, window_start, window_end, newest) lives in session state and is rebuilt from the bookmark after a restart.
+program: |-
+  (
+    state.?want_more.orValue(false) ?
+      {
+        "page": int(state.page),
+        "start": string(state.window_start),
+        "end": string(state.window_end),
+        "newest": string(state.newest),
+      }
+    :
+      {
+        "page": 1,
+        "start": (
+          state.?cursor.last_seen.optMap(d,
+            timestamp(string(d) + "T00:00:00Z") - duration("24h")
+          )
+        ).orValue(
+          now - duration(state.initial_interval)
+        ).format("2006-01-02"),
+        "end": now.format("2006-01-02"),
+        "newest": "",
+      }
+  ).as(win,
+    state.with(
+      request(
+        "GET",
+        state.url.trim_right("/") + "/leaks/keyword/search?" + {
+          "sort_by": ["last_seen"],
+          "page": [string(win.page)],
+          "page_size": [string(int(state.page_size))],
+          "start_date": [win.start],
+          "end_date": [win.end],
+        }.format_query()
+      ).with(
+        {
+          "Header": {
+            "X-Api-Key": [state.api_key],
+            "Accept": ["application/json"],
+          },
+        }
+      ).do_request().as(resp,
+        ((resp.StatusCode == 200) ? resp.Body.decode_json() : {}).as(body,
+          // A restricted tier (teaser/preview/redacted) is flagged in the envelope; absent flags mean full access.
+          (resp.StatusCode == 200 && [body.?preview.orValue(false), body.?teaser.orValue(false), body.?redacted.orValue(false)].exists(f, f == true)).as(restricted,
+            (resp.StatusCode == 200 && !restricted) ?
+              (
+                (win.page == 1 && size(body.?data.orValue([])) > 0) ?
+                  body.data[0].?last_seen.orValue("").as(ls,
+                    (type(ls) == string && size(ls) >= 10) ? (ls.substring(0, 10)) : win.end
+                  )
+                :
+                  win.newest
+              ).as(newest,
+                {
+                  "events": body.?data.orValue([]).map(e, {"message": e.encode_json()}),
+                  "page": win.page + 1,
+                  "window_start": win.start,
+                  "window_end": win.end,
+                  "newest": newest,
+                  "want_more": size(body.?data.orValue([])) > 0 && win.page < int(body.?total_pages.orValue(0)),
+                  // Advance the bookmark only on the terminal page, once the whole window was collected.
+                  ?"cursor": (
+                    size(body.?data.orValue([])) > 0 && win.page >= int(body.?total_pages.orValue(0)) &&
+                    newest != ""
+                  ) ?
+                    optional.of({"last_seen": newest})
+                  :
+                    optional.none(),
+                }
+              )
+            :
+              {
+                "events": {
+                  "error": {
+                    "code": restricted ? "restricted_sample" : string(resp.StatusCode),
+                    "id": restricted ? "restricted_sample" : string(resp.Status),
+                    "message": "GET /leaks/keyword/search: " + (restricted ? "restricted sample returned (preview/teaser/redacted); check plan, validated assets and API key scope" : ((size(resp.Body) != 0) ? string(resp.Body) : string(resp.Status))),
+                  },
+                },
+                "want_more": false,
+              }
+          )
+        )
+      )
+    )
+  )
+tags:
+{{#if preserve_original_event}}
+  - preserve_original_event
+{{/if}}
+{{#each tags as |tag|}}
+  - {{tag}}
+{{/each}}
+{{#contains "forwarded" tags}}
+publisher_pipeline.disable_host: true
+{{/contains}}
+{{#if processors}}
+processors:
+{{processors}}
+{{/if}}

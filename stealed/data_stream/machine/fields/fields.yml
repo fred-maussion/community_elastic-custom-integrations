@@ -1,0 +1,95 @@
+- name: stealed
+  type: group
+  fields:
+    - name: machine
+      type: group
+      description: 'Compromised machine inventory row returned by the Stealed `/machines` endpoint.'
+      fields:
+        - name: hash
+          type: keyword
+          description: 'Hash of a representative stealer log of the machine. It can change between runs, so it is not an identity key.'
+        - name: origin_hash
+          type: keyword
+          description: 'Smallest tenant credential hash on the machine. Joins to `event.id` of the `leak` data stream.'
+        - name: machine_user
+          type: keyword
+          description: 'Operating system user name of the compromised machine.'
+        - name: scope
+          type: keyword
+          description: '`internal` when an employee credential is on the machine, otherwise `external`.'
+        - name: domain_joined
+          type: boolean
+          description: 'Whether the machine is joined to an organization domain.'
+        - name: physical_identity
+          type: keyword
+          description: 'How the machine is identified physically: `hw` (hardware id), `mid` (machine id) or `none`.'
+        - name: first_collected
+          type: date
+          description: 'First time Stealed collected a log of the machine.'
+        - name: last_collected
+          type: date
+          description: 'Last time Stealed collected a log of the machine.'
+        - name: log_date
+          type: date
+          description: 'Malware-declared log date.'
+        - name: last_captured_on
+          type: date
+          description: 'Most recent day the machine was captured by a stealer.'
+        - name: logs
+          type: long
+          description: 'Number of stealer logs of the machine.'
+        - name: credentials_total
+          type: long
+          description: 'Total number of credentials found on the machine.'
+        - name: credentials_on_domains
+          type: long
+          description: 'Number of credentials on the organization domains.'
+        - name: credentials_internal
+          type: long
+          description: 'Number of internal credentials on the machine.'
+        - name: credentials_external
+          type: long
+          description: 'Number of external credentials on the machine.'
+        - name: cookies
+          type: long
+          description: 'Number of cookies found on the machine.'
+        - name: has_live_cookies
+          type: boolean
+          description: 'Whether at least one stolen session cookie is still valid (session hijack risk).'
+        - name: software
+          type: long
+          description: 'Number of software entries found on the machine.'
+        - name: processes
+          type: long
+          description: 'Number of processes found on the machine.'
+        - name: has_stealer_path
+          type: boolean
+          description: 'Whether the stealer installation path was found on the machine.'
+        - name: captures
+          type: group
+          description: 'Days on which the machine was captured by a stealer.'
+          fields:
+            - name: captured_on
+              type: date
+              description: 'Day the machine was captured.'
+            - name: stealer_family
+              type: keyword
+              description: 'Stealer family that captured the machine that day.'
+        - name: sources
+          type: group
+          description: 'Archive and channels a log came from (null for API keys).'
+          fields:
+            - name: channel
+              type: keyword
+              description: 'Telegram channel the archive was published on.'
+            - name: channels
+              type: keyword
+              normalize:
+                - array
+              description: 'Telegram channels the archive was published on.'
+            - name: file_name
+              type: keyword
+              description: 'Archive file name.'
+            - name: origin
+              type: keyword
+              description: 'Origin of the archive.'

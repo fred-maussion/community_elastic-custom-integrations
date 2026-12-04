@@ -1,0 +1,49 @@
+- name: stealed
+  type: group
+  fields:
+    - name: keyword_leak
+      type: group
+      description: Keyword-matched leak row returned by the Stealed `/leaks/keyword/search` endpoint (one row per credential hash, folded from the full ingestion history).
+      fields:
+        - name: email_domain
+          type: keyword
+          description: Domain part of the leaked account e-mail address.
+        - name: password_fingerprint
+          type: keyword
+          description: 12-hex fingerprint of the leaked password. The clear password is never requested or indexed.
+        - name: password
+          type: group
+          fields:
+            - name: masked
+              type: boolean
+              description: True when the password field holds the fingerprint rather than the clear value.
+        - name: type
+          type: keyword
+          description: Leak type (`Stealer` or `Combo`).
+        - name: first_seen
+          type: date
+          description: Date the credential hash was first seen (date-only in the API).
+        - name: last_seen
+          type: date
+          description: Date the credential hash was last seen (date-only in the API).
+        - name: protocol
+          type: keyword
+          description: Protocol identified for the leaked credential (for example `https`).
+        - name: local_part
+          type: keyword
+          description: Local part of the username when it is an email address (derived by the API).
+        - name: software
+          type: keyword
+          description: Browser or software the credential was extracted from (stealer logs only).
+        - name: machine_id
+          type: keyword
+          description: Machine ID of the infected host (stealer logs only).
+        - name: machine_user
+          type: keyword
+          description: Operating system user on the infected host (stealer logs only).
+        - name: source_count
+          type: long
+          description: Number of distinct sources the credential was observed in.
+        - name: matched_keyword
+          type: keyword
+          description: Active keyword of the organization that matched this row.

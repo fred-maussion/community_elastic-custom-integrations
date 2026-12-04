@@ -1,0 +1,1643 @@
+{
+    "accessControl": {
+        "accessMode": "default",
+        "owner": "u_ns-iZ98BUGs0TCCAcTtsKYrKVLCPcMXGOcSxvEeLfxM_0"
+    },
+    "attributes": {
+        "description": "Overview of leaked credentials (one document per credential hash) and keyword leak matches from the Stealed integration. Passwords are never displayed.",
+        "esqlApproximation": false,
+        "kibanaSavedObjectMeta": {
+            "searchSourceJSON": {
+                "query": {
+                    "language": "kuery",
+                    "query": ""
+                }
+            }
+        },
+        "optionsJSON": {
+            "autoApplyFilters": true,
+            "hidePanelBorders": false,
+            "hidePanelTitles": false,
+            "syncColors": false,
+            "syncCursor": true,
+            "syncTooltips": false,
+            "useMargins": true
+        },
+        "panelsJSON": [
+            {
+                "embeddableConfig": {
+                    "content": "Stealed: Exposure overview \u00b7 [Compromised machines](/app/dashboards#/view/stealed-64de8871-a949-47e6-b7b8-144d10add7c6) \u00b7 [SOC triage](/app/dashboards#/view/stealed-6460cea8-41f9-490c-bdea-4c1135bdd3c9)",
+                    "settings": {
+                        "open_links_in_new_tab": false
+                    }
+                },
+                "gridData": {
+                    "h": 3,
+                    "i": "header",
+                    "w": 48,
+                    "x": 0,
+                    "y": 0
+                },
+                "panelIndex": "header",
+                "type": "markdown"
+            },
+            {
+                "embeddableConfig": {
+                    "attributes": {
+                        "references": [],
+                        "state": {
+                            "adHocDataViews": {
+                                "logs-stealed.leak-*-3dcd6b54f1f324169b8f120b96c4672fb910c850092cae9254e120c7a76a7bd5": {
+                                    "allowNoIndex": false,
+                                    "id": "logs-stealed.leak-*-3dcd6b54f1f324169b8f120b96c4672fb910c850092cae9254e120c7a76a7bd5",
+                                    "name": "logs-stealed.leak-*",
+                                    "sourceFilters": [],
+                                    "title": "logs-stealed.leak-*",
+                                    "type": "esql"
+                                }
+                            },
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "layer_0": {
+                                            "columns": [
+                                                {
+                                                    "columnId": "metric_accessor_metric",
+                                                    "fieldName": "Leaked credentials",
+                                                    "meta": {
+                                                        "type": "number"
+                                                    }
+                                                }
+                                            ],
+                                            "ignoreGlobalFilters": false,
+                                            "index": "logs-stealed.leak-*-3dcd6b54f1f324169b8f120b96c4672fb910c850092cae9254e120c7a76a7bd5",
+                                            "query": {
+                                                "esql": "FROM logs-stealed.leak-*\n| STATS `Leaked credentials` = COUNT_DISTINCT(event.id)"
+                                            }
+                                        }
+                                    }
+                                }
+                            },
+                            "filters": [],
+                            "internalReferences": [
+                                {
+                                    "id": "logs-stealed.leak-*-3dcd6b54f1f324169b8f120b96c4672fb910c850092cae9254e120c7a76a7bd5",
+                                    "name": "indexpattern-datasource-layer-layer_0",
+                                    "type": "index-pattern"
+                                }
+                            ],
+                            "query": {
+                                "esql": "FROM logs-stealed.leak-*\n| STATS `Leaked credentials` = COUNT_DISTINCT(event.id)"
+                            },
+                            "visualization": {
+                                "density": "default",
+                                "layerId": "layer_0",
+                                "layerType": "data",
+                                "metricAccessor": "metric_accessor_metric",
+                                "primaryAlign": "right",
+                                "primaryPosition": "bottom",
+                                "showBar": false,
+                                "titlesTextAlign": "left",
+                                "valueFontMode": "default"
+                            }
+                        },
+                        "title": "",
+                        "version": 3,
+                        "visualizationType": "lnsMetric"
+                    },
+                    "drilldowns": []
+                },
+                "gridData": {
+                    "h": 5,
+                    "i": "kpi-leaks",
+                    "sectionId": "kpis",
+                    "w": 8,
+                    "x": 0,
+                    "y": 0
+                },
+                "panelIndex": "kpi-leaks",
+                "type": "vis"
+            },
+            {
+                "embeddableConfig": {
+                    "attributes": {
+                        "references": [],
+                        "state": {
+                            "adHocDataViews": {
+                                "logs-stealed.leak-*-b46db5ceb0c81aef35c38b9ac10b016db9a73090e537250ffd6bae57596224e6": {
+                                    "allowNoIndex": false,
+                                    "id": "logs-stealed.leak-*-b46db5ceb0c81aef35c38b9ac10b016db9a73090e537250ffd6bae57596224e6",
+                                    "name": "logs-stealed.leak-*",
+                                    "sourceFilters": [],
+                                    "title": "logs-stealed.leak-*",
+                                    "type": "esql"
+                                }
+                            },
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "layer_0": {
+                                            "columns": [
+                                                {
+                                                    "columnId": "metric_accessor_metric",
+                                                    "fieldName": "Exposed accounts",
+                                                    "meta": {
+                                                        "type": "number"
+                                                    }
+                                                }
+                                            ],
+                                            "ignoreGlobalFilters": false,
+                                            "index": "logs-stealed.leak-*-b46db5ceb0c81aef35c38b9ac10b016db9a73090e537250ffd6bae57596224e6",
+                                            "query": {
+                                                "esql": "FROM logs-stealed.leak-*\n| STATS `Exposed accounts` = COUNT_DISTINCT(user.email)"
+                                            }
+                                        }
+                                    }
+                                }
+                            },
+                            "filters": [],
+                            "internalReferences": [
+                                {
+                                    "id": "logs-stealed.leak-*-b46db5ceb0c81aef35c38b9ac10b016db9a73090e537250ffd6bae57596224e6",
+                                    "name": "indexpattern-datasource-layer-layer_0",
+                                    "type": "index-pattern"
+                                }
+                            ],
+                            "query": {
+                                "esql": "FROM logs-stealed.leak-*\n| STATS `Exposed accounts` = COUNT_DISTINCT(user.email)"
+                            },
+                            "visualization": {
+                                "density": "default",
+                                "layerId": "layer_0",
+                                "layerType": "data",
+                                "metricAccessor": "metric_accessor_metric",
+                                "primaryAlign": "right",
+                                "primaryPosition": "bottom",
+                                "showBar": false,
+                                "titlesTextAlign": "left",
+                                "valueFontMode": "default"
+                            }
+                        },
+                        "title": "",
+                        "version": 3,
+                        "visualizationType": "lnsMetric"
+                    },
+                    "drilldowns": []
+                },
+                "gridData": {
+                    "h": 5,
+                    "i": "kpi-users",
+                    "sectionId": "kpis",
+                    "w": 8,
+                    "x": 8,
+                    "y": 0
+                },
+                "panelIndex": "kpi-users",
+                "type": "vis"
+            },
+            {
+                "embeddableConfig": {
+                    "attributes": {
+                        "references": [],
+                        "state": {
+                            "adHocDataViews": {
+                                "logs-stealed.leak-*-a6e5fbb9a5ff9c7eca53a4bb5452f5093c4a50edc5cbe10f371c0c8a5a2ad4d1": {
+                                    "allowNoIndex": false,
+                                    "id": "logs-stealed.leak-*-a6e5fbb9a5ff9c7eca53a4bb5452f5093c4a50edc5cbe10f371c0c8a5a2ad4d1",
+                                    "name": "logs-stealed.leak-*",
+                                    "sourceFilters": [],
+                                    "title": "logs-stealed.leak-*",
+                                    "type": "esql"
+                                }
+                            },
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "layer_0": {
+                                            "columns": [
+                                                {
+                                                    "columnId": "metric_accessor_metric",
+                                                    "customLabel": true,
+                                                    "fieldName": "Affected domains",
+                                                    "label": "Affected domains",
+                                                    "meta": {
+                                                        "type": "number"
+                                                    }
+                                                }
+                                            ],
+                                            "ignoreGlobalFilters": false,
+                                            "index": "logs-stealed.leak-*-a6e5fbb9a5ff9c7eca53a4bb5452f5093c4a50edc5cbe10f371c0c8a5a2ad4d1",
+                                            "query": {
+                                                "esql": "FROM logs-stealed.leak-*\n| STATS `Affected domains` = COUNT_DISTINCT(url.registered_domain)"
+                                            }
+                                        }
+                                    }
+                                }
+                            },
+                            "filters": [],
+                            "internalReferences": [
+                                {
+                                    "id": "logs-stealed.leak-*-a6e5fbb9a5ff9c7eca53a4bb5452f5093c4a50edc5cbe10f371c0c8a5a2ad4d1",
+                                    "name": "indexpattern-datasource-layer-layer_0",
+                                    "type": "index-pattern"
+                                }
+                            ],
+                            "query": {
+                                "esql": "FROM logs-stealed.leak-*\n| STATS `Affected domains` = COUNT_DISTINCT(url.registered_domain)"
+                            },
+                            "visualization": {
+                                "density": "default",
+                                "layerId": "layer_0",
+                                "layerType": "data",
+                                "metricAccessor": "metric_accessor_metric",
+                                "primaryAlign": "right",
+                                "primaryPosition": "bottom",
+                                "showBar": false,
+                                "titlesTextAlign": "left",
+                                "valueFontMode": "default"
+                            }
+                        },
+                        "title": "",
+                        "version": 3,
+                        "visualizationType": "lnsMetric"
+                    },
+                    "drilldowns": []
+                },
+                "gridData": {
+                    "h": 5,
+                    "i": "kpi-domains",
+                    "sectionId": "kpis",
+                    "w": 8,
+                    "x": 16,
+                    "y": 0
+                },
+                "panelIndex": "kpi-domains",
+                "type": "vis"
+            },
+            {
+                "embeddableConfig": {
+                    "attributes": {
+                        "references": [],
+                        "state": {
+                            "adHocDataViews": {
+                                "logs-stealed.leak-*-a29bb97235bfac2ef4a3ddf70c449f2c2511cd55d99df3f96b95947b78be51d3": {
+                                    "allowNoIndex": false,
+                                    "id": "logs-stealed.leak-*-a29bb97235bfac2ef4a3ddf70c449f2c2511cd55d99df3f96b95947b78be51d3",
+                                    "name": "logs-stealed.leak-*",
+                                    "sourceFilters": [],
+                                    "title": "logs-stealed.leak-*",
+                                    "type": "esql"
+                                }
+                            },
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "layer_0": {
+                                            "columns": [
+                                                {
+                                                    "columnId": "metric_accessor_metric",
+                                                    "fieldName": "Internal leaks",
+                                                    "meta": {
+                                                        "type": "number"
+                                                    }
+                                                }
+                                            ],
+                                            "ignoreGlobalFilters": false,
+                                            "index": "logs-stealed.leak-*-a29bb97235bfac2ef4a3ddf70c449f2c2511cd55d99df3f96b95947b78be51d3",
+                                            "query": {
+                                                "esql": "FROM logs-stealed.leak-*\n| WHERE stealed.leak.scope IN (\"internal\", \"both\")\n| STATS `Internal leaks` = COUNT(*)"
+                                            }
+                                        }
+                                    }
+                                }
+                            },
+                            "filters": [],
+                            "internalReferences": [
+                                {
+                                    "id": "logs-stealed.leak-*-a29bb97235bfac2ef4a3ddf70c449f2c2511cd55d99df3f96b95947b78be51d3",
+                                    "name": "indexpattern-datasource-layer-layer_0",
+                                    "type": "index-pattern"
+                                }
+                            ],
+                            "query": {
+                                "esql": "FROM logs-stealed.leak-*\n| WHERE stealed.leak.scope IN (\"internal\", \"both\")\n| STATS `Internal leaks` = COUNT(*)"
+                            },
+                            "visualization": {
+                                "density": "default",
+                                "layerId": "layer_0",
+                                "layerType": "data",
+                                "metricAccessor": "metric_accessor_metric",
+                                "primaryAlign": "right",
+                                "primaryPosition": "bottom",
+                                "showBar": false,
+                                "titlesTextAlign": "left",
+                                "valueFontMode": "default"
+                            }
+                        },
+                        "title": "",
+                        "version": 3,
+                        "visualizationType": "lnsMetric"
+                    },
+                    "drilldowns": []
+                },
+                "gridData": {
+                    "h": 5,
+                    "i": "kpi-internal",
+                    "sectionId": "kpis",
+                    "w": 12,
+                    "x": 24,
+                    "y": 0
+                },
+                "panelIndex": "kpi-internal",
+                "type": "vis"
+            },
+            {
+                "embeddableConfig": {
+                    "attributes": {
+                        "references": [],
+                        "state": {
+                            "adHocDataViews": {
+                                "logs-stealed.leak-*-be54a7bef929f2ff7cd5d396b17fa5fa2e8ac0c3245948f4ec747c8c38ddd37d": {
+                                    "allowNoIndex": false,
+                                    "id": "logs-stealed.leak-*-be54a7bef929f2ff7cd5d396b17fa5fa2e8ac0c3245948f4ec747c8c38ddd37d",
+                                    "name": "logs-stealed.leak-*",
+                                    "sourceFilters": [],
+                                    "title": "logs-stealed.leak-*",
+                                    "type": "esql"
+                                }
+                            },
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "layer_0": {
+                                            "columns": [
+                                                {
+                                                    "columnId": "metric_accessor_metric",
+                                                    "fieldName": "Leaks with infected machine",
+                                                    "meta": {
+                                                        "type": "number"
+                                                    }
+                                                }
+                                            ],
+                                            "ignoreGlobalFilters": false,
+                                            "index": "logs-stealed.leak-*-be54a7bef929f2ff7cd5d396b17fa5fa2e8ac0c3245948f4ec747c8c38ddd37d",
+                                            "query": {
+                                                "esql": "FROM logs-stealed.leak-*\n| WHERE stealed.leak.has_machine == true\n| STATS `Leaks with infected machine` = COUNT(*)"
+                                            }
+                                        }
+                                    }
+                                }
+                            },
+                            "filters": [],
+                            "internalReferences": [
+                                {
+                                    "id": "logs-stealed.leak-*-be54a7bef929f2ff7cd5d396b17fa5fa2e8ac0c3245948f4ec747c8c38ddd37d",
+                                    "name": "indexpattern-datasource-layer-layer_0",
+                                    "type": "index-pattern"
+                                }
+                            ],
+                            "query": {
+                                "esql": "FROM logs-stealed.leak-*\n| WHERE stealed.leak.has_machine == true\n| STATS `Leaks with infected machine` = COUNT(*)"
+                            },
+                            "visualization": {
+                                "density": "default",
+                                "layerId": "layer_0",
+                                "layerType": "data",
+                                "metricAccessor": "metric_accessor_metric",
+                                "primaryAlign": "right",
+                                "primaryPosition": "bottom",
+                                "showBar": false,
+                                "titlesTextAlign": "left",
+                                "valueFontMode": "default"
+                            }
+                        },
+                        "title": "",
+                        "version": 3,
+                        "visualizationType": "lnsMetric"
+                    },
+                    "drilldowns": []
+                },
+                "gridData": {
+                    "h": 5,
+                    "i": "kpi-machine",
+                    "sectionId": "kpis",
+                    "w": 12,
+                    "x": 36,
+                    "y": 0
+                },
+                "panelIndex": "kpi-machine",
+                "type": "vis"
+            },
+            {
+                "embeddableConfig": {
+                    "attributes": {
+                        "references": [],
+                        "state": {
+                            "adHocDataViews": {
+                                "logs-stealed.leak-*-@timestamp": {
+                                    "allowNoIndex": false,
+                                    "id": "logs-stealed.leak-*-@timestamp",
+                                    "name": "logs-stealed.leak-*",
+                                    "sourceFilters": [],
+                                    "timeFieldName": "@timestamp",
+                                    "title": "logs-stealed.leak-*",
+                                    "type": "esql"
+                                }
+                            },
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "bar_stacked_0": {
+                                            "columns": [
+                                                {
+                                                    "columnId": "bar_stacked_0_x",
+                                                    "fieldName": "@timestamp",
+                                                    "meta": {
+                                                        "type": "date"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "bar_stacked_0_y_0",
+                                                    "fieldName": "Credential Count",
+                                                    "meta": {
+                                                        "type": "number"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "bar_stacked_0_breakdown",
+                                                    "fieldName": "scope",
+                                                    "meta": {
+                                                        "type": "string"
+                                                    }
+                                                }
+                                            ],
+                                            "ignoreGlobalFilters": false,
+                                            "index": "logs-stealed.leak-*-@timestamp",
+                                            "query": {
+                                                "esql": "FROM logs-stealed.leak-*\n| EVAL scope = COALESCE(stealed.leak.scope, \"(missing)\")\n| STATS `Credential Count` = COUNT() BY `@timestamp` = BUCKET(@timestamp, 100, ?_tstart, ?_tend), scope\n| SORT `@timestamp`"
+                                            },
+                                            "timeField": "@timestamp"
+                                        }
+                                    }
+                                }
+                            },
+                            "filters": [],
+                            "internalReferences": [
+                                {
+                                    "id": "logs-stealed.leak-*-@timestamp",
+                                    "name": "indexpattern-datasource-layer-bar_stacked_0",
+                                    "type": "index-pattern"
+                                }
+                            ],
+                            "query": {
+                                "esql": "FROM logs-stealed.leak-*\n| EVAL scope = COALESCE(stealed.leak.scope, \"(missing)\")\n| STATS `Credential Count` = COUNT() BY `@timestamp` = BUCKET(@timestamp, 100, ?_tstart, ?_tend), scope\n| SORT `@timestamp`"
+                            },
+                            "visualization": {
+                                "axisTitlesVisibilitySettings": {
+                                    "x": false,
+                                    "yLeft": false,
+                                    "yRight": true
+                                },
+                                "gridlinesVisibilitySettings": {
+                                    "x": true,
+                                    "yLeft": true,
+                                    "yRight": true
+                                },
+                                "hideEndzones": true,
+                                "labelsOrientation": {
+                                    "x": 0,
+                                    "yLeft": 0,
+                                    "yRight": 0
+                                },
+                                "layers": [
+                                    {
+                                        "accessors": [
+                                            "bar_stacked_0_y_0"
+                                        ],
+                                        "colorMapping": {
+                                            "assignments": [],
+                                            "colorMode": {
+                                                "type": "categorical"
+                                            },
+                                            "paletteId": "default",
+                                            "specialAssignments": [
+                                                {
+                                                    "color": {
+                                                        "type": "loop"
+                                                    },
+                                                    "rules": [
+                                                        {
+                                                            "type": "other"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        },
+                                        "layerId": "bar_stacked_0",
+                                        "layerType": "data",
+                                        "seriesType": "bar_stacked",
+                                        "splitAccessors": [
+                                            "bar_stacked_0_breakdown"
+                                        ],
+                                        "xAccessor": "bar_stacked_0_x",
+                                        "yConfig": [
+                                            {
+                                                "axisMode": "left",
+                                                "forAccessor": "bar_stacked_0_y_0"
+                                            }
+                                        ]
+                                    }
+                                ],
+                                "legend": {
+                                    "isVisible": true,
+                                    "legendStats": [
+                                        "average",
+                                        "min",
+                                        "max"
+                                    ],
+                                    "maxLines": 1,
+                                    "position": "bottom",
+                                    "showSingleSeries": true
+                                },
+                                "minBarHeight": 1,
+                                "preferredSeriesType": "bar_stacked",
+                                "showCurrentTimeMarker": false,
+                                "tickLabelsVisibilitySettings": {
+                                    "x": true,
+                                    "yLeft": true,
+                                    "yRight": true
+                                },
+                                "valueLabels": "hide",
+                                "xExtent": {
+                                    "mode": "dataBounds",
+                                    "niceValues": false
+                                },
+                                "yLeftExtent": {
+                                    "mode": "full",
+                                    "niceValues": true
+                                },
+                                "yLeftScale": "linear"
+                            }
+                        },
+                        "title": "Leaked credential count by scope over time",
+                        "version": 3,
+                        "visualizationType": "lnsXY"
+                    },
+                    "drilldowns": [],
+                    "title": "Leaked credential count by scope over time"
+                },
+                "gridData": {
+                    "h": 10,
+                    "i": "trend-scope",
+                    "sectionId": "trends",
+                    "w": 24,
+                    "x": 0,
+                    "y": 0
+                },
+                "panelIndex": "trend-scope",
+                "type": "vis"
+            },
+            {
+                "embeddableConfig": {
+                    "attributes": {
+                        "references": [],
+                        "state": {
+                            "adHocDataViews": {
+                                "logs-stealed.leak-*-2e1bcb4993c805e243f770f7b36cd6fa6bba55a82d948fdada4a61e0f4d4e3b1": {
+                                    "allowNoIndex": false,
+                                    "id": "logs-stealed.leak-*-2e1bcb4993c805e243f770f7b36cd6fa6bba55a82d948fdada4a61e0f4d4e3b1",
+                                    "name": "logs-stealed.leak-*",
+                                    "sourceFilters": [],
+                                    "title": "logs-stealed.leak-*",
+                                    "type": "esql"
+                                }
+                            },
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "bar_stacked_0": {
+                                            "columns": [
+                                                {
+                                                    "columnId": "bar_stacked_0_x",
+                                                    "fieldName": "time_bucket",
+                                                    "meta": {
+                                                        "type": "date"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "bar_stacked_0_y_0",
+                                                    "fieldName": "credential_count",
+                                                    "meta": {
+                                                        "type": "number"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "bar_stacked_0_breakdown",
+                                                    "fieldName": "leak_type",
+                                                    "meta": {
+                                                        "type": "string"
+                                                    }
+                                                }
+                                            ],
+                                            "ignoreGlobalFilters": false,
+                                            "index": "logs-stealed.leak-*-2e1bcb4993c805e243f770f7b36cd6fa6bba55a82d948fdada4a61e0f4d4e3b1",
+                                            "query": {
+                                                "esql": "FROM logs-stealed.leak-*\n| MV_EXPAND stealed.leak.types\n| EVAL leak_type = COALESCE(stealed.leak.types, \"(missing)\")\n| STATS credential_count = COUNT(*) BY leak_type, time_bucket = BUCKET(@timestamp, 1 day)\n| SORT time_bucket, leak_type"
+                                            }
+                                        }
+                                    }
+                                }
+                            },
+                            "filters": [],
+                            "internalReferences": [
+                                {
+                                    "id": "logs-stealed.leak-*-2e1bcb4993c805e243f770f7b36cd6fa6bba55a82d948fdada4a61e0f4d4e3b1",
+                                    "name": "indexpattern-datasource-layer-bar_stacked_0",
+                                    "type": "index-pattern"
+                                }
+                            ],
+                            "query": {
+                                "esql": "FROM logs-stealed.leak-*\n| MV_EXPAND stealed.leak.types\n| EVAL leak_type = COALESCE(stealed.leak.types, \"(missing)\")\n| STATS credential_count = COUNT(*) BY leak_type, time_bucket = BUCKET(@timestamp, 1 day)\n| SORT time_bucket, leak_type"
+                            },
+                            "visualization": {
+                                "axisTitlesVisibilitySettings": {
+                                    "x": false,
+                                    "yLeft": false,
+                                    "yRight": true
+                                },
+                                "gridlinesVisibilitySettings": {
+                                    "x": true,
+                                    "yLeft": true,
+                                    "yRight": true
+                                },
+                                "hideEndzones": true,
+                                "labelsOrientation": {
+                                    "x": 0,
+                                    "yLeft": 0,
+                                    "yRight": 0
+                                },
+                                "layers": [
+                                    {
+                                        "accessors": [
+                                            "bar_stacked_0_y_0"
+                                        ],
+                                        "colorMapping": {
+                                            "assignments": [],
+                                            "colorMode": {
+                                                "type": "categorical"
+                                            },
+                                            "paletteId": "default",
+                                            "specialAssignments": [
+                                                {
+                                                    "color": {
+                                                        "type": "loop"
+                                                    },
+                                                    "rules": [
+                                                        {
+                                                            "type": "other"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        },
+                                        "layerId": "bar_stacked_0",
+                                        "layerType": "data",
+                                        "seriesType": "bar_stacked",
+                                        "splitAccessors": [
+                                            "bar_stacked_0_breakdown"
+                                        ],
+                                        "xAccessor": "bar_stacked_0_x",
+                                        "yConfig": [
+                                            {
+                                                "axisMode": "left",
+                                                "forAccessor": "bar_stacked_0_y_0"
+                                            }
+                                        ]
+                                    }
+                                ],
+                                "legend": {
+                                    "isVisible": true,
+                                    "layout": "list",
+                                    "position": "bottom"
+                                },
+                                "minBarHeight": 1,
+                                "preferredSeriesType": "bar_stacked",
+                                "showCurrentTimeMarker": false,
+                                "tickLabelsVisibilitySettings": {
+                                    "x": true,
+                                    "yLeft": true,
+                                    "yRight": true
+                                },
+                                "valueLabels": "hide",
+                                "xExtent": {
+                                    "mode": "dataBounds",
+                                    "niceValues": false
+                                },
+                                "yLeftExtent": {
+                                    "mode": "full",
+                                    "niceValues": true
+                                },
+                                "yLeftScale": "linear"
+                            }
+                        },
+                        "title": "Leaked credentials by leak type over time",
+                        "version": 3,
+                        "visualizationType": "lnsXY"
+                    },
+                    "drilldowns": [],
+                    "title": "Leaked credentials by leak type over time"
+                },
+                "gridData": {
+                    "h": 10,
+                    "i": "trend-types",
+                    "sectionId": "trends",
+                    "w": 24,
+                    "x": 24,
+                    "y": 0
+                },
+                "panelIndex": "trend-types",
+                "type": "vis"
+            },
+            {
+                "embeddableConfig": {
+                    "attributes": {
+                        "references": [],
+                        "state": {
+                            "adHocDataViews": {
+                                "logs-stealed.leak-*-0d2ff1b800eb3972cc169a6b70d0e24998fba148c423d60401ee6b5f8fcc6ecd": {
+                                    "allowNoIndex": false,
+                                    "id": "logs-stealed.leak-*-0d2ff1b800eb3972cc169a6b70d0e24998fba148c423d60401ee6b5f8fcc6ecd",
+                                    "name": "logs-stealed.leak-*",
+                                    "sourceFilters": [],
+                                    "title": "logs-stealed.leak-*",
+                                    "type": "esql"
+                                }
+                            },
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "layer_0": {
+                                            "columns": [
+                                                {
+                                                    "columnId": "partition_value_accessor_metric_0",
+                                                    "fieldName": "Credential Count",
+                                                    "meta": {
+                                                        "type": "number"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "partition_value_accessor_group_by_0",
+                                                    "fieldName": "audience",
+                                                    "meta": {
+                                                        "type": "string"
+                                                    }
+                                                }
+                                            ],
+                                            "ignoreGlobalFilters": false,
+                                            "index": "logs-stealed.leak-*-0d2ff1b800eb3972cc169a6b70d0e24998fba148c423d60401ee6b5f8fcc6ecd",
+                                            "query": {
+                                                "esql": "FROM logs-stealed.leak-*\n| STATS `Credential Count` = COUNT(*) BY audience = COALESCE(stealed.leak.audience, \"(missing)\")\n| SORT `Credential Count` DESC"
+                                            }
+                                        }
+                                    }
+                                }
+                            },
+                            "filters": [],
+                            "internalReferences": [
+                                {
+                                    "id": "logs-stealed.leak-*-0d2ff1b800eb3972cc169a6b70d0e24998fba148c423d60401ee6b5f8fcc6ecd",
+                                    "name": "indexpattern-datasource-layer-layer_0",
+                                    "type": "index-pattern"
+                                }
+                            ],
+                            "query": {
+                                "esql": "FROM logs-stealed.leak-*\n| STATS `Credential Count` = COUNT(*) BY audience = COALESCE(stealed.leak.audience, \"(missing)\")\n| SORT `Credential Count` DESC"
+                            },
+                            "visualization": {
+                                "layers": [
+                                    {
+                                        "allowMultipleMetrics": false,
+                                        "categoryDisplay": "default",
+                                        "colorMapping": {
+                                            "assignments": [],
+                                            "colorMode": {
+                                                "type": "categorical"
+                                            },
+                                            "paletteId": "default",
+                                            "specialAssignments": [
+                                                {
+                                                    "color": {
+                                                        "type": "loop"
+                                                    },
+                                                    "rules": [
+                                                        {
+                                                            "type": "other"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        },
+                                        "emptySizeRatio": 0.54,
+                                        "layerId": "layer_0",
+                                        "layerType": "data",
+                                        "legendDisplay": "default",
+                                        "metrics": [
+                                            "partition_value_accessor_metric_0"
+                                        ],
+                                        "numberDisplay": "percent",
+                                        "primaryGroups": [
+                                            "partition_value_accessor_group_by_0"
+                                        ],
+                                        "truncateLegend": false
+                                    }
+                                ],
+                                "shape": "donut"
+                            }
+                        },
+                        "title": "Leaked credential count by audience",
+                        "version": 3,
+                        "visualizationType": "lnsPie"
+                    },
+                    "drilldowns": [],
+                    "title": "Leaked credential count by audience"
+                },
+                "gridData": {
+                    "h": 10,
+                    "i": "by-audience",
+                    "sectionId": "breakdowns",
+                    "w": 24,
+                    "x": 0,
+                    "y": 0
+                },
+                "panelIndex": "by-audience",
+                "type": "vis"
+            },
+            {
+                "embeddableConfig": {
+                    "attributes": {
+                        "references": [],
+                        "state": {
+                            "adHocDataViews": {
+                                "logs-stealed.leak-*-469960bfe0fe75c155502372345ea93802e4316c2fede0ba2024afa152e70c00": {
+                                    "allowNoIndex": false,
+                                    "id": "logs-stealed.leak-*-469960bfe0fe75c155502372345ea93802e4316c2fede0ba2024afa152e70c00",
+                                    "name": "logs-stealed.leak-*",
+                                    "sourceFilters": [],
+                                    "title": "logs-stealed.leak-*",
+                                    "type": "esql"
+                                }
+                            },
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "bar_horizontal_0": {
+                                            "columns": [
+                                                {
+                                                    "columnId": "bar_horizontal_0_x",
+                                                    "fieldName": "url.registered_domain",
+                                                    "meta": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "bar_horizontal_0_y_0",
+                                                    "fieldName": "Leaked Credentials",
+                                                    "meta": {
+                                                        "type": "number"
+                                                    }
+                                                }
+                                            ],
+                                            "ignoreGlobalFilters": false,
+                                            "index": "logs-stealed.leak-*-469960bfe0fe75c155502372345ea93802e4316c2fede0ba2024afa152e70c00",
+                                            "query": {
+                                                "esql": "FROM logs-stealed.leak-*\n| WHERE url.registered_domain IS NOT NULL\n| STATS `Leaked Credentials` = COUNT(*) BY url.registered_domain\n| SORT `Leaked Credentials` DESC\n| LIMIT 10"
+                                            }
+                                        }
+                                    }
+                                }
+                            },
+                            "filters": [],
+                            "internalReferences": [
+                                {
+                                    "id": "logs-stealed.leak-*-469960bfe0fe75c155502372345ea93802e4316c2fede0ba2024afa152e70c00",
+                                    "name": "indexpattern-datasource-layer-bar_horizontal_0",
+                                    "type": "index-pattern"
+                                }
+                            ],
+                            "query": {
+                                "esql": "FROM logs-stealed.leak-*\n| WHERE url.registered_domain IS NOT NULL\n| STATS `Leaked Credentials` = COUNT(*) BY url.registered_domain\n| SORT `Leaked Credentials` DESC\n| LIMIT 10"
+                            },
+                            "visualization": {
+                                "axisTitlesVisibilitySettings": {
+                                    "x": false,
+                                    "yLeft": false,
+                                    "yRight": true
+                                },
+                                "gridlinesVisibilitySettings": {
+                                    "x": true,
+                                    "yLeft": true,
+                                    "yRight": true
+                                },
+                                "hideEndzones": true,
+                                "labelsOrientation": {
+                                    "x": 0,
+                                    "yLeft": 0,
+                                    "yRight": 0
+                                },
+                                "layers": [
+                                    {
+                                        "accessors": [
+                                            "bar_horizontal_0_y_0"
+                                        ],
+                                        "layerId": "bar_horizontal_0",
+                                        "layerType": "data",
+                                        "seriesType": "bar_horizontal",
+                                        "xAccessor": "bar_horizontal_0_x",
+                                        "yConfig": [
+                                            {
+                                                "axisMode": "left",
+                                                "forAccessor": "bar_horizontal_0_y_0"
+                                            }
+                                        ]
+                                    }
+                                ],
+                                "legend": {
+                                    "isVisible": true,
+                                    "layout": "list",
+                                    "position": "bottom"
+                                },
+                                "minBarHeight": 1,
+                                "preferredSeriesType": "bar_horizontal",
+                                "showCurrentTimeMarker": false,
+                                "tickLabelsVisibilitySettings": {
+                                    "x": true,
+                                    "yLeft": true,
+                                    "yRight": true
+                                },
+                                "valueLabels": "hide",
+                                "xExtent": {
+                                    "mode": "dataBounds",
+                                    "niceValues": false
+                                },
+                                "yLeftExtent": {
+                                    "mode": "full",
+                                    "niceValues": true
+                                },
+                                "yLeftScale": "linear"
+                            }
+                        },
+                        "title": "Leaked credentials by registered domain (top 10)",
+                        "version": 3,
+                        "visualizationType": "lnsXY"
+                    },
+                    "drilldowns": [],
+                    "title": "Leaked credentials by registered domain (top 10)"
+                },
+                "gridData": {
+                    "h": 10,
+                    "i": "top-domains",
+                    "sectionId": "breakdowns",
+                    "w": 24,
+                    "x": 24,
+                    "y": 0
+                },
+                "panelIndex": "top-domains",
+                "type": "vis"
+            },
+            {
+                "embeddableConfig": {
+                    "attributes": {
+                        "references": [],
+                        "state": {
+                            "adHocDataViews": {
+                                "logs-stealed.leak-*-821a5cee283bbbbbc9c7cc79c69d309686e773f6ebfb25480ef735bc4ab314d0": {
+                                    "allowNoIndex": false,
+                                    "id": "logs-stealed.leak-*-821a5cee283bbbbbc9c7cc79c69d309686e773f6ebfb25480ef735bc4ab314d0",
+                                    "name": "logs-stealed.leak-*",
+                                    "sourceFilters": [],
+                                    "title": "logs-stealed.leak-*",
+                                    "type": "esql"
+                                }
+                            },
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "bar_horizontal_0": {
+                                            "columns": [
+                                                {
+                                                    "columnId": "bar_horizontal_0_x",
+                                                    "fieldName": "threat.software.name",
+                                                    "meta": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "bar_horizontal_0_y_0",
+                                                    "fieldName": "Leaked Credentials",
+                                                    "meta": {
+                                                        "type": "number"
+                                                    }
+                                                }
+                                            ],
+                                            "ignoreGlobalFilters": false,
+                                            "index": "logs-stealed.leak-*-821a5cee283bbbbbc9c7cc79c69d309686e773f6ebfb25480ef735bc4ab314d0",
+                                            "query": {
+                                                "esql": "FROM logs-stealed.leak-*\n| WHERE threat.software.name IS NOT NULL\n| STATS `Leaked Credentials` = COUNT(*) BY threat.software.name\n| SORT `Leaked Credentials` DESC\n| LIMIT 10"
+                                            }
+                                        }
+                                    }
+                                }
+                            },
+                            "filters": [],
+                            "internalReferences": [
+                                {
+                                    "id": "logs-stealed.leak-*-821a5cee283bbbbbc9c7cc79c69d309686e773f6ebfb25480ef735bc4ab314d0",
+                                    "name": "indexpattern-datasource-layer-bar_horizontal_0",
+                                    "type": "index-pattern"
+                                }
+                            ],
+                            "query": {
+                                "esql": "FROM logs-stealed.leak-*\n| WHERE threat.software.name IS NOT NULL\n| STATS `Leaked Credentials` = COUNT(*) BY threat.software.name\n| SORT `Leaked Credentials` DESC\n| LIMIT 10"
+                            },
+                            "visualization": {
+                                "axisTitlesVisibilitySettings": {
+                                    "x": false,
+                                    "yLeft": false,
+                                    "yRight": true
+                                },
+                                "gridlinesVisibilitySettings": {
+                                    "x": true,
+                                    "yLeft": true,
+                                    "yRight": true
+                                },
+                                "hideEndzones": true,
+                                "labelsOrientation": {
+                                    "x": 0,
+                                    "yLeft": 0,
+                                    "yRight": 0
+                                },
+                                "layers": [
+                                    {
+                                        "accessors": [
+                                            "bar_horizontal_0_y_0"
+                                        ],
+                                        "layerId": "bar_horizontal_0",
+                                        "layerType": "data",
+                                        "seriesType": "bar_horizontal",
+                                        "xAccessor": "bar_horizontal_0_x",
+                                        "yConfig": [
+                                            {
+                                                "axisMode": "left",
+                                                "forAccessor": "bar_horizontal_0_y_0"
+                                            }
+                                        ]
+                                    }
+                                ],
+                                "legend": {
+                                    "isVisible": true,
+                                    "layout": "list",
+                                    "position": "bottom"
+                                },
+                                "minBarHeight": 1,
+                                "preferredSeriesType": "bar_horizontal",
+                                "showCurrentTimeMarker": false,
+                                "tickLabelsVisibilitySettings": {
+                                    "x": true,
+                                    "yLeft": true,
+                                    "yRight": true
+                                },
+                                "valueLabels": "hide",
+                                "xExtent": {
+                                    "mode": "dataBounds",
+                                    "niceValues": false
+                                },
+                                "yLeftExtent": {
+                                    "mode": "full",
+                                    "niceValues": true
+                                },
+                                "yLeftScale": "linear"
+                            }
+                        },
+                        "title": "Leaked credentials by stealer malware family",
+                        "version": 3,
+                        "visualizationType": "lnsXY"
+                    },
+                    "drilldowns": [],
+                    "title": "Leaked credentials by stealer malware family"
+                },
+                "gridData": {
+                    "h": 10,
+                    "i": "top-malware",
+                    "sectionId": "breakdowns",
+                    "w": 16,
+                    "x": 0,
+                    "y": 10
+                },
+                "panelIndex": "top-malware",
+                "type": "vis"
+            },
+            {
+                "embeddableConfig": {
+                    "attributes": {
+                        "references": [],
+                        "state": {
+                            "adHocDataViews": {
+                                "logs-stealed.leak-*-8ba86e4fe7029b5459940f996ba6d5e5907e0f361e5f6ee911307bb9afacdb7c": {
+                                    "allowNoIndex": false,
+                                    "id": "logs-stealed.leak-*-8ba86e4fe7029b5459940f996ba6d5e5907e0f361e5f6ee911307bb9afacdb7c",
+                                    "name": "logs-stealed.leak-*",
+                                    "sourceFilters": [],
+                                    "title": "logs-stealed.leak-*",
+                                    "type": "esql"
+                                }
+                            },
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "layer_0": {
+                                            "columns": [
+                                                {
+                                                    "columnId": "region_map_accessor_metric",
+                                                    "customLabel": true,
+                                                    "fieldName": "Leaked Credential Count",
+                                                    "label": "Leaked Credential Count",
+                                                    "meta": {
+                                                        "type": "number"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "region_map_accessor_region",
+                                                    "customLabel": true,
+                                                    "fieldName": "host.geo.country_iso_code",
+                                                    "label": "Country",
+                                                    "meta": {
+                                                        "type": "string"
+                                                    }
+                                                }
+                                            ],
+                                            "ignoreGlobalFilters": false,
+                                            "index": "logs-stealed.leak-*-8ba86e4fe7029b5459940f996ba6d5e5907e0f361e5f6ee911307bb9afacdb7c",
+                                            "query": {
+                                                "esql": "FROM logs-stealed.leak-*\n| WHERE host.geo.country_iso_code IS NOT NULL\n| STATS `Leaked Credential Count` = COUNT(*) BY host.geo.country_iso_code"
+                                            }
+                                        }
+                                    }
+                                }
+                            },
+                            "filters": [],
+                            "internalReferences": [
+                                {
+                                    "id": "logs-stealed.leak-*-8ba86e4fe7029b5459940f996ba6d5e5907e0f361e5f6ee911307bb9afacdb7c",
+                                    "name": "indexpattern-datasource-layer-layer_0",
+                                    "type": "index-pattern"
+                                }
+                            ],
+                            "query": {
+                                "esql": "FROM logs-stealed.leak-*\n| WHERE host.geo.country_iso_code IS NOT NULL\n| STATS `Leaked Credential Count` = COUNT(*) BY host.geo.country_iso_code"
+                            },
+                            "visualization": {
+                                "emsField": "iso2",
+                                "emsLayerId": "world_countries",
+                                "layerId": "layer_0",
+                                "regionAccessor": "region_map_accessor_region",
+                                "valueAccessor": "region_map_accessor_metric"
+                            }
+                        },
+                        "title": "Leaked credentials by infected-machine country",
+                        "version": 3,
+                        "visualizationType": "lnsChoropleth"
+                    },
+                    "drilldowns": [],
+                    "title": "Leaked credentials by infected-machine country"
+                },
+                "gridData": {
+                    "h": 10,
+                    "i": "countries",
+                    "sectionId": "breakdowns",
+                    "w": 16,
+                    "x": 16,
+                    "y": 10
+                },
+                "panelIndex": "countries",
+                "type": "vis"
+            },
+            {
+                "embeddableConfig": {
+                    "attributes": {
+                        "references": [],
+                        "state": {
+                            "adHocDataViews": {
+                                "logs-stealed.leak-*-174deb327790184554d592f724cf88424a11e2234dc261cc5be595c51f488928": {
+                                    "allowNoIndex": false,
+                                    "id": "logs-stealed.leak-*-174deb327790184554d592f724cf88424a11e2234dc261cc5be595c51f488928",
+                                    "name": "logs-stealed.leak-*",
+                                    "sourceFilters": [],
+                                    "title": "logs-stealed.leak-*",
+                                    "type": "esql"
+                                }
+                            },
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "bar_horizontal_0": {
+                                            "columns": [
+                                                {
+                                                    "columnId": "bar_horizontal_0_x",
+                                                    "fieldName": "stealed.leak.softwares",
+                                                    "meta": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "bar_horizontal_0_y_0",
+                                                    "fieldName": "Leaked Credentials",
+                                                    "meta": {
+                                                        "type": "number"
+                                                    }
+                                                }
+                                            ],
+                                            "ignoreGlobalFilters": false,
+                                            "index": "logs-stealed.leak-*-174deb327790184554d592f724cf88424a11e2234dc261cc5be595c51f488928",
+                                            "query": {
+                                                "esql": "FROM logs-stealed.leak-*\n| WHERE stealed.leak.softwares IS NOT NULL\n| STATS `Leaked Credentials` = COUNT(*) BY stealed.leak.softwares\n| SORT `Leaked Credentials` DESC\n| LIMIT 10"
+                                            }
+                                        }
+                                    }
+                                }
+                            },
+                            "filters": [],
+                            "internalReferences": [
+                                {
+                                    "id": "logs-stealed.leak-*-174deb327790184554d592f724cf88424a11e2234dc261cc5be595c51f488928",
+                                    "name": "indexpattern-datasource-layer-bar_horizontal_0",
+                                    "type": "index-pattern"
+                                }
+                            ],
+                            "query": {
+                                "esql": "FROM logs-stealed.leak-*\n| WHERE stealed.leak.softwares IS NOT NULL\n| STATS `Leaked Credentials` = COUNT(*) BY stealed.leak.softwares\n| SORT `Leaked Credentials` DESC\n| LIMIT 10"
+                            },
+                            "visualization": {
+                                "axisTitlesVisibilitySettings": {
+                                    "x": false,
+                                    "yLeft": false,
+                                    "yRight": true
+                                },
+                                "gridlinesVisibilitySettings": {
+                                    "x": true,
+                                    "yLeft": true,
+                                    "yRight": true
+                                },
+                                "hideEndzones": true,
+                                "labelsOrientation": {
+                                    "x": 0,
+                                    "yLeft": 0,
+                                    "yRight": 0
+                                },
+                                "layers": [
+                                    {
+                                        "accessors": [
+                                            "bar_horizontal_0_y_0"
+                                        ],
+                                        "layerId": "bar_horizontal_0",
+                                        "layerType": "data",
+                                        "seriesType": "bar_horizontal",
+                                        "xAccessor": "bar_horizontal_0_x",
+                                        "yConfig": [
+                                            {
+                                                "axisMode": "left",
+                                                "forAccessor": "bar_horizontal_0_y_0"
+                                            }
+                                        ]
+                                    }
+                                ],
+                                "legend": {
+                                    "isVisible": true,
+                                    "layout": "list",
+                                    "position": "bottom"
+                                },
+                                "minBarHeight": 1,
+                                "preferredSeriesType": "bar_horizontal",
+                                "showCurrentTimeMarker": false,
+                                "tickLabelsVisibilitySettings": {
+                                    "x": true,
+                                    "yLeft": true,
+                                    "yRight": true
+                                },
+                                "valueLabels": "hide",
+                                "xExtent": {
+                                    "mode": "dataBounds",
+                                    "niceValues": false
+                                },
+                                "yLeftExtent": {
+                                    "mode": "full",
+                                    "niceValues": true
+                                },
+                                "yLeftScale": "linear"
+                            }
+                        },
+                        "title": "Leaked credentials by software",
+                        "version": 3,
+                        "visualizationType": "lnsXY"
+                    },
+                    "drilldowns": [],
+                    "title": "Leaked credentials by software"
+                },
+                "gridData": {
+                    "h": 10,
+                    "i": "top-softwares",
+                    "sectionId": "breakdowns",
+                    "w": 16,
+                    "x": 32,
+                    "y": 10
+                },
+                "panelIndex": "top-softwares",
+                "type": "vis"
+            },
+            {
+                "embeddableConfig": {
+                    "attributes": {
+                        "references": [],
+                        "state": {
+                            "adHocDataViews": {
+                                "logs-stealed.leak-*-74729ff779e1e0bf81053300cae6a57069e7da93075fda0df92348069a6d36f1": {
+                                    "allowNoIndex": false,
+                                    "id": "logs-stealed.leak-*-74729ff779e1e0bf81053300cae6a57069e7da93075fda0df92348069a6d36f1",
+                                    "name": "logs-stealed.leak-*",
+                                    "sourceFilters": [],
+                                    "title": "logs-stealed.leak-*",
+                                    "type": "esql"
+                                }
+                            },
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "layer_0": {
+                                            "columns": [
+                                                {
+                                                    "columnId": "datatable_accessor_row_0",
+                                                    "fieldName": "Last Seen",
+                                                    "meta": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "datatable_accessor_row_1",
+                                                    "fieldName": "Email",
+                                                    "meta": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "datatable_accessor_row_2",
+                                                    "fieldName": "Domain",
+                                                    "meta": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "datatable_accessor_row_3",
+                                                    "fieldName": "First Seen",
+                                                    "meta": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "datatable_accessor_row_4",
+                                                    "fieldName": "Has Machine",
+                                                    "meta": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "datatable_accessor_metric_0",
+                                                    "fieldName": "Sources",
+                                                    "inMetricDimension": true,
+                                                    "meta": {
+                                                        "type": "number"
+                                                    }
+                                                }
+                                            ],
+                                            "ignoreGlobalFilters": false,
+                                            "index": "logs-stealed.leak-*-74729ff779e1e0bf81053300cae6a57069e7da93075fda0df92348069a6d36f1",
+                                            "query": {
+                                                "esql": "FROM logs-stealed.leak-*\n| WHERE stealed.leak.scope == \"internal\" OR stealed.leak.audience == \"enterprise_accounts\"\n| EVAL `Last Seen` = @timestamp, Email = user.email, Domain = url.domain, `First Seen` = stealed.leak.first_seen, Sources = stealed.leak.sources, `Has Machine` = COALESCE(stealed.leak.has_machine, false)\n| KEEP `Last Seen`, Email, Domain, `First Seen`, Sources, `Has Machine`\n| SORT `Last Seen` DESC\n| LIMIT 20"
+                                            }
+                                        }
+                                    }
+                                }
+                            },
+                            "filters": [],
+                            "internalReferences": [
+                                {
+                                    "id": "logs-stealed.leak-*-74729ff779e1e0bf81053300cae6a57069e7da93075fda0df92348069a6d36f1",
+                                    "name": "indexpattern-datasource-layer-layer_0",
+                                    "type": "index-pattern"
+                                }
+                            ],
+                            "query": {
+                                "esql": "FROM logs-stealed.leak-*\n| WHERE stealed.leak.scope == \"internal\" OR stealed.leak.audience == \"enterprise_accounts\"\n| EVAL `Last Seen` = @timestamp, Email = user.email, Domain = url.domain, `First Seen` = stealed.leak.first_seen, Sources = stealed.leak.sources, `Has Machine` = COALESCE(stealed.leak.has_machine, false)\n| KEEP `Last Seen`, Email, Domain, `First Seen`, Sources, `Has Machine`\n| SORT `Last Seen` DESC\n| LIMIT 20"
+                            },
+                            "visualization": {
+                                "columns": [
+                                    {
+                                        "alignment": "left",
+                                        "columnId": "datatable_accessor_row_0",
+                                        "hidden": false,
+                                        "isMetric": false,
+                                        "isTransposed": false,
+                                        "oneClickFilter": false
+                                    },
+                                    {
+                                        "alignment": "left",
+                                        "columnId": "datatable_accessor_row_1",
+                                        "hidden": false,
+                                        "isMetric": false,
+                                        "isTransposed": false,
+                                        "oneClickFilter": false
+                                    },
+                                    {
+                                        "alignment": "left",
+                                        "columnId": "datatable_accessor_row_2",
+                                        "hidden": false,
+                                        "isMetric": false,
+                                        "isTransposed": false,
+                                        "oneClickFilter": false
+                                    },
+                                    {
+                                        "alignment": "left",
+                                        "columnId": "datatable_accessor_row_3",
+                                        "hidden": false,
+                                        "isMetric": false,
+                                        "isTransposed": false,
+                                        "oneClickFilter": false
+                                    },
+                                    {
+                                        "alignment": "left",
+                                        "columnId": "datatable_accessor_row_4",
+                                        "hidden": false,
+                                        "isMetric": false,
+                                        "isTransposed": false,
+                                        "oneClickFilter": false
+                                    },
+                                    {
+                                        "alignment": "right",
+                                        "columnId": "datatable_accessor_metric_0",
+                                        "hidden": false,
+                                        "isMetric": true,
+                                        "isTransposed": false
+                                    }
+                                ],
+                                "layerId": "layer_0",
+                                "layerType": "data"
+                            }
+                        },
+                        "title": "Latest leaked credentials by email and domain",
+                        "version": 3,
+                        "visualizationType": "lnsDatatable"
+                    },
+                    "drilldowns": [],
+                    "title": "Latest leaked credentials by email and domain"
+                },
+                "gridData": {
+                    "h": 14,
+                    "i": "internal-table",
+                    "sectionId": "internal",
+                    "w": 48,
+                    "x": 0,
+                    "y": 0
+                },
+                "panelIndex": "internal-table",
+                "type": "vis"
+            }
+        ],
+        "pinned_panels": {
+            "panels": {
+                "ctrl-audience": {
+                    "config": {
+                        "esql_query": "FROM logs-stealed.leak-* | STATS BY `stealed.leak.audience`",
+                        "exclude": false,
+                        "exists_selected": false,
+                        "ignore_validations": false,
+                        "run_past_timeout": false,
+                        "search_technique": "wildcard",
+                        "selected_options": [],
+                        "single_select": false,
+                        "sort": {
+                            "by": "_key",
+                            "direction": "desc"
+                        },
+                        "title": "Audience",
+                        "use_global_filters": true,
+                        "values_source": "esql"
+                    },
+                    "grow": true,
+                    "order": 1,
+                    "type": "options_list_control",
+                    "width": "medium"
+                },
+                "ctrl-domain": {
+                    "config": {
+                        "esql_query": "FROM logs-stealed.leak-* | STATS BY `url.registered_domain`",
+                        "exclude": false,
+                        "exists_selected": false,
+                        "ignore_validations": false,
+                        "run_past_timeout": false,
+                        "search_technique": "wildcard",
+                        "selected_options": [],
+                        "single_select": false,
+                        "sort": {
+                            "by": "_key",
+                            "direction": "desc"
+                        },
+                        "title": "Registered domain",
+                        "use_global_filters": true,
+                        "values_source": "esql"
+                    },
+                    "grow": true,
+                    "order": 2,
+                    "type": "options_list_control",
+                    "width": "medium"
+                },
+                "ctrl-scope": {
+                    "config": {
+                        "esql_query": "FROM logs-stealed.leak-* | STATS BY `stealed.leak.scope`",
+                        "exclude": false,
+                        "exists_selected": false,
+                        "ignore_validations": false,
+                        "run_past_timeout": false,
+                        "search_technique": "wildcard",
+                        "selected_options": [],
+                        "single_select": false,
+                        "sort": {
+                            "by": "_key",
+                            "direction": "desc"
+                        },
+                        "title": "Scope",
+                        "use_global_filters": true,
+                        "values_source": "esql"
+                    },
+                    "grow": true,
+                    "order": 0,
+                    "type": "options_list_control",
+                    "width": "medium"
+                }
+            }
+        },
+        "refreshInterval": {
+            "pause": true,
+            "value": 0
+        },
+        "sections": [
+            {
+                "collapsed": false,
+                "gridData": {
+                    "i": "kpis",
+                    "y": 3
+                },
+                "title": "Key metrics"
+            },
+            {
+                "collapsed": false,
+                "gridData": {
+                    "i": "trends",
+                    "y": 4
+                },
+                "title": "Leaks over time"
+            },
+            {
+                "collapsed": false,
+                "gridData": {
+                    "i": "breakdowns",
+                    "y": 5
+                },
+                "title": "Breakdowns"
+            },
+            {
+                "collapsed": false,
+                "gridData": {
+                    "i": "internal",
+                    "y": 6
+                },
+                "title": "Internal & enterprise exposure"
+            }
+        ],
+        "timeFrom": "now-30d",
+        "timeRestore": true,
+        "timeTo": "now",
+        "title": "[Logs Stealed] Exposure overview"
+    },
+    "coreMigrationVersion": "8.8.0",
+    "created_at": "2026-10-29T20:14:50.962Z",
+    "created_by": "u_ns-iZ98BUGs0TCCAcTtsKYrKVLCPcMXGOcSxvEeLfxM_0",
+    "id": "stealed-c073ee9f-4854-46f0-b9d1-d0b24f0c9f55",
+    "references": [
+        {
+            "id": "stealed-endpoint-security-solution-default",
+            "name": "tag-ref-endpoint-security-solution-default",
+            "type": "tag"
+        }
+    ],
+    "type": "dashboard",
+    "typeMigrationVersion": "10.3.0",
+    "updated_by": "u_ns-iZ98BUGs0TCCAcTtsKYrKVLCPcMXGOcSxvEeLfxM_0"
+}

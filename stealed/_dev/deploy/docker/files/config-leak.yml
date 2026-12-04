@@ -1,0 +1,137 @@
+rules:
+  # Guard (must stay first): unmask is opt-in. Any request carrying an unmask query parameter (any value) is rejected,
+  # so a regression that sends it by default fails this stream's system test. The unmask mock (config-leak-unmask.yml) covers the opt-in path.
+  - path: /leaks/details
+    methods: [GET]
+    query_params:
+      unmask: "{unmask:.*}"
+    responses:
+      - status_code: 400
+        headers:
+          Content-Type:
+            - "application/problem+json"
+        body: '{"type":"about:blank","title":"Bad Request","status":400,"detail":"unmask must not be sent unless enabled","instance":"/leaks/details"}'
+  # Round 2 (cursor resume): cursor date 2025-01-17 minus 1 day overlap = 2025-01-16. One new row, terminal.
+  - path: /leaks/details
+    methods: [GET]
+    query_params:
+      identifier_column: all
+      password_format: fingerprint
+      leak_mode: new
+      sort_by: first_seen
+      sort_dir: asc
+      page: "1"
+      page_size: "{page_size:.*}"
+      start_date: 2025-01-16
+      end_date: "{end_date:.*}"
+    request_headers:
+      X-Api-Key:
+        - "xxxx"
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - "application/json"
+        body: '{"data":[{"username":"frank.miller@example.com","password":"1a4587a4cd35","password_masked":true,"password_locked":false,"password_format":"fingerprint","has_machine":true,"types":["Stealer"],"type":"Stealer","scope":"external","audience":"other_logins","first_seen":"2025-01-18T10:05:00","last_seen":"2025-01-18T10:05:00","host":"intranet.example.com","domain":"intranet.example.com","protocol":"https","email_domain":"example.com","root_domain":"example.com","upload_date":"2025-01-18T10:05:00","log_date":null,"machine_id":"MACHINE-0006","computer_name":"WORKSTATION-06","hardware_id":"hwid-0000-0006","machine_user":"user6","ip_address":"198.51.100.16","country":"FR","software":"chrome, profile: 0","stealer_name":"ExampleStealer","countries":["FR","BE"],"stealers":["ExampleStealer","SampleLoader"],"softwares":["chrome, profile: 0","firefox, profile: default"],"protocols":["https"],"hosts":["intranet.example.com"],"ip_addresses":["198.51.100.16","203.0.113.7"],"machine_users":["user6"],"computer_names":["WORKSTATION-06"],"machine_ids":["MACHINE-0006"],"hardware_ids":["hwid-0000-0006"],"hash":"9d2f9131f9b660fc5697f645f053d142","source_count":2,"sources":2,"occurrences":3,"files":2}],"total":1,"page":1,"page_size":2,"total_pages":1,"preview":false,"redacted":false,"teaser":false}'
+  # Round 3+: cursor date 2025-01-18 minus 1 day = 2025-01-17. Empty window (total_pages 0).
+  - path: /leaks/details
+    methods: [GET]
+    query_params:
+      identifier_column: all
+      password_format: fingerprint
+      leak_mode: new
+      sort_by: first_seen
+      sort_dir: asc
+      page: "1"
+      page_size: "{page_size:.*}"
+      start_date: 2025-01-17
+      end_date: "{end_date:.*}"
+    request_headers:
+      X-Api-Key:
+        - "xxxx"
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - "application/json"
+        body: '{"data":[],"total":0,"page":1,"page_size":2,"total_pages":0,"preview":false,"redacted":false,"teaser":false}'
+  # Round 1 page 2 (any window): more pages
+  - path: /leaks/details
+    methods: [GET]
+    query_params:
+      identifier_column: all
+      password_format: fingerprint
+      leak_mode: new
+      sort_by: first_seen
+      sort_dir: asc
+      page: "2"
+      page_size: "{page_size:.*}"
+      start_date: "{start_date:.*}"
+      end_date: "{end_date:.*}"
+    request_headers:
+      X-Api-Key:
+        - "xxxx"
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - "application/json"
+        body: '{"data":[{"username":"carol.white@example.com","password":"8c1fb85803dc","password_masked":true,"password_locked":false,"password_format":"fingerprint","has_machine":false,"types":["Combo"],"type":"Combo","scope":"both","audience":"enterprise_accounts","first_seen":"2025-01-16T07:45:00","last_seen":"2025-01-16T07:45:00","host":"portal.example.com/app","domain":"portal.example.com","protocol":"https","email_domain":"example.com","root_domain":"example.com","upload_date":"2025-01-16T07:45:00","log_date":null,"machine_id":"MACHINE-0003","computer_name":"WORKSTATION-03","hardware_id":"hwid-0000-0003","machine_user":"user3","ip_address":"198.51.100.13","country":"FR","software":"chrome, profile: 0","stealer_name":"ExampleStealer","countries":["FR","BE"],"stealers":["ExampleStealer","SampleLoader"],"softwares":["chrome, profile: 0","firefox, profile: default"],"protocols":["https"],"hosts":["portal.example.com/app"],"ip_addresses":["198.51.100.13","203.0.113.4"],"machine_users":["user3"],"computer_names":["WORKSTATION-03"],"machine_ids":["MACHINE-0003"],"hardware_ids":["hwid-0000-0003"],"hash":"a6154f0818ad57764d0eaddd00133665","source_count":2,"sources":2,"occurrences":3,"files":2},{"username":"dave.brown@example.org","password":"5daa6ff7253b","password_masked":true,"password_locked":false,"password_format":"fingerprint","has_machine":true,"types":["Stealer"],"type":"Stealer","scope":"external","audience":"users_personal","first_seen":"2025-01-16T19:20:00","last_seen":"2025-01-16T19:20:00","host":"shop.example.net","domain":"shop.example.net","protocol":"https","email_domain":"example.com","root_domain":"example.com","upload_date":"2025-01-16T19:20:00","log_date":"2025-01-16T19:20:00","machine_id":"MACHINE-0004","computer_name":"WORKSTATION-04","hardware_id":"hwid-0000-0004","machine_user":"user4","ip_address":"198.51.100.14","country":"FR","software":"chrome, profile: 0","stealer_name":"ExampleStealer","countries":["FR","BE"],"stealers":["ExampleStealer","SampleLoader"],"softwares":["chrome, profile: 0","firefox, profile: default"],"protocols":["https"],"hosts":["shop.example.net"],"ip_addresses":["198.51.100.14","203.0.113.5"],"machine_users":["user4"],"computer_names":["WORKSTATION-04"],"machine_ids":["MACHINE-0004"],"hardware_ids":["hwid-0000-0004"],"hash":"6f409bcf10b6b9c1b1e215a24b4351e0","source_count":2,"sources":2,"occurrences":3,"files":2}],"total":5,"page":2,"page_size":2,"total_pages":3,"preview":false,"redacted":false,"teaser":false}'
+  # Round 1 page 3 (any window): terminal page (page >= total_pages)
+  - path: /leaks/details
+    methods: [GET]
+    query_params:
+      identifier_column: all
+      password_format: fingerprint
+      leak_mode: new
+      sort_by: first_seen
+      sort_dir: asc
+      page: "3"
+      page_size: "{page_size:.*}"
+      start_date: "{start_date:.*}"
+      end_date: "{end_date:.*}"
+    request_headers:
+      X-Api-Key:
+        - "xxxx"
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - "application/json"
+        body: '{"data":[{"username":"erin.davis@example.com","password":"410ccf6a83ad","password_masked":true,"password_locked":false,"password_format":"fingerprint","has_machine":false,"types":["Stealer"],"type":"Stealer","scope":"internal","audience":"back_office","first_seen":"2025-01-17T09:15:00","last_seen":"2025-01-17T09:15:00","host":"mail.example.com","domain":"mail.example.com","protocol":"https","email_domain":"example.com","root_domain":"example.com","upload_date":"2025-01-17T09:15:00","log_date":"2025-01-17T09:15:00","machine_id":"MACHINE-0005","computer_name":"WORKSTATION-05","hardware_id":"hwid-0000-0005","machine_user":"user5","ip_address":"198.51.100.15","country":"FR","software":"chrome, profile: 0","stealer_name":"ExampleStealer","countries":["FR","BE"],"stealers":["ExampleStealer","SampleLoader"],"softwares":["chrome, profile: 0","firefox, profile: default"],"protocols":["https"],"hosts":["mail.example.com"],"ip_addresses":["198.51.100.15","203.0.113.6"],"machine_users":["user5"],"computer_names":["WORKSTATION-05"],"machine_ids":["MACHINE-0005"],"hardware_ids":["hwid-0000-0005"],"hash":"67679aedd520a83d2c2ff4298772edcb","source_count":2,"sources":2,"occurrences":3,"files":2}],"total":5,"page":3,"page_size":2,"total_pages":3,"preview":false,"redacted":false,"teaser":false}'
+  # Round 1 page 1 (initial window = now - initial_interval). First match returns rows 1-2 (3 pages). Any later match means the cursor regressed and returns 3 extra guard rows so hit_count overshoots.
+  - path: /leaks/details
+    methods: [GET]
+    query_params:
+      identifier_column: all
+      password_format: fingerprint
+      leak_mode: new
+      sort_by: first_seen
+      sort_dir: asc
+      page: "1"
+      page_size: "{page_size:.*}"
+      start_date: "{start_date:.*}"
+      end_date: "{end_date:.*}"
+    request_headers:
+      X-Api-Key:
+        - "xxxx"
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - "application/json"
+        body: '{"data":[{"username":"alice.johnson@example.com","password":"858c06cf9c50","password_masked":true,"password_locked":false,"password_format":"fingerprint","has_machine":false,"types":["Stealer"],"type":"Stealer","scope":"external","audience":"users_pro","first_seen":"2025-01-15T08:30:00","last_seen":"2025-01-15T08:30:00","host":"login.example.com","domain":"login.example.com","protocol":"https","email_domain":"example.com","root_domain":"example.com","upload_date":"2025-01-15T08:30:00","log_date":"2025-01-15T08:30:00","machine_id":"MACHINE-0001","computer_name":"WORKSTATION-01","hardware_id":"hwid-0000-0001","machine_user":"user1","ip_address":"198.51.100.11","country":"FR","software":"chrome, profile: 0","stealer_name":"ExampleStealer","countries":["FR","BE"],"stealers":["ExampleStealer","SampleLoader"],"softwares":["chrome, profile: 0","firefox, profile: default"],"protocols":["https"],"hosts":["login.example.com"],"ip_addresses":["198.51.100.11","203.0.113.2"],"machine_users":["user1"],"computer_names":["WORKSTATION-01"],"machine_ids":["MACHINE-0001"],"hardware_ids":["hwid-0000-0001"],"hash":"0e4e479d7fe1a7b96bab9c1911378782","source_count":2,"sources":2,"occurrences":3,"files":2},{"username":"bob.smith@example.com","password":"96f9a3475adc","password_masked":true,"password_locked":false,"password_format":"fingerprint","has_machine":true,"types":["Stealer","Combo"],"type":"Stealer","scope":"internal","audience":"internal_apps","first_seen":"2025-01-15T11:00:00","last_seen":"2025-01-16T02:00:00","host":"vpn.example.com","domain":"vpn.example.com","protocol":"https","email_domain":"example.com","root_domain":"example.com","upload_date":"2025-01-15T11:00:00","log_date":"2025-01-15T11:00:00","machine_id":"MACHINE-0002","computer_name":"WORKSTATION-02","hardware_id":"hwid-0000-0002","machine_user":"user2","ip_address":"198.51.100.12","country":"FR","software":"chrome, profile: 0","stealer_name":"ExampleStealer","countries":["FR","BE"],"stealers":["ExampleStealer","SampleLoader"],"softwares":["chrome, profile: 0","firefox, profile: default"],"protocols":["https"],"hosts":["vpn.example.com"],"ip_addresses":["198.51.100.12","203.0.113.3"],"machine_users":["user2"],"computer_names":["WORKSTATION-02"],"machine_ids":["MACHINE-0002"],"hardware_ids":["hwid-0000-0002"],"hash":"a8db028a2ec4529709fa1d736f626011","source_count":2,"sources":2,"occurrences":3,"files":2}],"total":5,"page":1,"page_size":2,"total_pages":3,"preview":false,"redacted":false,"teaser":false}'
+      - status_code: 200
+        headers:
+          Content-Type:
+            - "application/json"
+        body: '{"data":[{"username":"regression.guard0@example.com","password":"86e7dfd76017","password_masked":true,"password_locked":false,"password_format":"fingerprint","has_machine":true,"types":["Combo"],"type":"Combo","scope":"external","audience":"other_logins","first_seen":"2025-01-10T00:00:00","last_seen":"2025-01-10T00:00:00","host":"guard.example.com","domain":"guard.example.com","protocol":"https","email_domain":"example.com","root_domain":"example.com","upload_date":"2025-01-10T00:00:00","log_date":null,"machine_id":"MACHINE-0090","computer_name":"WORKSTATION-90","hardware_id":"hwid-0000-0090","machine_user":"user90","ip_address":"198.51.100.100","country":"FR","software":"chrome, profile: 0","stealer_name":"ExampleStealer","countries":["FR","BE"],"stealers":["ExampleStealer","SampleLoader"],"softwares":["chrome, profile: 0","firefox, profile: default"],"protocols":["https"],"hosts":["guard.example.com"],"ip_addresses":["198.51.100.100","203.0.113.91"],"machine_users":["user90"],"computer_names":["WORKSTATION-90"],"machine_ids":["MACHINE-0090"],"hardware_ids":["hwid-0000-0090"],"hash":"2468356e86fdde822e9cdf019b49d960","source_count":2,"sources":2,"occurrences":3,"files":2},{"username":"regression.guard1@example.com","password":"3244df53e4a6","password_masked":true,"password_locked":false,"password_format":"fingerprint","has_machine":false,"types":["Combo"],"type":"Combo","scope":"external","audience":"other_logins","first_seen":"2025-01-10T00:00:00","last_seen":"2025-01-10T00:00:00","host":"guard.example.com","domain":"guard.example.com","protocol":"https","email_domain":"example.com","root_domain":"example.com","upload_date":"2025-01-10T00:00:00","log_date":"2025-01-10T00:00:00","machine_id":"MACHINE-0091","computer_name":"WORKSTATION-91","hardware_id":"hwid-0000-0091","machine_user":"user91","ip_address":"198.51.100.101","country":"FR","software":"chrome, profile: 0","stealer_name":"ExampleStealer","countries":["FR","BE"],"stealers":["ExampleStealer","SampleLoader"],"softwares":["chrome, profile: 0","firefox, profile: default"],"protocols":["https"],"hosts":["guard.example.com"],"ip_addresses":["198.51.100.101","203.0.113.92"],"machine_users":["user91"],"computer_names":["WORKSTATION-91"],"machine_ids":["MACHINE-0091"],"hardware_ids":["hwid-0000-0091"],"hash":"aac2be6b0df3808e42e428b79b2c65b8","source_count":2,"sources":2,"occurrences":3,"files":2},{"username":"regression.guard2@example.com","password":"f01e3d7b3210","password_masked":true,"password_locked":false,"password_format":"fingerprint","has_machine":true,"types":["Combo"],"type":"Combo","scope":"external","audience":"other_logins","first_seen":"2025-01-10T00:00:00","last_seen":"2025-01-10T00:00:00","host":"guard.example.com","domain":"guard.example.com","protocol":"https","email_domain":"example.com","root_domain":"example.com","upload_date":"2025-01-10T00:00:00","log_date":"2025-01-10T00:00:00","machine_id":"MACHINE-0092","computer_name":"WORKSTATION-92","hardware_id":"hwid-0000-0092","machine_user":"user92","ip_address":"198.51.100.102","country":"FR","software":"chrome, profile: 0","stealer_name":"ExampleStealer","countries":["FR","BE"],"stealers":["ExampleStealer","SampleLoader"],"softwares":["chrome, profile: 0","firefox, profile: default"],"protocols":["https"],"hosts":["guard.example.com"],"ip_addresses":["198.51.100.102","203.0.113.93"],"machine_users":["user92"],"computer_names":["WORKSTATION-92"],"machine_ids":["MACHINE-0092"],"hardware_ids":["hwid-0000-0092"],"hash":"d28d6282a9cf40a7e4bafc378007f289","source_count":2,"sources":2,"occurrences":3,"files":2}],"total":3,"page":1,"page_size":2,"total_pages":1,"preview":false,"redacted":false,"teaser":false}'
+  # Any other /leaks/details request (missing/invalid key or unexpected params)
+  - path: /leaks/details
+    methods: [GET]
+    responses:
+      - status_code: 401
+        headers:
+          Content-Type:
+            - "application/problem+json"
+        body: '{"type":"about:blank","title":"Unauthorized","status":401,"detail":"Invalid or missing API key","instance":"/leaks/details"}'

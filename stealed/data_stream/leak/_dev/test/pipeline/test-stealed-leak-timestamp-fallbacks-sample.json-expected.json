@@ -1,0 +1,64 @@
+{
+    "expected": [
+        {
+            "@timestamp": "2025-01-09T22:00:00.000Z",
+            "ecs": {
+                "version": "9.3.0"
+            },
+            "event": {
+                "category": [
+                    "threat"
+                ],
+                "id": "d28d6282a9cf40a7e4bafc378007f289",
+                "kind": "event",
+                "original": "{\"username\":\"irene.clark@example.com\",\"password\":\"3244df53e4a6\",\"password_masked\":true,\"password_locked\":false,\"password_format\":\"fingerprint\",\"has_machine\":false,\"types\":[\"Combo\"],\"type\":\"Combo\",\"scope\":\"external\",\"audience\":\"other_logins\",\"first_seen\":\"2025-01-10T00:00:00+02:00\",\"last_seen\":null,\"host\":\"guard.example.com\",\"domain\":\"guard.example.com\",\"protocol\":\"https\",\"email_domain\":\"example.com\",\"root_domain\":\"example.com\",\"upload_date\":null,\"log_date\":null,\"machine_id\":null,\"computer_name\":null,\"hardware_id\":null,\"machine_user\":null,\"ip_address\":null,\"country\":null,\"software\":null,\"stealer_name\":null,\"countries\":[],\"stealers\":[],\"softwares\":[],\"protocols\":[],\"hosts\":[],\"ip_addresses\":[],\"machine_users\":[],\"computer_names\":[],\"machine_ids\":[],\"hardware_ids\":[],\"hash\":\"d28d6282a9cf40a7e4bafc378007f289\",\"source_count\":1,\"sources\":1,\"occurrences\":1,\"files\":1}",
+                "type": [
+                    "indicator"
+                ]
+            },
+            "related": {
+                "hosts": [
+                    "guard.example.com"
+                ],
+                "user": [
+                    "irene.clark@example.com"
+                ]
+            },
+            "stealed": {
+                "leak": {
+                    "audience": "other_logins",
+                    "email_domain": "example.com",
+                    "files": 1,
+                    "first_seen": "2025-01-09T22:00:00.000Z",
+                    "has_machine": false,
+                    "occurrences": 1,
+                    "password": {
+                        "format": "fingerprint",
+                        "locked": false,
+                        "masked": true
+                    },
+                    "password_fingerprint": "3244df53e4a6",
+                    "protocol": "https",
+                    "scope": "external",
+                    "source_count": 1,
+                    "sources": 1,
+                    "type": "Combo",
+                    "types": [
+                        "Combo"
+                    ]
+                }
+            },
+            "tags": [
+                "preserve_original_event"
+            ],
+            "url": {
+                "domain": "guard.example.com",
+                "original": "guard.example.com",
+                "registered_domain": "example.com"
+            },
+            "user": {
+                "email": "irene.clark@example.com"
+            }
+        }
+    ]
+}

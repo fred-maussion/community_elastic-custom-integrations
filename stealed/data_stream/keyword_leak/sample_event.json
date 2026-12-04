@@ -1,0 +1,104 @@
+{
+    "@timestamp": "2025-01-30T00:00:00.000Z",
+    "agent": {
+        "ephemeral_id": "84a241af-2d2d-4f95-bfb8-d58155c1dd62",
+        "id": "9cfc3dc9-f855-486f-85b9-1faebd3507d8",
+        "name": "elastic-agent-59879",
+        "type": "filebeat",
+        "version": "9.5.3"
+    },
+    "data_stream": {
+        "dataset": "stealed.keyword_leak",
+        "namespace": "41491",
+        "type": "logs"
+    },
+    "ecs": {
+        "version": "9.3.0"
+    },
+    "elastic_agent": {
+        "id": "9cfc3dc9-f855-486f-85b9-1faebd3507d8",
+        "snapshot": false,
+        "version": "9.5.3"
+    },
+    "event": {
+        "agent_id_status": "verified",
+        "category": [
+            "threat"
+        ],
+        "dataset": "stealed.keyword_leak",
+        "id": "00000abc000000000000000000009aab",
+        "ingested": "2026-10-29T22:06:44Z",
+        "kind": "event",
+        "module": "stealed",
+        "original": "{\"computer_name\":\"DESKTOP-E0005\",\"country\":\"US\",\"domain\":\"id.brand-store.example.net\",\"email_domain\":\"example.com\",\"first_seen\":\"2025-01-05\",\"hardware_id\":\"hwid-E0005\",\"hash\":\"00000abc000000000000000000009aab\",\"host\":\"id.brand-store.example.net\",\"ip_address\":\"198.51.100.55\",\"last_seen\":\"2025-01-30\",\"local_part\":\"erin.davis\",\"machine_id\":\"MACH-E0005\",\"machine_user\":\"user01\",\"matched_keyword\":\"example-brand\",\"password\":\"410ccf6a83ad\",\"password_masked\":true,\"protocol\":\"https\",\"root_domain\":\"brand-store.example.net\",\"software\":\"edge, profile: 1\",\"source_count\":4,\"stealer_name\":\"Vidar\",\"type\":\"Stealer\",\"username\":\"erin.davis@example.com\"}",
+        "type": [
+            "indicator"
+        ]
+    },
+    "host": {
+        "geo": {
+            "country_iso_code": "US"
+        },
+        "hostname": "DESKTOP-E0005",
+        "id": "hwid-E0005",
+        "ip": [
+            "198.51.100.55"
+        ],
+        "name": "DESKTOP-E0005"
+    },
+    "input": {
+        "type": "cel"
+    },
+    "related": {
+        "hosts": [
+            "DESKTOP-E0005",
+            "id.brand-store.example.net"
+        ],
+        "ip": [
+            "198.51.100.55"
+        ],
+        "user": [
+            "erin.davis@example.com",
+            "erin.davis",
+            "user01"
+        ]
+    },
+    "stealed": {
+        "keyword_leak": {
+            "first_seen": "2025-01-05T00:00:00.000Z",
+            "last_seen": "2025-01-30T00:00:00.000Z",
+            "local_part": "erin.davis",
+            "machine_id": "MACH-E0005",
+            "machine_user": "user01",
+            "matched_keyword": "example-brand",
+            "password": {
+                "masked": true
+            },
+            "password_fingerprint": "410ccf6a83ad",
+            "protocol": "https",
+            "software": "edge, profile: 1",
+            "source_count": 4,
+            "type": "Stealer"
+        }
+    },
+    "tags": [
+        "preserve_original_event",
+        "forwarded",
+        "stealed"
+    ],
+    "threat": {
+        "software": {
+            "name": "Vidar",
+            "type": "Malware"
+        }
+    },
+    "url": {
+        "domain": "id.brand-store.example.net",
+        "original": "id.brand-store.example.net",
+        "registered_domain": "brand-store.example.net"
+    },
+    "user": {
+        "domain": "example.com",
+        "email": "erin.davis@example.com"
+    }
+}

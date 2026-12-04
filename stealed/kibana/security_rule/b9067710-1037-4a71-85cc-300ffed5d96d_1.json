@@ -1,0 +1,70 @@
+{
+    "attributes": {
+        "author": [
+            "Community"
+        ],
+        "description": "Detects the first time in 14 days that an internal-scope credential shows up for a given third-party registered domain. That is a service where staff used their work identity and which is now exposed (shadow IT or a compromised vendor).",
+        "false_positives": [
+            "Legitimate SaaS that staff started using, and any domain on the first run when there is no history. Review the domain and whether it is sanctioned."
+        ],
+        "from": "now-2h",
+        "index": [
+            "logs-stealed.leak-*"
+        ],
+        "interval": "1h",
+        "language": "kuery",
+        "license": "Apache-2.0",
+        "name": "Stealed: Internal Credential Exposed on a New Third-Party Domain",
+        "note": "## Triage and analysis\n\n> **Disclaimer**:\n> This investigation guide was created using generative AI technology and has been reviewed to improve its accuracy and relevance. While every effort has been made to ensure its quality, we recommend validating the content and adapting it to suit your specific environment and operational needs.\n\n### Investigating Internal Credential Exposed on a New Third-Party Domain\n\nEmployees often use their work email on third-party services. When Stealed reports an internal credential for a service domain (`url.registered_domain`), that service is either shadow IT or has been compromised. The detection rule is a new terms rule: it alerts the first time in 14 days that an internal-scope credential is exposed for a given third-party registered domain.\n\n### Possible investigation steps\n\n- Review the alert details to identify the domain (`url.registered_domain`, `url.domain`) and the affected account (`user.email`).\n- Determine what the service is and whether it is approved for work use in your organization.\n- Check the audience category (`stealed.leak.audience`) and the leak type (`stealed.leak.types`). A `Stealer` row means an infected machine captured the login.\n- Check other accounts exposed for the same domain to find out how widely the service is used inside the organization.\n- Ask the user whether the same password is used for corporate systems, since password reuse turns a third-party exposure into a corporate one.\n- Review recent sign-ins for the account for signs of takeover.\n\n### False positive analysis\n\n- Staff who started using a legitimate SaaS service will alert once for the new domain.\n- On the first run there is no history, so every internal-scope domain alerts. Review and close the initial alerts.\n- Approved services that are frequently exposed can be excluded by registered domain.\n\n### Response and remediation\n\n- Require the user to change the password on the third-party service and on any corporate system that shared it.\n- If the service is not approved, block it, migrate users to an approved alternative and enforce single sign-on where possible.\n- If the service is approved, notify its owner and ask the vendor about a breach.\n- Provide security awareness follow-up on using unique passwords and a password manager.\n- Document the finding in a case, including the domain, the affected accounts and the decision on the service.",
+        "query": "event.dataset:\"stealed.leak\" and stealed.leak.scope:(internal or both) and url.registered_domain:*",
+        "references": [
+            "https://docs.stealed.io/api"
+        ],
+        "related_integrations": [
+            {
+                "package": "stealed",
+                "version": "^0.1.0"
+            }
+        ],
+        "required_fields": [],
+        "risk_score": 47,
+        "rule_id": "b9067710-1037-4a71-85cc-300ffed5d96d",
+        "setup": "This rule uses data from the Stealed integration. Install and configure the Stealed integration and enable the data stream named in the rule's index pattern. The rule uses `event.ingested` as its timestamp override because `@timestamp` holds Stealed's own last-seen time (or, for the machine data stream, the daily snapshot ingest time).",
+        "severity": "medium",
+        "tags": [
+            "Data Source: Stealed",
+            "Use Case: Threat Detection",
+            "Domain: Identity",
+            "Tactic: Initial Access",
+            "Resources: Investigation Guide"
+        ],
+        "threat": [
+            {
+                "framework": "MITRE ATT&CK",
+                "tactic": {
+                    "id": "TA0001",
+                    "name": "Initial Access",
+                    "reference": "https://attack.mitre.org/tactics/TA0001/"
+                },
+                "technique": [
+                    {
+                        "id": "T1078",
+                        "name": "Valid Accounts",
+                        "reference": "https://attack.mitre.org/techniques/T1078/"
+                    }
+                ]
+            }
+        ],
+        "timestamp_override": "event.ingested",
+        "timestamp_override_fallback_disabled": false,
+        "type": "new_terms",
+        "version": 1,
+        "new_terms_fields": [
+            "url.registered_domain"
+        ],
+        "history_window_start": "now-14d",
+        "max_signals": 100
+    },
+    "id": "b9067710-1037-4a71-85cc-300ffed5d96d_1",
+    "type": "security-rule"
+}

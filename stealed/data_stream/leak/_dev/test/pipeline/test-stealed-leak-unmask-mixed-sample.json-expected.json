@@ -1,0 +1,278 @@
+{
+    "expected": [
+        {
+            "@timestamp": "2026-10-20T08:00:00.000Z",
+            "ecs": {
+                "version": "9.3.0"
+            },
+            "event": {
+                "category": [
+                    "threat"
+                ],
+                "id": "11111111111111111111111111111111",
+                "kind": "event",
+                "original": "{\"username\":\"nina.patel@example.com\",\"password\":\"<redacted>\",\"password_masked\":false,\"password_locked\":false,\"password_format\":\"clear\",\"has_machine\":false,\"types\":[\"Combo\"],\"type\":\"Combo\",\"scope\":\"internal\",\"audience\":\"enterprise_accounts\",\"first_seen\":\"2026-10-20T08:00:00\",\"last_seen\":\"2026-10-20T08:00:00\",\"host\":\"portal.example.com\",\"domain\":\"portal.example.com\",\"protocol\":\"https\",\"email_domain\":\"example.com\",\"root_domain\":\"example.com\",\"upload_date\":\"2026-10-20T08:00:00\",\"log_date\":\"1970-01-01T00:00:00\",\"countries\":[],\"stealers\":[],\"softwares\":[],\"protocols\":[\"https\"],\"hosts\":[\"portal.example.com\"],\"ip_addresses\":[],\"machine_users\":[],\"computer_names\":[],\"machine_ids\":[],\"hardware_ids\":[],\"hash\":\"11111111111111111111111111111111\",\"source_count\":1,\"sources\":1,\"occurrences\":1,\"files\":1}",
+                "type": [
+                    "indicator"
+                ]
+            },
+            "related": {
+                "hosts": [
+                    "portal.example.com"
+                ],
+                "user": [
+                    "nina.patel@example.com"
+                ]
+            },
+            "stealed": {
+                "leak": {
+                    "audience": "enterprise_accounts",
+                    "email_domain": "example.com",
+                    "files": 1,
+                    "first_seen": "2026-10-20T08:00:00.000Z",
+                    "has_machine": false,
+                    "hosts": [
+                        "portal.example.com"
+                    ],
+                    "last_seen": "2026-10-20T08:00:00.000Z",
+                    "occurrences": 1,
+                    "password": {
+                        "clear": "Fake-Passw0rd-001",
+                        "format": "clear",
+                        "locked": false,
+                        "masked": false
+                    },
+                    "protocol": "https",
+                    "protocols": [
+                        "https"
+                    ],
+                    "scope": "internal",
+                    "source_count": 1,
+                    "sources": 1,
+                    "type": "Combo",
+                    "types": [
+                        "Combo"
+                    ],
+                    "upload_date": "2026-10-20T08:00:00.000Z"
+                }
+            },
+            "tags": [
+                "preserve_original_event",
+                "stealed_clear_text_password"
+            ],
+            "url": {
+                "domain": "portal.example.com",
+                "original": "portal.example.com",
+                "registered_domain": "example.com"
+            },
+            "user": {
+                "email": "nina.patel@example.com"
+            }
+        },
+        {
+            "@timestamp": "2026-10-20T08:00:00.000Z",
+            "ecs": {
+                "version": "9.3.0"
+            },
+            "event": {
+                "category": [
+                    "threat"
+                ],
+                "id": "22222222222222222222222222222222",
+                "kind": "event",
+                "original": "{\"username\":\"oscar.lee@example.com\",\"password\":\"<redacted>\",\"password_masked\":false,\"password_locked\":false,\"password_format\":\"clear\",\"has_machine\":false,\"types\":[\"Combo\"],\"type\":\"Combo\",\"scope\":\"internal\",\"audience\":\"enterprise_accounts\",\"first_seen\":\"2026-10-20T08:00:00\",\"last_seen\":\"2026-10-20T08:00:00\",\"host\":\"portal.example.com\",\"domain\":\"portal.example.com\",\"protocol\":\"https\",\"email_domain\":\"example.com\",\"root_domain\":\"example.com\",\"upload_date\":\"2026-10-20T08:00:00\",\"log_date\":\"1970-01-01T00:00:00\",\"countries\":[],\"stealers\":[],\"softwares\":[],\"protocols\":[\"https\"],\"hosts\":[\"portal.example.com\"],\"ip_addresses\":[],\"machine_users\":[],\"computer_names\":[],\"machine_ids\":[],\"hardware_ids\":[],\"hash\":\"22222222222222222222222222222222\",\"source_count\":1,\"sources\":1,\"occurrences\":1,\"files\":1}",
+                "type": [
+                    "indicator"
+                ]
+            },
+            "related": {
+                "hosts": [
+                    "portal.example.com"
+                ],
+                "user": [
+                    "oscar.lee@example.com"
+                ]
+            },
+            "stealed": {
+                "leak": {
+                    "audience": "enterprise_accounts",
+                    "email_domain": "example.com",
+                    "files": 1,
+                    "first_seen": "2026-10-20T08:00:00.000Z",
+                    "has_machine": false,
+                    "hosts": [
+                        "portal.example.com"
+                    ],
+                    "last_seen": "2026-10-20T08:00:00.000Z",
+                    "occurrences": 1,
+                    "password": {
+                        "clear": "abcdef012345",
+                        "format": "clear",
+                        "locked": false,
+                        "masked": false
+                    },
+                    "protocol": "https",
+                    "protocols": [
+                        "https"
+                    ],
+                    "scope": "internal",
+                    "source_count": 1,
+                    "sources": 1,
+                    "type": "Combo",
+                    "types": [
+                        "Combo"
+                    ],
+                    "upload_date": "2026-10-20T08:00:00.000Z"
+                }
+            },
+            "tags": [
+                "preserve_original_event",
+                "stealed_clear_text_password"
+            ],
+            "url": {
+                "domain": "portal.example.com",
+                "original": "portal.example.com",
+                "registered_domain": "example.com"
+            },
+            "user": {
+                "email": "oscar.lee@example.com"
+            }
+        },
+        {
+            "@timestamp": "2026-10-20T08:00:00.000Z",
+            "ecs": {
+                "version": "9.3.0"
+            },
+            "event": {
+                "category": [
+                    "threat"
+                ],
+                "id": "33333333333333333333333333333333",
+                "kind": "event",
+                "original": "{\"username\":\"paula.diaz@example.com\",\"password\":\"<redacted>\",\"password_masked\":true,\"password_locked\":false,\"password_format\":\"clear\",\"has_machine\":false,\"types\":[\"Combo\"],\"type\":\"Combo\",\"scope\":\"internal\",\"audience\":\"enterprise_accounts\",\"first_seen\":\"2026-10-20T08:00:00\",\"last_seen\":\"2026-10-20T08:00:00\",\"host\":\"portal.example.com\",\"domain\":\"portal.example.com\",\"protocol\":\"https\",\"email_domain\":\"example.com\",\"root_domain\":\"example.com\",\"upload_date\":\"2026-10-20T08:00:00\",\"log_date\":\"1970-01-01T00:00:00\",\"countries\":[],\"stealers\":[],\"softwares\":[],\"protocols\":[\"https\"],\"hosts\":[\"portal.example.com\"],\"ip_addresses\":[],\"machine_users\":[],\"computer_names\":[],\"machine_ids\":[],\"hardware_ids\":[],\"hash\":\"33333333333333333333333333333333\",\"source_count\":1,\"sources\":1,\"occurrences\":1,\"files\":1}",
+                "type": [
+                    "indicator"
+                ]
+            },
+            "related": {
+                "hosts": [
+                    "portal.example.com"
+                ],
+                "user": [
+                    "paula.diaz@example.com"
+                ]
+            },
+            "stealed": {
+                "leak": {
+                    "audience": "enterprise_accounts",
+                    "email_domain": "example.com",
+                    "files": 1,
+                    "first_seen": "2026-10-20T08:00:00.000Z",
+                    "has_machine": false,
+                    "hosts": [
+                        "portal.example.com"
+                    ],
+                    "last_seen": "2026-10-20T08:00:00.000Z",
+                    "occurrences": 1,
+                    "password": {
+                        "format": "clear",
+                        "locked": false,
+                        "masked": true
+                    },
+                    "protocol": "https",
+                    "protocols": [
+                        "https"
+                    ],
+                    "scope": "internal",
+                    "source_count": 1,
+                    "sources": 1,
+                    "type": "Combo",
+                    "types": [
+                        "Combo"
+                    ],
+                    "upload_date": "2026-10-20T08:00:00.000Z"
+                }
+            },
+            "tags": [
+                "preserve_original_event",
+                "stealed_password_not_indexed"
+            ],
+            "url": {
+                "domain": "portal.example.com",
+                "original": "portal.example.com",
+                "registered_domain": "example.com"
+            },
+            "user": {
+                "email": "paula.diaz@example.com"
+            }
+        },
+        {
+            "@timestamp": "2026-10-20T08:00:00.000Z",
+            "ecs": {
+                "version": "9.3.0"
+            },
+            "event": {
+                "category": [
+                    "threat"
+                ],
+                "id": "44444444444444444444444444444444",
+                "kind": "event",
+                "original": "{\"username\":\"quinn.park@example.com\",\"password\":\"7c2e91ab40d3\",\"password_masked\":true,\"password_locked\":true,\"password_format\":\"fingerprint\",\"has_machine\":false,\"types\":[\"Combo\"],\"type\":\"Combo\",\"scope\":\"internal\",\"audience\":\"enterprise_accounts\",\"first_seen\":\"2026-10-20T08:00:00\",\"last_seen\":\"2026-10-20T08:00:00\",\"host\":\"portal.example.com\",\"domain\":\"portal.example.com\",\"protocol\":\"https\",\"email_domain\":\"example.com\",\"root_domain\":\"example.com\",\"upload_date\":\"2026-10-20T08:00:00\",\"log_date\":\"1970-01-01T00:00:00\",\"countries\":[],\"stealers\":[],\"softwares\":[],\"protocols\":[\"https\"],\"hosts\":[\"portal.example.com\"],\"ip_addresses\":[],\"machine_users\":[],\"computer_names\":[],\"machine_ids\":[],\"hardware_ids\":[],\"hash\":\"44444444444444444444444444444444\",\"source_count\":1,\"sources\":1,\"occurrences\":1,\"files\":1}",
+                "type": [
+                    "indicator"
+                ]
+            },
+            "related": {
+                "hosts": [
+                    "portal.example.com"
+                ],
+                "user": [
+                    "quinn.park@example.com"
+                ]
+            },
+            "stealed": {
+                "leak": {
+                    "audience": "enterprise_accounts",
+                    "email_domain": "example.com",
+                    "files": 1,
+                    "first_seen": "2026-10-20T08:00:00.000Z",
+                    "has_machine": false,
+                    "hosts": [
+                        "portal.example.com"
+                    ],
+                    "last_seen": "2026-10-20T08:00:00.000Z",
+                    "occurrences": 1,
+                    "password": {
+                        "format": "fingerprint",
+                        "locked": true,
+                        "masked": true
+                    },
+                    "password_fingerprint": "7c2e91ab40d3",
+                    "protocol": "https",
+                    "protocols": [
+                        "https"
+                    ],
+                    "scope": "internal",
+                    "source_count": 1,
+                    "sources": 1,
+                    "type": "Combo",
+                    "types": [
+                        "Combo"
+                    ],
+                    "upload_date": "2026-10-20T08:00:00.000Z"
+                }
+            },
+            "tags": [
+                "preserve_original_event"
+            ],
+            "url": {
+                "domain": "portal.example.com",
+                "original": "portal.example.com",
+                "registered_domain": "example.com"
+            },
+            "user": {
+                "email": "quinn.park@example.com"
+            }
+        }
+    ]
+}

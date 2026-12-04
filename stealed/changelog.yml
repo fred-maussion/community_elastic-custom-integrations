@@ -1,0 +1,12 @@
+# newer versions go on top
+- version: "0.1.0"
+  changes:
+    - description: Initial release — leak, keyword_leak and machine data streams via the Stealed REST API.
+      type: enhancement
+      link: https://github.com/fred-maussion/community_elastic-custom-integrations/pull/149
+    - description: Add the Exposure overview, Compromised machines and SOC triage dashboards.
+      type: enhancement
+      link: https://github.com/fred-maussion/community_elastic-custom-integrations/pull/149
+    - description: "Add nine Elastic Security detection rules: leaked internal credentials, credential dump spikes, new stealer families, countries and domains, compromised machines with live session cookies, and three indicator match rules that correlate Stealed data with sign-in and endpoint logs."
+      type: enhancement
+      link: https://github.com/fred-maussion/community_elastic-custom-integrations/pull/149
