@@ -37,11 +37,13 @@ jobs:
 
       - name: Detect Changed Packages
         id: set
+        env:
+          PACKAGES_INPUT: ${{ inputs.packages }}
         run: |
           echo "Detecting changed packages..."
 
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            JSON=$(printf '%s\n' ${{ inputs.packages }} | jq -R . | jq -cs .)
+            JSON=$(printf '%s\n' $PACKAGES_INPUT | jq -R . | jq -cs .)
             echo "Manual run, packages: $JSON"
             echo "packages=$JSON" >> $GITHUB_OUTPUT
             exit 0
