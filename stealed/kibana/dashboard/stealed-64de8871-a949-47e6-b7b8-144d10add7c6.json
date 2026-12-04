@@ -4,7 +4,7 @@
         "owner": "u_ns-iZ98BUGs0TCCAcTtsKYrKVLCPcMXGOcSxvEeLfxM_0"
     },
     "attributes": {
-        "description": "Infostealer-compromised machines from the Stealed daily machine inventory snapshot (logs-stealed.machine-*). Current-state panels use only the latest snapshot (last 25 hours) and count machines by distinct host.id. No secrets are collected.",
+        "description": "Infostealer-compromised machines from the Stealed daily machine inventory snapshot (logs-stealed.machine-*). Current-state panels use only the latest snapshot (the most recent collection run, derived from the data) and count machines by distinct event.id (the hwid, or the machine hash when the hwid is masked). No secrets are collected.",
         "esqlApproximation": false,
         "kibanaSavedObjectMeta": {
             "searchSourceJSON": {
@@ -74,7 +74,7 @@
                                             "ignoreGlobalFilters": false,
                                             "index": "logs-stealed.machine-*-b8aa9ab3051a6e671a237a739a9fc6666d9ed21d3a1a0691e7e2cbf977e5db94",
                                             "query": {
-                                                "esql": "FROM logs-stealed.machine-*\n| WHERE event.kind == \"state\" AND @timestamp > NOW() - 25 hours\n| STATS `Distinct Hosts` = COUNT_DISTINCT(host.id)"
+                                                "esql": "FROM logs-stealed.machine-*\n| WHERE event.kind == \"state\"\n| INLINE STATS latest = MAX(@timestamp)\n| WHERE @timestamp >= latest - 1 hour\n| STATS `Distinct Hosts` = COUNT_DISTINCT(event.id)"
                                             }
                                         }
                                     }
@@ -89,7 +89,7 @@
                                 }
                             ],
                             "query": {
-                                "esql": "FROM logs-stealed.machine-*\n| WHERE event.kind == \"state\" AND @timestamp > NOW() - 25 hours\n| STATS `Distinct Hosts` = COUNT_DISTINCT(host.id)"
+                                "esql": "FROM logs-stealed.machine-*\n| WHERE event.kind == \"state\"\n| INLINE STATS latest = MAX(@timestamp)\n| WHERE @timestamp >= latest - 1 hour\n| STATS `Distinct Hosts` = COUNT_DISTINCT(event.id)"
                             },
                             "visualization": {
                                 "density": "default",
@@ -151,7 +151,7 @@
                                             "ignoreGlobalFilters": false,
                                             "index": "logs-stealed.machine-*-432184f183af6140687375a4dd5a172025963686a48dd2bf1753e22b1a7605d4",
                                             "query": {
-                                                "esql": "FROM logs-stealed.machine-*\n| WHERE stealed.machine.scope == \"internal\" AND event.kind == \"state\" AND @timestamp > NOW() - 25 hours\n| STATS `Internal machines` = COUNT_DISTINCT(host.id)"
+                                                "esql": "FROM logs-stealed.machine-*\n| WHERE stealed.machine.scope == \"internal\" AND event.kind == \"state\"\n| INLINE STATS latest = MAX(@timestamp)\n| WHERE @timestamp >= latest - 1 hour\n| STATS `Internal machines` = COUNT_DISTINCT(event.id)"
                                             }
                                         }
                                     }
@@ -166,7 +166,7 @@
                                 }
                             ],
                             "query": {
-                                "esql": "FROM logs-stealed.machine-*\n| WHERE stealed.machine.scope == \"internal\" AND event.kind == \"state\" AND @timestamp > NOW() - 25 hours\n| STATS `Internal machines` = COUNT_DISTINCT(host.id)"
+                                "esql": "FROM logs-stealed.machine-*\n| WHERE stealed.machine.scope == \"internal\" AND event.kind == \"state\"\n| INLINE STATS latest = MAX(@timestamp)\n| WHERE @timestamp >= latest - 1 hour\n| STATS `Internal machines` = COUNT_DISTINCT(event.id)"
                             },
                             "visualization": {
                                 "density": "default",
@@ -228,7 +228,7 @@
                                             "ignoreGlobalFilters": false,
                                             "index": "logs-stealed.machine-*-4cadc4168d473bbbb2164267a6325a0326587db41a634e33bb5c2eeccfa1bd7c",
                                             "query": {
-                                                "esql": "FROM logs-stealed.machine-*\n| WHERE stealed.machine.has_live_cookies == true AND event.kind == \"state\" AND @timestamp > NOW() - 25 hours\n| STATS `Machines with live cookies` = COUNT_DISTINCT(host.id)"
+                                                "esql": "FROM logs-stealed.machine-*\n| WHERE stealed.machine.has_live_cookies == true AND event.kind == \"state\"\n| INLINE STATS latest = MAX(@timestamp)\n| WHERE @timestamp >= latest - 1 hour\n| STATS `Machines with live cookies` = COUNT_DISTINCT(event.id)"
                                             }
                                         }
                                     }
@@ -243,7 +243,7 @@
                                 }
                             ],
                             "query": {
-                                "esql": "FROM logs-stealed.machine-*\n| WHERE stealed.machine.has_live_cookies == true AND event.kind == \"state\" AND @timestamp > NOW() - 25 hours\n| STATS `Machines with live cookies` = COUNT_DISTINCT(host.id)"
+                                "esql": "FROM logs-stealed.machine-*\n| WHERE stealed.machine.has_live_cookies == true AND event.kind == \"state\"\n| INLINE STATS latest = MAX(@timestamp)\n| WHERE @timestamp >= latest - 1 hour\n| STATS `Machines with live cookies` = COUNT_DISTINCT(event.id)"
                             },
                             "visualization": {
                                 "density": "default",
@@ -305,7 +305,7 @@
                                             "ignoreGlobalFilters": false,
                                             "index": "logs-stealed.machine-*-c0b2addfb379b90ad414b5bb2331b732c977873579fcf68b341b66e820f91bab",
                                             "query": {
-                                                "esql": "FROM logs-stealed.machine-*\n| WHERE stealed.machine.domain_joined == true AND event.kind == \"state\" AND @timestamp > NOW() - 25 hours\n| STATS `Domain-joined machines` = COUNT_DISTINCT(host.id)"
+                                                "esql": "FROM logs-stealed.machine-*\n| WHERE stealed.machine.domain_joined == true AND event.kind == \"state\"\n| INLINE STATS latest = MAX(@timestamp)\n| WHERE @timestamp >= latest - 1 hour\n| STATS `Domain-joined machines` = COUNT_DISTINCT(event.id)"
                                             }
                                         }
                                     }
@@ -320,7 +320,7 @@
                                 }
                             ],
                             "query": {
-                                "esql": "FROM logs-stealed.machine-*\n| WHERE stealed.machine.domain_joined == true AND event.kind == \"state\" AND @timestamp > NOW() - 25 hours\n| STATS `Domain-joined machines` = COUNT_DISTINCT(host.id)"
+                                "esql": "FROM logs-stealed.machine-*\n| WHERE stealed.machine.domain_joined == true AND event.kind == \"state\"\n| INLINE STATS latest = MAX(@timestamp)\n| WHERE @timestamp >= latest - 1 hour\n| STATS `Domain-joined machines` = COUNT_DISTINCT(event.id)"
                             },
                             "visualization": {
                                 "density": "default",
@@ -384,7 +384,7 @@
                                             "ignoreGlobalFilters": false,
                                             "index": "logs-stealed.machine-*-3ee51cd151eb833ef93d0f07146f0c0f4c1a923c52f52552a12dc94b5b231294",
                                             "query": {
-                                                "esql": "FROM logs-stealed.machine-*\n| WHERE stealed.machine.has_stealer_path == true\n  AND event.kind == \"state\"\n  AND @timestamp > NOW() - 25 hours\n| STATS `Distinct Hosts` = COUNT_DISTINCT(host.id)"
+                                                "esql": "FROM logs-stealed.machine-*\n| WHERE stealed.machine.has_stealer_path == true\n  AND event.kind == \"state\"\n| INLINE STATS latest = MAX(@timestamp)\n| WHERE @timestamp >= latest - 1 hour\n| STATS `Distinct Hosts` = COUNT_DISTINCT(event.id)"
                                             }
                                         }
                                     }
@@ -399,7 +399,7 @@
                                 }
                             ],
                             "query": {
-                                "esql": "FROM logs-stealed.machine-*\n| WHERE stealed.machine.has_stealer_path == true\n  AND event.kind == \"state\"\n  AND @timestamp > NOW() - 25 hours\n| STATS `Distinct Hosts` = COUNT_DISTINCT(host.id)"
+                                "esql": "FROM logs-stealed.machine-*\n| WHERE stealed.machine.has_stealer_path == true\n  AND event.kind == \"state\"\n| INLINE STATS latest = MAX(@timestamp)\n| WHERE @timestamp >= latest - 1 hour\n| STATS `Distinct Hosts` = COUNT_DISTINCT(event.id)"
                             },
                             "visualization": {
                                 "density": "default",
@@ -475,7 +475,7 @@
                                             "ignoreGlobalFilters": false,
                                             "index": "logs-stealed.machine-*-bcfdf36a00714b06639d67cb391590a9a23ad3146967e6517173445a098ef6cf",
                                             "query": {
-                                                "esql": "FROM logs-stealed.machine-*\n| WHERE event.kind == \"state\" AND stealed.machine.first_collected IS NOT NULL\n| EVAL `scope` = COALESCE(stealed.machine.scope, \"(missing)\")\n| STATS `Newly collected machines` = COUNT_DISTINCT(host.id) BY `day` = BUCKET(stealed.machine.first_collected, 1 day), `scope`\n| SORT `day`"
+                                                "esql": "FROM logs-stealed.machine-*\n| WHERE event.kind == \"state\" AND stealed.machine.first_collected IS NOT NULL\n| EVAL `scope` = COALESCE(stealed.machine.scope, \"(missing)\")\n| STATS `Newly collected machines` = COUNT_DISTINCT(event.id) BY `day` = BUCKET(stealed.machine.first_collected, 1 day), `scope`\n| SORT `day`"
                                             }
                                         }
                                     }
@@ -490,7 +490,7 @@
                                 }
                             ],
                             "query": {
-                                "esql": "FROM logs-stealed.machine-*\n| WHERE event.kind == \"state\" AND stealed.machine.first_collected IS NOT NULL\n| EVAL `scope` = COALESCE(stealed.machine.scope, \"(missing)\")\n| STATS `Newly collected machines` = COUNT_DISTINCT(host.id) BY `day` = BUCKET(stealed.machine.first_collected, 1 day), `scope`\n| SORT `day`"
+                                "esql": "FROM logs-stealed.machine-*\n| WHERE event.kind == \"state\" AND stealed.machine.first_collected IS NOT NULL\n| EVAL `scope` = COALESCE(stealed.machine.scope, \"(missing)\")\n| STATS `Newly collected machines` = COUNT_DISTINCT(event.id) BY `day` = BUCKET(stealed.machine.first_collected, 1 day), `scope`\n| SORT `day`"
                             },
                             "visualization": {
                                 "axisTitlesVisibilitySettings": {
@@ -635,7 +635,7 @@
                                             "ignoreGlobalFilters": false,
                                             "index": "logs-stealed.machine-*-6c2d3d9aa3d22f4ba5e7e80b97a4b7afe669900a2ac7808cc74f9fca03c46985",
                                             "query": {
-                                                "esql": "FROM logs-stealed.machine-*\n| WHERE event.kind == \"state\" AND @timestamp > NOW() - 25 hours\n| STATS `Distinct Hosts` = COUNT_DISTINCT(host.id) BY `Stealer Family` = COALESCE(threat.software.name, \"(missing)\")\n| SORT `Distinct Hosts` DESC\n| LIMIT 10"
+                                                "esql": "FROM logs-stealed.machine-*\n| WHERE event.kind == \"state\"\n| INLINE STATS latest = MAX(@timestamp)\n| WHERE @timestamp >= latest - 1 hour\n| STATS `Distinct Hosts` = COUNT_DISTINCT(event.id) BY `Stealer Family` = COALESCE(threat.software.name, \"(missing)\")\n| SORT `Distinct Hosts` DESC\n| LIMIT 10"
                                             }
                                         }
                                     }
@@ -650,7 +650,7 @@
                                 }
                             ],
                             "query": {
-                                "esql": "FROM logs-stealed.machine-*\n| WHERE event.kind == \"state\" AND @timestamp > NOW() - 25 hours\n| STATS `Distinct Hosts` = COUNT_DISTINCT(host.id) BY `Stealer Family` = COALESCE(threat.software.name, \"(missing)\")\n| SORT `Distinct Hosts` DESC\n| LIMIT 10"
+                                "esql": "FROM logs-stealed.machine-*\n| WHERE event.kind == \"state\"\n| INLINE STATS latest = MAX(@timestamp)\n| WHERE @timestamp >= latest - 1 hour\n| STATS `Distinct Hosts` = COUNT_DISTINCT(event.id) BY `Stealer Family` = COALESCE(threat.software.name, \"(missing)\")\n| SORT `Distinct Hosts` DESC\n| LIMIT 10"
                             },
                             "visualization": {
                                 "axisTitlesVisibilitySettings": {
@@ -771,7 +771,7 @@
                                             "ignoreGlobalFilters": false,
                                             "index": "logs-stealed.machine-*-04288115702ef8cf3d36923f2a2c0564e55a18f0253a040f1dfa6d6de2bb8f18",
                                             "query": {
-                                                "esql": "FROM logs-stealed.machine-*\n| WHERE event.kind == \"state\" AND @timestamp > NOW() - 25 hours AND host.geo.country_iso_code IS NOT NULL\n| STATS `Machines by country` = COUNT_DISTINCT(host.id) BY host.geo.country_iso_code\n| SORT `Machines by country` DESC\n| LIMIT 100"
+                                                "esql": "FROM logs-stealed.machine-*\n| WHERE event.kind == \"state\" AND host.geo.country_iso_code IS NOT NULL\n| INLINE STATS latest = MAX(@timestamp)\n| WHERE @timestamp >= latest - 1 hour\n| STATS `Machines by country` = COUNT_DISTINCT(event.id) BY host.geo.country_iso_code\n| SORT `Machines by country` DESC\n| LIMIT 100"
                                             }
                                         }
                                     }
@@ -786,7 +786,7 @@
                                 }
                             ],
                             "query": {
-                                "esql": "FROM logs-stealed.machine-*\n| WHERE event.kind == \"state\" AND @timestamp > NOW() - 25 hours AND host.geo.country_iso_code IS NOT NULL\n| STATS `Machines by country` = COUNT_DISTINCT(host.id) BY host.geo.country_iso_code\n| SORT `Machines by country` DESC\n| LIMIT 100"
+                                "esql": "FROM logs-stealed.machine-*\n| WHERE event.kind == \"state\" AND host.geo.country_iso_code IS NOT NULL\n| INLINE STATS latest = MAX(@timestamp)\n| WHERE @timestamp >= latest - 1 hour\n| STATS `Machines by country` = COUNT_DISTINCT(event.id) BY host.geo.country_iso_code\n| SORT `Machines by country` DESC\n| LIMIT 100"
                             },
                             "visualization": {
                                 "emsField": "iso2",
@@ -852,7 +852,7 @@
                                             "ignoreGlobalFilters": false,
                                             "index": "logs-stealed.machine-*-eac49d1ae5af679e89e9d1d189b52882f89eb67f9b20d304a1f6de15add1fa17",
                                             "query": {
-                                                "esql": "FROM logs-stealed.machine-*\n| WHERE event.kind == \"state\" AND @timestamp >= NOW() - 25 hours\n| STATS `Distinct Machines` = COUNT_DISTINCT(host.id) BY `Scope` = COALESCE(stealed.machine.scope, \"(missing)\")\n| SORT `Distinct Machines` DESC\n| LIMIT 100"
+                                                "esql": "FROM logs-stealed.machine-*\n| WHERE event.kind == \"state\"\n| INLINE STATS latest = MAX(@timestamp)\n| WHERE @timestamp >= latest - 1 hour\n| STATS `Distinct Machines` = COUNT_DISTINCT(event.id) BY `Scope` = COALESCE(stealed.machine.scope, \"(missing)\")\n| SORT `Distinct Machines` DESC\n| LIMIT 100"
                                             }
                                         }
                                     }
@@ -867,7 +867,7 @@
                                 }
                             ],
                             "query": {
-                                "esql": "FROM logs-stealed.machine-*\n| WHERE event.kind == \"state\" AND @timestamp >= NOW() - 25 hours\n| STATS `Distinct Machines` = COUNT_DISTINCT(host.id) BY `Scope` = COALESCE(stealed.machine.scope, \"(missing)\")\n| SORT `Distinct Machines` DESC\n| LIMIT 100"
+                                "esql": "FROM logs-stealed.machine-*\n| WHERE event.kind == \"state\"\n| INLINE STATS latest = MAX(@timestamp)\n| WHERE @timestamp >= latest - 1 hour\n| STATS `Distinct Machines` = COUNT_DISTINCT(event.id) BY `Scope` = COALESCE(stealed.machine.scope, \"(missing)\")\n| SORT `Distinct Machines` DESC\n| LIMIT 100"
                             },
                             "visualization": {
                                 "layers": [
@@ -966,7 +966,7 @@
                                             "ignoreGlobalFilters": false,
                                             "index": "logs-stealed.machine-*-48d0858c3e46fd8bccc02341281c5ad2b415f847a0d8c2f0770f5249680143cf",
                                             "query": {
-                                                "esql": "FROM logs-stealed.machine-*\n| WHERE event.kind == \"state\" AND @timestamp >= NOW() - 25 hours\n| STATS `Distinct Host Count` = COUNT_DISTINCT(host.id) BY `Domain-joined` = COALESCE(TO_STRING(stealed.machine.domain_joined), \"(missing)\")"
+                                                "esql": "FROM logs-stealed.machine-*\n| WHERE event.kind == \"state\"\n| INLINE STATS latest = MAX(@timestamp)\n| WHERE @timestamp >= latest - 1 hour\n| STATS `Distinct Host Count` = COUNT_DISTINCT(event.id) BY `Domain-joined` = COALESCE(TO_STRING(stealed.machine.domain_joined), \"(missing)\")"
                                             }
                                         }
                                     }
@@ -981,7 +981,7 @@
                                 }
                             ],
                             "query": {
-                                "esql": "FROM logs-stealed.machine-*\n| WHERE event.kind == \"state\" AND @timestamp >= NOW() - 25 hours\n| STATS `Distinct Host Count` = COUNT_DISTINCT(host.id) BY `Domain-joined` = COALESCE(TO_STRING(stealed.machine.domain_joined), \"(missing)\")"
+                                "esql": "FROM logs-stealed.machine-*\n| WHERE event.kind == \"state\"\n| INLINE STATS latest = MAX(@timestamp)\n| WHERE @timestamp >= latest - 1 hour\n| STATS `Distinct Host Count` = COUNT_DISTINCT(event.id) BY `Domain-joined` = COALESCE(TO_STRING(stealed.machine.domain_joined), \"(missing)\")"
                             },
                             "visualization": {
                                 "layers": [
@@ -1080,7 +1080,7 @@
                                             "ignoreGlobalFilters": false,
                                             "index": "logs-stealed.machine-*-0be6d5e41eedb9051dd071d12f0ddbd41233aaa04792fbc6a089acf6702298de",
                                             "query": {
-                                                "esql": "FROM logs-stealed.machine-*\n| WHERE event.kind == \"state\" AND @timestamp >= NOW() - 25 hours\n| EVAL `Physical identity` = COALESCE(stealed.machine.physical_identity, \"(missing)\")\n| STATS `Distinct Host Count` = COUNT_DISTINCT(host.id) BY `Physical identity`\n| SORT `Distinct Host Count` DESC\n| LIMIT 100"
+                                                "esql": "FROM logs-stealed.machine-*\n| WHERE event.kind == \"state\"\n| INLINE STATS latest = MAX(@timestamp)\n| WHERE @timestamp >= latest - 1 hour\n| EVAL `Physical identity` = COALESCE(stealed.machine.physical_identity, \"(missing)\")\n| STATS `Distinct Host Count` = COUNT_DISTINCT(event.id) BY `Physical identity`\n| SORT `Distinct Host Count` DESC\n| LIMIT 100"
                                             }
                                         }
                                     }
@@ -1095,7 +1095,7 @@
                                 }
                             ],
                             "query": {
-                                "esql": "FROM logs-stealed.machine-*\n| WHERE event.kind == \"state\" AND @timestamp >= NOW() - 25 hours\n| EVAL `Physical identity` = COALESCE(stealed.machine.physical_identity, \"(missing)\")\n| STATS `Distinct Host Count` = COUNT_DISTINCT(host.id) BY `Physical identity`\n| SORT `Distinct Host Count` DESC\n| LIMIT 100"
+                                "esql": "FROM logs-stealed.machine-*\n| WHERE event.kind == \"state\"\n| INLINE STATS latest = MAX(@timestamp)\n| WHERE @timestamp >= latest - 1 hour\n| EVAL `Physical identity` = COALESCE(stealed.machine.physical_identity, \"(missing)\")\n| STATS `Distinct Host Count` = COUNT_DISTINCT(event.id) BY `Physical identity`\n| SORT `Distinct Host Count` DESC\n| LIMIT 100"
                             },
                             "visualization": {
                                 "layers": [
@@ -1187,7 +1187,7 @@
                                             "ignoreGlobalFilters": false,
                                             "index": "logs-stealed.machine-*-6d5427ede5a64cb5160c097b070bb37032253ab2d47f3a445774847a28372ea9",
                                             "query": {
-                                                "esql": "FROM logs-stealed.machine-*\n| WHERE stealed.machine.scope == \"internal\"\n  AND event.kind == \"state\"\n  AND @timestamp >= NOW() - 25 hours\n| EVAL credentials = COALESCE(stealed.machine.credentials_internal, 0::long)\n| STATS credentials = MAX(credentials) BY host.id\n| STATS `Internal credentials on internal machines` = SUM(credentials)"
+                                                "esql": "FROM logs-stealed.machine-*\n| WHERE stealed.machine.scope == \"internal\"\n  AND event.kind == \"state\"\n| INLINE STATS latest = MAX(@timestamp)\n| WHERE @timestamp >= latest - 1 hour\n| EVAL credentials = COALESCE(stealed.machine.credentials_internal, 0::long)\n| STATS credentials = MAX(credentials) BY event.id\n| STATS `Internal credentials on internal machines` = SUM(credentials)"
                                             }
                                         }
                                     }
@@ -1202,7 +1202,7 @@
                                 }
                             ],
                             "query": {
-                                "esql": "FROM logs-stealed.machine-*\n| WHERE stealed.machine.scope == \"internal\"\n  AND event.kind == \"state\"\n  AND @timestamp >= NOW() - 25 hours\n| EVAL credentials = COALESCE(stealed.machine.credentials_internal, 0::long)\n| STATS credentials = MAX(credentials) BY host.id\n| STATS `Internal credentials on internal machines` = SUM(credentials)"
+                                "esql": "FROM logs-stealed.machine-*\n| WHERE stealed.machine.scope == \"internal\"\n  AND event.kind == \"state\"\n| INLINE STATS latest = MAX(@timestamp)\n| WHERE @timestamp >= latest - 1 hour\n| EVAL credentials = COALESCE(stealed.machine.credentials_internal, 0::long)\n| STATS credentials = MAX(credentials) BY event.id\n| STATS `Internal credentials on internal machines` = SUM(credentials)"
                             },
                             "visualization": {
                                 "density": "default",
@@ -1264,7 +1264,7 @@
                                             "ignoreGlobalFilters": false,
                                             "index": "logs-stealed.machine-*-6ad852f507c8649dc265c06059325a81c28c0768519d176c972d50f32c1f92b2",
                                             "query": {
-                                                "esql": "FROM logs-stealed.machine-*\n| WHERE stealed.machine.scope == \"internal\" AND event.kind == \"state\" AND @timestamp >= NOW() - 25 hours\n| EVAL cookies = COALESCE(stealed.machine.cookies, TO_LONG(0))\n| STATS cookies = MAX(cookies) BY host.id\n| STATS `Cookies on internal machines` = SUM(cookies)"
+                                                "esql": "FROM logs-stealed.machine-*\n| WHERE stealed.machine.scope == \"internal\" AND event.kind == \"state\"\n| INLINE STATS latest = MAX(@timestamp)\n| WHERE @timestamp >= latest - 1 hour\n| EVAL cookies = COALESCE(stealed.machine.cookies, TO_LONG(0))\n| STATS cookies = MAX(cookies) BY event.id\n| STATS `Cookies on internal machines` = SUM(cookies)"
                                             }
                                         }
                                     }
@@ -1279,7 +1279,7 @@
                                 }
                             ],
                             "query": {
-                                "esql": "FROM logs-stealed.machine-*\n| WHERE stealed.machine.scope == \"internal\" AND event.kind == \"state\" AND @timestamp >= NOW() - 25 hours\n| EVAL cookies = COALESCE(stealed.machine.cookies, TO_LONG(0))\n| STATS cookies = MAX(cookies) BY host.id\n| STATS `Cookies on internal machines` = SUM(cookies)"
+                                "esql": "FROM logs-stealed.machine-*\n| WHERE stealed.machine.scope == \"internal\" AND event.kind == \"state\"\n| INLINE STATS latest = MAX(@timestamp)\n| WHERE @timestamp >= latest - 1 hour\n| EVAL cookies = COALESCE(stealed.machine.cookies, TO_LONG(0))\n| STATS cookies = MAX(cookies) BY event.id\n| STATS `Cookies on internal machines` = SUM(cookies)"
                             },
                             "visualization": {
                                 "density": "default",
@@ -1332,7 +1332,7 @@
                                             "columns": [
                                                 {
                                                     "columnId": "datatable_accessor_row_0",
-                                                    "fieldName": "host.id",
+                                                    "fieldName": "event.id",
                                                     "meta": {
                                                         "type": "string"
                                                     }
@@ -1400,7 +1400,7 @@
                                             "ignoreGlobalFilters": false,
                                             "index": "logs-stealed.machine-*-5acdd2f6d21a5eb584f6214d871aabd5b1cd4638a1068dd022a6d29f172e2550",
                                             "query": {
-                                                "esql": "FROM logs-stealed.machine-*\n| WHERE event.kind == \"state\" AND stealed.machine.scope == \"internal\" AND @timestamp > NOW() - 25 hours\n| STATS credentials_internal = MAX(stealed.machine.credentials_internal), cookies = MAX(stealed.machine.cookies) BY host.id, host.name, threat.software.name, host.geo.country_iso_code, stealed.machine.has_live_cookies, stealed.machine.first_collected\n| SORT stealed.machine.has_live_cookies DESC, credentials_internal DESC NULLS LAST\n| LIMIT 100"
+                                                "esql": "FROM logs-stealed.machine-*\n| WHERE event.kind == \"state\" AND stealed.machine.scope == \"internal\"\n| INLINE STATS latest = MAX(@timestamp)\n| WHERE @timestamp >= latest - 1 hour\n| STATS credentials_internal = MAX(stealed.machine.credentials_internal), cookies = MAX(stealed.machine.cookies) BY event.id, host.name, threat.software.name, host.geo.country_iso_code, stealed.machine.has_live_cookies, stealed.machine.first_collected\n| SORT stealed.machine.has_live_cookies DESC, credentials_internal DESC NULLS LAST\n| LIMIT 100"
                                             }
                                         }
                                     }
@@ -1415,7 +1415,7 @@
                                 }
                             ],
                             "query": {
-                                "esql": "FROM logs-stealed.machine-*\n| WHERE event.kind == \"state\" AND stealed.machine.scope == \"internal\" AND @timestamp > NOW() - 25 hours\n| STATS credentials_internal = MAX(stealed.machine.credentials_internal), cookies = MAX(stealed.machine.cookies) BY host.id, host.name, threat.software.name, host.geo.country_iso_code, stealed.machine.has_live_cookies, stealed.machine.first_collected\n| SORT stealed.machine.has_live_cookies DESC, credentials_internal DESC NULLS LAST\n| LIMIT 100"
+                                "esql": "FROM logs-stealed.machine-*\n| WHERE event.kind == \"state\" AND stealed.machine.scope == \"internal\"\n| INLINE STATS latest = MAX(@timestamp)\n| WHERE @timestamp >= latest - 1 hour\n| STATS credentials_internal = MAX(stealed.machine.credentials_internal), cookies = MAX(stealed.machine.cookies) BY event.id, host.name, threat.software.name, host.geo.country_iso_code, stealed.machine.has_live_cookies, stealed.machine.first_collected\n| SORT stealed.machine.has_live_cookies DESC, credentials_internal DESC NULLS LAST\n| LIMIT 100"
                             },
                             "visualization": {
                                 "columns": [

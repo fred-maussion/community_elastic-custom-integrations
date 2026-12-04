@@ -27,6 +27,7 @@
             "stealed": {
                 "leak": {
                     "audience": "users_personal",
+                    "email_domain": "example.com",
                     "files": 1,
                     "first_seen": "2026-10-15T03:50:05.000Z",
                     "has_machine": false,
@@ -57,7 +58,6 @@
                 "registered_domain": "example.com"
             },
             "user": {
-                "domain": "example.com",
                 "email": "mallory.reed@example.com"
             }
         }

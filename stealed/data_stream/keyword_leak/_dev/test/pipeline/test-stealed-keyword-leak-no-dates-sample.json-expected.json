@@ -1,7 +1,7 @@
 {
     "expected": [
         {
-            "@timestamp": "2026-10-29T21:49:59.217533660Z",
+            "@timestamp": "2026-12-04T11:34:48.286654143Z",
             "ecs": {
                 "version": "9.3.0"
             },
@@ -26,6 +26,7 @@
             },
             "stealed": {
                 "keyword_leak": {
+                    "email_domain": "example.com",
                     "matched_keyword": "example-brand",
                     "password": {
                         "masked": true
@@ -45,7 +46,6 @@
                 "registered_domain": "example.org"
             },
             "user": {
-                "domain": "example.com",
                 "email": "karen.moore@example.com"
             }
         }

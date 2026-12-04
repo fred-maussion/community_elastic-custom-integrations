@@ -76,7 +76,7 @@
         "version": 1,
         "alert_suppression": {
             "group_by": [
-                "host.id"
+                "event.id"
             ],
             "duration": {
                 "value": 168,

@@ -27,6 +27,7 @@
             "stealed": {
                 "leak": {
                     "audience": "other_logins",
+                    "email_domain": "example.com",
                     "files": 1,
                     "has_machine": false,
                     "occurrences": 1,
@@ -55,7 +56,6 @@
                 "registered_domain": "example.com"
             },
             "user": {
-                "domain": "example.com",
                 "email": "ivan.petrov@example.com"
             }
         }

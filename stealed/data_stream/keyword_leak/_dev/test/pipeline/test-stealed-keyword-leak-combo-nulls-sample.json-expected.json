@@ -27,6 +27,7 @@
             },
             "stealed": {
                 "keyword_leak": {
+                    "email_domain": "example.com",
                     "first_seen": "2025-01-15T00:00:00.000Z",
                     "last_seen": "2025-02-05T00:00:00.000Z",
                     "local_part": "carol.white",
@@ -49,7 +50,6 @@
                 "registered_domain": "example.org"
             },
             "user": {
-                "domain": "example.com",
                 "email": "carol.white@example.com"
             }
         },

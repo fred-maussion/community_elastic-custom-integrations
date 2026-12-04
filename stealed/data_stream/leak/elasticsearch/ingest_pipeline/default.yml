@@ -243,8 +243,8 @@ processors:
       if: ctx.json?.username != null
   - rename:
       field: json.email_domain
-      target_field: user.domain
-      tag: rename_email_domain_to_user_domain
+      target_field: stealed.leak.email_domain
+      tag: rename_email_domain
       ignore_missing: true
   # Leaked URL / host
   - rename:

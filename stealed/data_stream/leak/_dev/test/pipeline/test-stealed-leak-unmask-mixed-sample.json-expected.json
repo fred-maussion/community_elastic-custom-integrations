@@ -27,6 +27,7 @@
             "stealed": {
                 "leak": {
                     "audience": "enterprise_accounts",
+                    "email_domain": "example.com",
                     "files": 1,
                     "first_seen": "2026-10-20T08:00:00.000Z",
                     "has_machine": false,
@@ -65,7 +66,6 @@
                 "registered_domain": "example.com"
             },
             "user": {
-                "domain": "example.com",
                 "email": "nina.patel@example.com"
             }
         },
@@ -96,6 +96,7 @@
             "stealed": {
                 "leak": {
                     "audience": "enterprise_accounts",
+                    "email_domain": "example.com",
                     "files": 1,
                     "first_seen": "2026-10-20T08:00:00.000Z",
                     "has_machine": false,
@@ -134,7 +135,6 @@
                 "registered_domain": "example.com"
             },
             "user": {
-                "domain": "example.com",
                 "email": "oscar.lee@example.com"
             }
         },
@@ -165,6 +165,7 @@
             "stealed": {
                 "leak": {
                     "audience": "enterprise_accounts",
+                    "email_domain": "example.com",
                     "files": 1,
                     "first_seen": "2026-10-20T08:00:00.000Z",
                     "has_machine": false,
@@ -202,7 +203,6 @@
                 "registered_domain": "example.com"
             },
             "user": {
-                "domain": "example.com",
                 "email": "paula.diaz@example.com"
             }
         },
@@ -233,6 +233,7 @@
             "stealed": {
                 "leak": {
                     "audience": "enterprise_accounts",
+                    "email_domain": "example.com",
                     "files": 1,
                     "first_seen": "2026-10-20T08:00:00.000Z",
                     "has_machine": false,
@@ -270,7 +271,6 @@
                 "registered_domain": "example.com"
             },
             "user": {
-                "domain": "example.com",
                 "email": "quinn.park@example.com"
             }
         }

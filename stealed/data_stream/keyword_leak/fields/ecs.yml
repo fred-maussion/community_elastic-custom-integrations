@@ -40,8 +40,6 @@
   external: ecs
 - name: url.registered_domain
   external: ecs
-- name: user.domain
-  external: ecs
 - name: user.email
   external: ecs
 - name: user.name

@@ -95,7 +95,7 @@ The integration installs three dashboards, all tagged for Elastic Security:
 - `[Logs Stealed] Compromised machines`: the current inventory of compromised machines (latest daily snapshot), newly collected machines per day, breakdowns by family, country, scope, domain-joined state and identity, and the internal machines with their stolen credential and cookie counts.
 - `[Logs Stealed] SOC triage`: a prioritized worklist: internal machines with live session cookies, new internal exposures in the last 7 days, and credentials stolen by an infostealer.
 
-The machine panels read only the latest snapshot and count machines by `host.id`, because the machine data stream is re-sent in full every day.
+The machine panels read only the latest snapshot and count machines by `event.id` (the hwid, or the machine hash when the hwid is masked), because the machine data stream is re-sent in full every day.
 
 ### Detection rules
 The integration ships nine Elastic Security detection rules: six that need only Stealed data and three that correlate Stealed data with your own sign-in and endpoint logs. They are not enabled automatically: add the ones you need from **Security** > **Rules** > **Add Elastic rules** and enable them. All of them use `event.ingested` as their timestamp override, because `@timestamp` holds Stealed's own last-seen time (or, for machines, the daily snapshot time).

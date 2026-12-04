@@ -51,6 +51,7 @@
                         "FR",
                         "BE"
                     ],
+                    "email_domain": "example.com",
                     "files": 3,
                     "first_seen": "2025-01-15T08:30:00.000Z",
                     "hardware_ids": [
@@ -112,7 +113,6 @@
                 "registered_domain": "example.com"
             },
             "user": {
-                "domain": "example.com",
                 "email": "user@example.com"
             }
         },
@@ -168,6 +168,7 @@
                         "FR",
                         "BE"
                     ],
+                    "email_domain": "example.com",
                     "files": 2,
                     "first_seen": "2025-01-15T11:00:00.000Z",
                     "hardware_ids": [
@@ -233,7 +234,6 @@
                 "registered_domain": "example.com"
             },
             "user": {
-                "domain": "example.com",
                 "email": "bob.smith@example.com"
             }
         }

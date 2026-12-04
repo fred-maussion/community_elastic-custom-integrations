@@ -61,7 +61,7 @@
         "version": 1,
         "threshold": {
             "field": [
-                "user.domain"
+                "stealed.leak.email_domain"
             ],
             "value": 25,
             "cardinality": [

@@ -91,7 +91,7 @@ The integration installs three dashboards, all tagged for Elastic Security:
 - `[Logs Stealed] Compromised machines`: the current inventory of compromised machines (latest daily snapshot), newly collected machines per day, breakdowns by family, country, scope, domain-joined state and identity, and the internal machines with their stolen credential and cookie counts.
 - `[Logs Stealed] SOC triage`: a prioritized worklist: internal machines with live session cookies, new internal exposures in the last 7 days, and credentials stolen by an infostealer.
 
-The machine panels read only the latest snapshot and count machines by `host.id`, because the machine data stream is re-sent in full every day.
+The machine panels read only the latest snapshot and count machines by `event.id` (the hwid, or the machine hash when the hwid is masked), because the machine data stream is re-sent in full every day.
 
 ### Detection rules
 The integration ships nine Elastic Security detection rules: six that need only Stealed data and three that correlate Stealed data with your own sign-in and endpoint logs. They are not enabled automatically: add the ones you need from **Security** > **Rules** > **Add Elastic rules** and enable them. All of them use `event.ingested` as their timestamp override, because `@timestamp` holds Stealed's own last-seen time (or, for machines, the daily snapshot time).
@@ -208,6 +208,7 @@ The `leak` data stream provides one event per leaked credential that matches you
 | stealed.leak.audience | Category of the credential against the organization names (for example `internal_apps`, `users_pro`). | keyword |
 | stealed.leak.computer_names | Every computer name seen across occurrences. | keyword |
 | stealed.leak.countries | Every country seen across occurrences. | keyword |
+| stealed.leak.email_domain | Domain part of the leaked account e-mail address. | keyword |
 | stealed.leak.files | Number of files the credential was found in. | long |
 | stealed.leak.first_seen | First time Stealed ingested the credential. | date |
 | stealed.leak.hardware_ids | Every hardware identifier seen across occurrences. | keyword |
@@ -243,7 +244,6 @@ The `leak` data stream provides one event per leaked credential that matches you
 | url.original | Unmodified original url as seen in the event source. Note that in network monitoring, the observed URL may be a full URL, whereas in access logs, the URL is often just represented as a path. This field is meant to represent the URL as it was observed, complete or not. | wildcard |
 | url.original.text | Multi-field of `url.original`. | match_only_text |
 | url.registered_domain | The highest registered url domain, stripped of the subdomain. For example, the registered domain for "foo.example.com" is "example.com". This value can be determined precisely with a list like the public suffix list (https://publicsuffix.org). Trying to approximate this by simply taking the last two labels will not work well for TLDs such as "co.uk". | keyword |
-| user.domain | Name of the directory the user is a member of. For example, an LDAP or Active Directory domain name. | keyword |
 | user.email | User email address. | keyword |
 | user.name | Short name or login of the user. | keyword |
 | user.name.text | Multi-field of `user.name`. | match_only_text |
@@ -435,6 +435,7 @@ The `keyword_leak` data stream provides one event per leaked credential that mat
 | related.hosts | All hostnames or other host identifiers seen on your event. Example identifiers include FQDNs, domain names, workstation names, or aliases. | keyword |
 | related.ip | All of the IPs seen on your event. | ip |
 | related.user | All the user names or other user identifiers seen on the event. | keyword |
+| stealed.keyword_leak.email_domain | Domain part of the leaked account e-mail address. | keyword |
 | stealed.keyword_leak.first_seen | Date the credential hash was first seen (date-only in the API). | date |
 | stealed.keyword_leak.last_seen | Date the credential hash was last seen (date-only in the API). | date |
 | stealed.keyword_leak.local_part | Local part of the username when it is an email address (derived by the API). | keyword |
@@ -454,7 +455,6 @@ The `keyword_leak` data stream provides one event per leaked credential that mat
 | url.original | Unmodified original url as seen in the event source. Note that in network monitoring, the observed URL may be a full URL, whereas in access logs, the URL is often just represented as a path. This field is meant to represent the URL as it was observed, complete or not. | wildcard |
 | url.original.text | Multi-field of `url.original`. | match_only_text |
 | url.registered_domain | The highest registered url domain, stripped of the subdomain. For example, the registered domain for "foo.example.com" is "example.com". This value can be determined precisely with a list like the public suffix list (https://publicsuffix.org). Trying to approximate this by simply taking the last two labels will not work well for TLDs such as "co.uk". | keyword |
-| user.domain | Name of the directory the user is a member of. For example, an LDAP or Active Directory domain name. | keyword |
 | user.email | User email address. | keyword |
 | user.name | Short name or login of the user. | keyword |
 | user.name.text | Multi-field of `user.name`. | match_only_text |

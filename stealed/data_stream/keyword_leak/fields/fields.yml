@@ -5,6 +5,9 @@
       type: group
       description: Keyword-matched leak row returned by the Stealed `/leaks/keyword/search` endpoint (one row per credential hash, folded from the full ingestion history).
       fields:
+        - name: email_domain
+          type: keyword
+          description: Domain part of the leaked account e-mail address.
         - name: password_fingerprint
           type: keyword
           description: 12-hex fingerprint of the leaked password. The clear password is never requested or indexed.
