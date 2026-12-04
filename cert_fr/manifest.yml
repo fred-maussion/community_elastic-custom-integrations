@@ -1,7 +1,7 @@
 format_version: "3.4.2"
 name: cert_fr
 title: "CERT-FR"
-version: 1.0.0
+version: 1.0.1
 source:
   license: "Apache-2.0"
 description: "Collect security advisories, alerts, threat reports and weekly bulletins published by CERT-FR (ANSSI) through its public JSON API and RSS feeds."
@@ -14,6 +14,11 @@ conditions:
     version: "^9.5.0"
   elastic:
     subscription: "basic"
+screenshots:
+  - src: /img/cert-fr-logo-screenshot-1.png
+    title: CERT-FR Overview dashboard
+    size: 2252x1323
+    type: image/png
 icons:
   - src: /img/cert-fr-logo.svg
     title: CERT-FR logo
