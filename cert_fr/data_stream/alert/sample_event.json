@@ -1,88 +1,88 @@
 {
-  "@timestamp": "2026-10-01T00:00:00.000Z",
-  "agent": {
-    "ephemeral_id": "274de64e-911a-4ade-931a-b6a95a5bf94e",
-    "id": "9e05d576-078e-4eae-9aeb-5528f080f019",
-    "name": "elastic-agent-92095",
-    "type": "filebeat",
-    "version": "9.5.3"
-  },
-  "cert_fr": {
-    "affected_systems": {
-      "description": "Example Widget versions antérieures à 1.2.3",
-      "product": {
-        "name": "Example Widget"
-      },
-      "vendor": {
-        "name": "Example Corp",
-        "scada": false
-      }
+    "@timestamp": "2026-10-01T00:00:00.000Z",
+    "agent": {
+        "ephemeral_id": "274de64e-911a-4ade-931a-b6a95a5bf94e",
+        "id": "9e05d576-078e-4eae-9aeb-5528f080f019",
+        "name": "elastic-agent-92095",
+        "type": "filebeat",
+        "version": "9.5.3"
     },
-    "closed": false,
-    "content": "## Solutions\n\nSe référer au bulletin de sécurité de l'éditeur pour l'obtention des correctifs (cf. section Documentation).",
-    "revisions": {
-      "date": "2026-10-01T00:00:00.000Z",
-      "description": "Version initiale"
+    "cert_fr": {
+        "affected_systems": {
+            "description": "Example Widget versions antérieures à 1.2.3",
+            "product": {
+                "name": "Example Widget"
+            },
+            "vendor": {
+                "name": "Example Corp",
+                "scada": false
+            }
+        },
+        "closed": false,
+        "content": "## Solutions\n\nSe référer au bulletin de sécurité de l'éditeur pour l'obtention des correctifs (cf. section Documentation).",
+        "revisions": {
+            "date": "2026-10-01T00:00:00.000Z",
+            "description": "Version initiale"
+        },
+        "risks": "Exécution de code arbitraire à distance",
+        "scada": false,
+        "vendor_advisories": {
+            "published_at": "2026-09-30T00:00:00.000Z",
+            "title": "Bulletin de sécurité Example Corp EXC-2026-0101",
+            "url": "https://vendor.example.com/advisories/EXC-2026-0101"
+        }
     },
-    "risks": "Exécution de code arbitraire à distance",
-    "scada": false,
-    "vendor_advisories": {
-      "published_at": "2026-09-30T00:00:00.000Z",
-      "title": "Bulletin de sécurité Example Corp EXC-2026-0101",
-      "url": "https://vendor.example.com/advisories/EXC-2026-0101"
-    }
-  },
-  "data_stream": {
-    "dataset": "cert_fr.alert",
-    "namespace": "73944",
-    "type": "logs"
-  },
-  "ecs": {
-    "version": "9.3.0"
-  },
-  "elastic_agent": {
-    "id": "9e05d576-078e-4eae-9aeb-5528f080f019",
-    "snapshot": false,
-    "version": "9.5.3"
-  },
-  "event": {
-    "agent_id_status": "verified",
-    "category": [
-      "vulnerability"
+    "data_stream": {
+        "dataset": "cert_fr.alert",
+        "namespace": "73944",
+        "type": "logs"
+    },
+    "ecs": {
+        "version": "9.3.0"
+    },
+    "elastic_agent": {
+        "id": "9e05d576-078e-4eae-9aeb-5528f080f019",
+        "snapshot": false,
+        "version": "9.5.3"
+    },
+    "event": {
+        "agent_id_status": "verified",
+        "category": [
+            "vulnerability"
+        ],
+        "dataset": "cert_fr.alert",
+        "id": "CERTFR-2026-ALE-901",
+        "ingested": "2026-11-04T23:33:26Z",
+        "kind": "event",
+        "module": "cert_fr",
+        "original": "{\"$ref\":\"https://www.cert.ssi.gouv.fr/openapi.json\",\"affected_systems\":[{\"description\":\"Example Widget versions antérieures à 1.2.3\",\"product\":{\"name\":\"Example Widget\",\"vendor\":{\"name\":\"Example Corp\",\"scada\":false}}}],\"affected_systems_content\":\"\",\"closed_at\":null,\"content\":\"## Solutions\\n\\nSe référer au bulletin de sécurité de l'éditeur pour l'obtention des correctifs (cf. section Documentation).\",\"cves\":[{\"name\":\"CVE-2026-0101\",\"url\":\"https://www.cve.org/CVERecord?id=CVE-2026-0101\"}],\"links\":[],\"reference\":\"CERTFR-2026-ALE-901\",\"revisions\":[{\"description\":\"Version initiale\",\"revision_date\":\"2026-10-01T00:00:00.000000\"}],\"risks\":[{\"description\":\"Exécution de code arbitraire à distance\"}],\"summary\":\"Une vulnérabilité critique a été découverte dans Example Widget. Elle permet à un attaquant de provoquer une exécution de code arbitraire à distance.\",\"title\":\"Vulnérabilité critique dans Example Widget\",\"vendor_advisories\":[{\"published_at\":\"2026-09-30\",\"title\":\"Bulletin de sécurité Example Corp EXC-2026-0101\",\"url\":\"https://vendor.example.com/advisories/EXC-2026-0101\"}]}",
+        "provider": "CERT-FR",
+        "reference": "https://www.cert.cyber.gouv.fr/alerte/CERTFR-2026-ALE-901/",
+        "start": "2026-10-01T00:00:00.000Z",
+        "type": [
+            "info"
+        ]
+    },
+    "input": {
+        "type": "cel"
+    },
+    "message": "Vulnérabilité critique dans Example Widget",
+    "tags": [
+        "preserve_original_event",
+        "forwarded",
+        "cert_fr"
     ],
-    "dataset": "cert_fr.alert",
-    "id": "CERTFR-2026-ALE-901",
-    "ingested": "2026-11-04T23:33:26Z",
-    "kind": "event",
-    "module": "cert_fr",
-    "original": "{\"$ref\":\"https://www.cert.ssi.gouv.fr/openapi.json\",\"affected_systems\":[{\"description\":\"Example Widget versions antérieures à 1.2.3\",\"product\":{\"name\":\"Example Widget\",\"vendor\":{\"name\":\"Example Corp\",\"scada\":false}}}],\"affected_systems_content\":\"\",\"closed_at\":null,\"content\":\"## Solutions\\n\\nSe référer au bulletin de sécurité de l'éditeur pour l'obtention des correctifs (cf. section Documentation).\",\"cves\":[{\"name\":\"CVE-2026-0101\",\"url\":\"https://www.cve.org/CVERecord?id=CVE-2026-0101\"}],\"links\":[],\"reference\":\"CERTFR-2026-ALE-901\",\"revisions\":[{\"description\":\"Version initiale\",\"revision_date\":\"2026-10-01T00:00:00.000000\"}],\"risks\":[{\"description\":\"Exécution de code arbitraire à distance\"}],\"summary\":\"Une vulnérabilité critique a été découverte dans Example Widget. Elle permet à un attaquant de provoquer une exécution de code arbitraire à distance.\",\"title\":\"Vulnérabilité critique dans Example Widget\",\"vendor_advisories\":[{\"published_at\":\"2026-09-30\",\"title\":\"Bulletin de sécurité Example Corp EXC-2026-0101\",\"url\":\"https://vendor.example.com/advisories/EXC-2026-0101\"}]}",
-    "provider": "CERT-FR",
-    "reference": "https://www.cert.cyber.gouv.fr/alerte/CERTFR-2026-ALE-901/",
-    "start": "2026-10-01T00:00:00.000Z",
-    "type": [
-      "info"
-    ]
-  },
-  "input": {
-    "type": "cel"
-  },
-  "message": "Vulnérabilité critique dans Example Widget",
-  "tags": [
-    "preserve_original_event",
-    "forwarded",
-    "cert_fr"
-  ],
-  "url": {
-    "domain": "www.cert.cyber.gouv.fr",
-    "path": "/alerte/CERTFR-2026-ALE-901/",
-    "scheme": "https"
-  },
-  "vulnerability": {
-    "description": "Une vulnérabilité critique a été découverte dans Example Widget. Elle permet à un attaquant de provoquer une exécution de code arbitraire à distance.",
-    "id": "CVE-2026-0101",
-    "reference": [
-      "https://www.cve.org/CVERecord?id=CVE-2026-0101",
-      "https://vendor.example.com/advisories/EXC-2026-0101"
-    ]
-  }
+    "url": {
+        "domain": "www.cert.cyber.gouv.fr",
+        "path": "/alerte/CERTFR-2026-ALE-901/",
+        "scheme": "https"
+    },
+    "vulnerability": {
+        "description": "Une vulnérabilité critique a été découverte dans Example Widget. Elle permet à un attaquant de provoquer une exécution de code arbitraire à distance.",
+        "id": "CVE-2026-0101",
+        "reference": [
+            "https://www.cve.org/CVERecord?id=CVE-2026-0101",
+            "https://vendor.example.com/advisories/EXC-2026-0101"
+        ]
+    }
 }
