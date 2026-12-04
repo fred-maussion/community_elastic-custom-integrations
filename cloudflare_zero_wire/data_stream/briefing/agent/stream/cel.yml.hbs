@@ -1,0 +1,90 @@
+interval: {{interval}}
+redact:
+  fields: ~
+resource.tracer:
+  enabled: {{enable_request_tracer}}
+  filename: "../../logs/cel/http-request-trace-*.ndjson"
+  maxbackups: 5
+{{#if proxy_url}}
+resource.proxy_url: {{proxy_url}}
+{{/if}}
+{{#if ssl}}
+resource.ssl: {{ssl}}
+{{/if}}
+{{#if http_client_timeout}}
+resource.timeout: {{http_client_timeout}}
+{{/if}}
+resource.url: {{url}}
+resource.headers:
+  Accept:
+    - application/rss+xml, application/xml, text/xml
+program: |-
+  state.with(
+    get(state.url).as(resp,
+      (resp.StatusCode == 200) ?
+        try(resp.Body.decode_xml()).as(doc,
+          (!is_error(doc) && doc.?doc.rss.channel.hasValue()) ?
+            doc.doc.rss.channel.?item.orValue([]).as(raw,
+              ((type(raw) == list) ? raw : [raw]).map(item,
+                {
+                  ?"title": item.?title,
+                  ?"link": item.?link,
+                  "guid": (item.?guid.optMap(g, (type(g) == map) ? g[?"#text"].orValue("") : g)).orValue(item.?link.orValue("")),
+                  ?"pub_date": item.?pubDate,
+                  ?"creator": item.?creator,
+                  ?"description": item.?description,
+                  ?"content_encoded": item.?encoded,
+                  "categories": (item.?category.optMap(c, ((type(c) == list) ? c : [c]).map(x, (type(x) == map) ? x[?"#text"].orValue("") : string(x)).filter(s, s != ""))).orValue([]),
+                }
+              ).as(entries,
+                {
+                  "events": entries.filter(e, !(e.guid in state.?cursor.guids.orValue([]))).map(e, {"message": e.encode_json()}),
+                  "cursor": {"guids": entries.map(e, e.guid)},
+                  "want_more": false,
+                }
+              )
+            )
+          :
+            {
+              "events": {
+                "error": {
+                  "code": "invalid_feed",
+                  "id": "invalid_feed",
+                  "message": "GET " + state.url.trim_right("/") + ": response is not a valid RSS 2.0 feed",
+                },
+              },
+              "want_more": false,
+            }
+        )
+      :
+        {
+          "events": {
+            "error": {
+              "code": string(resp.StatusCode),
+              "id": string(resp.Status),
+              "message": "GET " + state.url.trim_right("/") + ": " + (
+                (size(resp.Body) != 0 && size(resp.Body) < 512) ?
+                  string(resp.Body)
+                :
+                  string(resp.Status) + " (" + string(resp.StatusCode) + ")"
+              ),
+            },
+          },
+          "want_more": false,
+        }
+    )
+  )
+tags:
+{{#if preserve_original_event}}
+  - preserve_original_event
+{{/if}}
+{{#each tags as |tag|}}
+  - {{tag}}
+{{/each}}
+{{#contains "forwarded" tags}}
+publisher_pipeline.disable_host: true
+{{/contains}}
+{{#if processors}}
+processors:
+{{processors}}
+{{/if}}

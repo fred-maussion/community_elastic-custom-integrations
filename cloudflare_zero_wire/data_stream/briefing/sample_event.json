@@ -1,0 +1,101 @@
+{
+    "@timestamp": "2098-12-20T00:00:00.000Z",
+    "agent": {
+        "ephemeral_id": "1deec2d2-1c23-40d4-aa43-48696d05e32c",
+        "id": "0898b5d6-d820-4518-b4aa-4caa886f4a26",
+        "name": "elastic-agent-17351",
+        "type": "filebeat",
+        "version": "9.5.3"
+    },
+    "cloudflare_zero_wire": {
+        "author": "Example Team",
+        "cisa_kev_status": "unknown",
+        "cloudflare_coverage": "Cloudflare has a WAF rule.",
+        "content_text": "Prioritize patching · Last checked Dec 20, 2098 A fictional appliance flaw. What happened Command execution on the appliance. Why this needs attention Appliance is exposed. Who should investigate Appliance owners. What to do now Apply the vendor build. Apply. Cloudflare coverage Product coverage Cloudflare has a WAF rule. Service status No impact. Evidence and sources Vendor advisory Vendor build. Vendor build Exploit evidence Example Team has not observed attack traffic.",
+        "evidence": {
+            "section": [
+                "Exploit evidence",
+                "Vendor advisory"
+            ],
+            "summary": [
+                "Example Team has not observed attack traffic.",
+                "Vendor build."
+            ]
+        },
+        "evidence_links": {
+            "section": "Vendor advisory",
+            "title": "Vendor build",
+            "url": "https://vendor.example.com/advisories/gateway"
+        },
+        "exploit_evidence": "Example Team has not observed attack traffic.",
+        "exploitation_status": "not_established",
+        "has_agent_prompt": false,
+        "last_checked": "2098-12-20T00:00:00.000Z",
+        "recommended_actions": "Apply the vendor build. Apply.",
+        "references": "https://vendor.example.com/advisories/gateway",
+        "service_status": "No impact.",
+        "slug": "example-gateway-cmd",
+        "status_label": "Prioritize patching",
+        "summary": "Prioritize patching. A fictional gateway appliance allows command execution. Apply the vendor build.",
+        "title": "Example gateway command execution",
+        "topics": [
+            "Gateway",
+            "Appliance"
+        ],
+        "triage_state": "Needs attention",
+        "vendor_advisory_urls": "https://vendor.example.com/advisories/gateway",
+        "what_happened": "Command execution on the appliance.",
+        "who_should_investigate": "Appliance owners.",
+        "why_it_matters": "Appliance is exposed."
+    },
+    "data_stream": {
+        "dataset": "cloudflare_zero_wire.briefing",
+        "namespace": "26969",
+        "type": "logs"
+    },
+    "ecs": {
+        "version": "9.3.0"
+    },
+    "elastic_agent": {
+        "id": "0898b5d6-d820-4518-b4aa-4caa886f4a26",
+        "snapshot": false,
+        "version": "9.5.3"
+    },
+    "event": {
+        "agent_id_status": "verified",
+        "category": [
+            "vulnerability"
+        ],
+        "dataset": "cloudflare_zero_wire.briefing",
+        "id": "example-gateway-cmd@2098-12-20",
+        "ingested": "2026-11-05T00:53:13Z",
+        "kind": "enrichment",
+        "module": "cloudflare_zero_wire",
+        "original": "{\"categories\":[\"Needs attention\",\"CVE-2099-0005\",\"Gateway\",\"Appliance\"],\"content_encoded\":\"\\u003cp\\u003e\\u003cstrong\\u003ePrioritize patching\\u003c/strong\\u003e \\u0026middot; Last checked \\u003ctime datetime=\\\"2098-12-20\\\"\\u003eDec 20, 2098\\u003c/time\\u003e\\u003c/p\\u003e\\u003cp\\u003eA fictional appliance flaw.\\u003c/p\\u003e\\u003ch2\\u003eWhat happened\\u003c/h2\\u003e\\u003cul\\u003e\\u003cli\\u003eCommand execution on the appliance.\\u003c/li\\u003e\\u003c/ul\\u003e\\u003ch2\\u003eWhy this needs attention\\u003c/h2\\u003e\\u003cp\\u003eAppliance is exposed.\\u003c/p\\u003e\\u003ch2\\u003eWho should investigate\\u003c/h2\\u003e\\u003cp\\u003eAppliance owners.\\u003c/p\\u003e\\u003ch2\\u003eWhat to do now\\u003c/h2\\u003e\\u003cp\\u003eApply the vendor build.\\u003c/p\\u003e\\u003col\\u003e\\u003cli\\u003eApply.\\u003c/li\\u003e\\u003c/ol\\u003e\\u003ch2\\u003eCloudflare coverage\\u003c/h2\\u003e\\u003ch3\\u003eProduct coverage\\u003c/h3\\u003e\\u003cp\\u003eCloudflare has a WAF rule.\\u003c/p\\u003e\\u003ch3\\u003eService status\\u003c/h3\\u003e\\u003cp\\u003eNo impact.\\u003c/p\\u003e\\u003ch2\\u003eEvidence and sources\\u003c/h2\\u003e\\u003ch3\\u003eVendor advisory\\u003c/h3\\u003e\\u003cp\\u003eVendor build.\\u003c/p\\u003e\\u003cul\\u003e\\u003cli\\u003e\\u003ca href=\\\"https://vendor.example.com/advisories/gateway\\\"\\u003eVendor build\\u003c/a\\u003e\\u003c/li\\u003e\\u003c/ul\\u003e\\u003ch3\\u003eExploit evidence\\u003c/h3\\u003e\\u003cp\\u003eExample Team has not observed attack traffic.\\u003c/p\\u003e\\u003cp\\u003e\\u003ca href=\\\"https://www.example.com/security/zero-wire/example-gateway-cmd\\\"\\u003eRead the briefing\\u003c/a\\u003e\\u003c/p\\u003e\",\"creator\":\"Example Team\",\"description\":\"Prioritize patching. A fictional gateway appliance allows command execution. Apply the vendor build.\",\"guid\":\"example-gateway-cmd@2098-12-20\",\"link\":\"https://www.example.com/security/briefings/example-gateway-cmd\",\"pub_date\":\"Sat, 20 Dec 2098 00:00:00 GMT\",\"title\":\"Example gateway command execution\"}",
+        "reference": [
+            "https://www.example.com/security/briefings/example-gateway-cmd",
+            "https://vendor.example.com/advisories/gateway"
+        ],
+        "type": [
+            "info"
+        ]
+    },
+    "input": {
+        "type": "cel"
+    },
+    "message": "Prioritize patching. A fictional gateway appliance allows command execution. Apply the vendor build.",
+    "tags": [
+        "preserve_original_event",
+        "forwarded",
+        "cloudflare_zero_wire-briefing"
+    ],
+    "url": {
+        "domain": "www.example.com",
+        "original": "https://www.example.com/security/briefings/example-gateway-cmd",
+        "path": "/security/briefings/example-gateway-cmd",
+        "scheme": "https"
+    },
+    "vulnerability": {
+        "id": "CVE-2099-0005"
+    }
+}

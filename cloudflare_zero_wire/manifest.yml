@@ -1,0 +1,40 @@
+format_version: "3.4.2"
+name: cloudflare_zero_wire
+title: "Cloudflare Zero Wire"
+version: 0.1.0
+source:
+  license: "Apache-2.0"
+description: "Collect Cloudflare Radar Zero Wire vulnerability and threat briefings from the public Zero Wire RSS feed."
+type: integration
+categories:
+  - security
+  - threat_intel
+conditions:
+  kibana:
+    version: "^9.5.0"
+  elastic:
+    subscription: "basic"
+icons:
+  - src: /img/zero-wire-logo.svg
+    title: Zero Wire logo
+    size: 32x32
+    type: image/svg+xml
+policy_templates:
+  - name: cloudflare_zero_wire
+    title: Cloudflare Zero Wire
+    description: Collect Zero Wire briefings from the Cloudflare Radar RSS feed
+    inputs:
+      - type: cel
+        title: Collect Zero Wire briefings via RSS
+        description: Polling the public Cloudflare Radar Zero Wire RSS feed (no authentication)
+        vars:
+          - name: url
+            type: url
+            title: Feed URL
+            description: Zero Wire RSS feed URL. The feed is public and requires no credentials.
+            default: https://radar.cloudflare.com/security/zero-wire/rss
+            show_user: true
+            required: true
+owner:
+  github: fred-maussion/community_elastic-custom-integrations
+  type: community

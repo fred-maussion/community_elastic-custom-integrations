@@ -1,0 +1,1957 @@
+{
+    "accessControl": {
+        "accessMode": "default",
+        "owner": "u_ns-iZ98BUGs0TCCAcTtsKYrKVLCPcMXGOcSxvEeLfxM_0"
+    },
+    "attributes": {
+        "description": "Vulnerability Operations Center view of Cloudflare Zero Wire threat briefings: exploitation status, CISA KEV listing, CVSS, recommended actions, topics and analyst guidance to prioritize patching and exposure review.",
+        "kibanaSavedObjectMeta": {
+            "searchSourceJSON": {
+                "query": {
+                    "language": "kuery",
+                    "query": ""
+                }
+            }
+        },
+        "optionsJSON": {
+            "autoApplyFilters": true,
+            "hidePanelBorders": false,
+            "hidePanelTitles": false,
+            "syncColors": false,
+            "syncCursor": true,
+            "syncTooltips": false,
+            "useMargins": true
+        },
+        "panelsJSON": [
+            {
+                "embeddableConfig": {
+                    "attributes": {
+                        "references": [],
+                        "state": {
+                            "adHocDataViews": {
+                                "logs-cloudflare_zero_wire.briefing-*-5dea12b7649f57ab72a8b7d42c99fb7cd8ab3427101536d71c7b3192c707e0ca": {
+                                    "allowNoIndex": false,
+                                    "id": "logs-cloudflare_zero_wire.briefing-*-5dea12b7649f57ab72a8b7d42c99fb7cd8ab3427101536d71c7b3192c707e0ca",
+                                    "name": "logs-cloudflare_zero_wire.briefing-*",
+                                    "sourceFilters": [],
+                                    "title": "logs-cloudflare_zero_wire.briefing-*",
+                                    "type": "esql"
+                                }
+                            },
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "layer_0": {
+                                            "columns": [
+                                                {
+                                                    "columnId": "metric_accessor_metric",
+                                                    "customLabel": true,
+                                                    "fieldName": "Active briefings",
+                                                    "label": "Active briefings",
+                                                    "meta": {
+                                                        "type": "number"
+                                                    }
+                                                }
+                                            ],
+                                            "ignoreGlobalFilters": false,
+                                            "index": "logs-cloudflare_zero_wire.briefing-*-5dea12b7649f57ab72a8b7d42c99fb7cd8ab3427101536d71c7b3192c707e0ca",
+                                            "query": {
+                                                "esql": "FROM logs-cloudflare_zero_wire.briefing-*\n| WHERE cloudflare_zero_wire.triage_state == \"Needs attention\"\n| STATS `Active briefings` = COUNT(*)"
+                                            }
+                                        }
+                                    }
+                                }
+                            },
+                            "filters": [],
+                            "internalReferences": [
+                                {
+                                    "id": "logs-cloudflare_zero_wire.briefing-*-5dea12b7649f57ab72a8b7d42c99fb7cd8ab3427101536d71c7b3192c707e0ca",
+                                    "name": "indexpattern-datasource-layer-layer_0",
+                                    "type": "index-pattern"
+                                }
+                            ],
+                            "query": {
+                                "esql": "FROM logs-cloudflare_zero_wire.briefing-*\n| WHERE cloudflare_zero_wire.triage_state == \"Needs attention\"\n| STATS `Active briefings` = COUNT(*)"
+                            },
+                            "visualization": {
+                                "density": "default",
+                                "layerId": "layer_0",
+                                "layerType": "data",
+                                "metricAccessor": "metric_accessor_metric",
+                                "showBar": false
+                            }
+                        },
+                        "title": "",
+                        "version": 3,
+                        "visualizationType": "lnsMetric"
+                    },
+                    "drilldowns": []
+                },
+                "gridData": {
+                    "h": 5,
+                    "i": "active-briefings",
+                    "sectionId": "overview",
+                    "w": 8,
+                    "x": 0,
+                    "y": 0
+                },
+                "panelIndex": "active-briefings",
+                "type": "vis"
+            },
+            {
+                "embeddableConfig": {
+                    "attributes": {
+                        "references": [],
+                        "state": {
+                            "adHocDataViews": {
+                                "logs-cloudflare_zero_wire.briefing-*-c17c98b3258b542f33d8183a631b11879299630986d0f977fbf56dd60d2dbeba": {
+                                    "allowNoIndex": false,
+                                    "id": "logs-cloudflare_zero_wire.briefing-*-c17c98b3258b542f33d8183a631b11879299630986d0f977fbf56dd60d2dbeba",
+                                    "name": "logs-cloudflare_zero_wire.briefing-*",
+                                    "sourceFilters": [],
+                                    "title": "logs-cloudflare_zero_wire.briefing-*",
+                                    "type": "esql"
+                                }
+                            },
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "layer_0": {
+                                            "columns": [
+                                                {
+                                                    "columnId": "metric_accessor_metric",
+                                                    "customLabel": true,
+                                                    "fieldName": "Count",
+                                                    "label": "Exploited in the wild",
+                                                    "meta": {
+                                                        "type": "number"
+                                                    }
+                                                }
+                                            ],
+                                            "ignoreGlobalFilters": false,
+                                            "index": "logs-cloudflare_zero_wire.briefing-*-c17c98b3258b542f33d8183a631b11879299630986d0f977fbf56dd60d2dbeba",
+                                            "query": {
+                                                "esql": "FROM logs-cloudflare_zero_wire.briefing-*\n| WHERE cloudflare_zero_wire.exploitation_status == \"observed\"\n| STATS `Count` = COUNT(*)"
+                                            }
+                                        }
+                                    }
+                                }
+                            },
+                            "filters": [],
+                            "internalReferences": [
+                                {
+                                    "id": "logs-cloudflare_zero_wire.briefing-*-c17c98b3258b542f33d8183a631b11879299630986d0f977fbf56dd60d2dbeba",
+                                    "name": "indexpattern-datasource-layer-layer_0",
+                                    "type": "index-pattern"
+                                }
+                            ],
+                            "query": {
+                                "esql": "FROM logs-cloudflare_zero_wire.briefing-*\n| WHERE cloudflare_zero_wire.exploitation_status == \"observed\"\n| STATS `Count` = COUNT(*)"
+                            },
+                            "visualization": {
+                                "density": "default",
+                                "layerId": "layer_0",
+                                "layerType": "data",
+                                "metricAccessor": "metric_accessor_metric",
+                                "showBar": false
+                            }
+                        },
+                        "title": "",
+                        "version": 3,
+                        "visualizationType": "lnsMetric"
+                    },
+                    "drilldowns": []
+                },
+                "gridData": {
+                    "h": 5,
+                    "i": "exploited-itw",
+                    "sectionId": "overview",
+                    "w": 8,
+                    "x": 8,
+                    "y": 0
+                },
+                "panelIndex": "exploited-itw",
+                "type": "vis"
+            },
+            {
+                "embeddableConfig": {
+                    "attributes": {
+                        "references": [],
+                        "state": {
+                            "adHocDataViews": {
+                                "logs-cloudflare_zero_wire.briefing-*-4ae31d6b8af38830e3d04d1a9b908e929cc784ac80cfb434d60353d140aae660": {
+                                    "allowNoIndex": false,
+                                    "id": "logs-cloudflare_zero_wire.briefing-*-4ae31d6b8af38830e3d04d1a9b908e929cc784ac80cfb434d60353d140aae660",
+                                    "name": "logs-cloudflare_zero_wire.briefing-*",
+                                    "sourceFilters": [],
+                                    "title": "logs-cloudflare_zero_wire.briefing-*",
+                                    "type": "esql"
+                                }
+                            },
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "layer_0": {
+                                            "columns": [
+                                                {
+                                                    "columnId": "metric_accessor_metric",
+                                                    "fieldName": "CISA KEV listed",
+                                                    "meta": {
+                                                        "type": "number"
+                                                    }
+                                                }
+                                            ],
+                                            "ignoreGlobalFilters": false,
+                                            "index": "logs-cloudflare_zero_wire.briefing-*-4ae31d6b8af38830e3d04d1a9b908e929cc784ac80cfb434d60353d140aae660",
+                                            "query": {
+                                                "esql": "FROM logs-cloudflare_zero_wire.briefing-*\n| WHERE cloudflare_zero_wire.cisa_kev_status == \"listed\"\n| STATS `CISA KEV listed` = COUNT(*)"
+                                            }
+                                        }
+                                    }
+                                }
+                            },
+                            "filters": [],
+                            "internalReferences": [
+                                {
+                                    "id": "logs-cloudflare_zero_wire.briefing-*-4ae31d6b8af38830e3d04d1a9b908e929cc784ac80cfb434d60353d140aae660",
+                                    "name": "indexpattern-datasource-layer-layer_0",
+                                    "type": "index-pattern"
+                                }
+                            ],
+                            "query": {
+                                "esql": "FROM logs-cloudflare_zero_wire.briefing-*\n| WHERE cloudflare_zero_wire.cisa_kev_status == \"listed\"\n| STATS `CISA KEV listed` = COUNT(*)"
+                            },
+                            "visualization": {
+                                "density": "default",
+                                "layerId": "layer_0",
+                                "layerType": "data",
+                                "metricAccessor": "metric_accessor_metric",
+                                "showBar": false
+                            }
+                        },
+                        "title": "",
+                        "version": 3,
+                        "visualizationType": "lnsMetric"
+                    },
+                    "drilldowns": []
+                },
+                "gridData": {
+                    "h": 5,
+                    "i": "kev-listed",
+                    "sectionId": "overview",
+                    "w": 8,
+                    "x": 16,
+                    "y": 0
+                },
+                "panelIndex": "kev-listed",
+                "type": "vis"
+            },
+            {
+                "embeddableConfig": {
+                    "attributes": {
+                        "references": [],
+                        "state": {
+                            "adHocDataViews": {
+                                "logs-cloudflare_zero_wire.briefing-*-bcd9d49a50459d0f32fe32fce9313c9aaa0aeace7a0b0b7155f7016dbeb9c12c": {
+                                    "allowNoIndex": false,
+                                    "id": "logs-cloudflare_zero_wire.briefing-*-bcd9d49a50459d0f32fe32fce9313c9aaa0aeace7a0b0b7155f7016dbeb9c12c",
+                                    "name": "logs-cloudflare_zero_wire.briefing-*",
+                                    "sourceFilters": [],
+                                    "title": "logs-cloudflare_zero_wire.briefing-*",
+                                    "type": "esql"
+                                }
+                            },
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "layer_0": {
+                                            "columns": [
+                                                {
+                                                    "columnId": "metric_accessor_metric",
+                                                    "fieldName": "Distinct CVEs tracked",
+                                                    "meta": {
+                                                        "type": "number"
+                                                    }
+                                                }
+                                            ],
+                                            "ignoreGlobalFilters": false,
+                                            "index": "logs-cloudflare_zero_wire.briefing-*-bcd9d49a50459d0f32fe32fce9313c9aaa0aeace7a0b0b7155f7016dbeb9c12c",
+                                            "query": {
+                                                "esql": "FROM logs-cloudflare_zero_wire.briefing-*\n| MV_EXPAND `vulnerability.id`\n| STATS `Distinct CVEs tracked` = COUNT_DISTINCT(`vulnerability.id`)"
+                                            }
+                                        }
+                                    }
+                                }
+                            },
+                            "filters": [],
+                            "internalReferences": [
+                                {
+                                    "id": "logs-cloudflare_zero_wire.briefing-*-bcd9d49a50459d0f32fe32fce9313c9aaa0aeace7a0b0b7155f7016dbeb9c12c",
+                                    "name": "indexpattern-datasource-layer-layer_0",
+                                    "type": "index-pattern"
+                                }
+                            ],
+                            "query": {
+                                "esql": "FROM logs-cloudflare_zero_wire.briefing-*\n| MV_EXPAND `vulnerability.id`\n| STATS `Distinct CVEs tracked` = COUNT_DISTINCT(`vulnerability.id`)"
+                            },
+                            "visualization": {
+                                "density": "default",
+                                "layerId": "layer_0",
+                                "layerType": "data",
+                                "metricAccessor": "metric_accessor_metric",
+                                "showBar": false
+                            }
+                        },
+                        "title": "",
+                        "version": 3,
+                        "visualizationType": "lnsMetric"
+                    },
+                    "drilldowns": []
+                },
+                "gridData": {
+                    "h": 5,
+                    "i": "distinct-cves",
+                    "sectionId": "overview",
+                    "w": 8,
+                    "x": 24,
+                    "y": 0
+                },
+                "panelIndex": "distinct-cves",
+                "type": "vis"
+            },
+            {
+                "embeddableConfig": {
+                    "attributes": {
+                        "references": [],
+                        "state": {
+                            "adHocDataViews": {
+                                "logs-cloudflare_zero_wire.briefing-*-e2532fefbd4feec88fadb610d3939b1d99ae9a2f0634d9f370ee0b512f392cec": {
+                                    "allowNoIndex": false,
+                                    "id": "logs-cloudflare_zero_wire.briefing-*-e2532fefbd4feec88fadb610d3939b1d99ae9a2f0634d9f370ee0b512f392cec",
+                                    "name": "logs-cloudflare_zero_wire.briefing-*",
+                                    "sourceFilters": [],
+                                    "title": "logs-cloudflare_zero_wire.briefing-*",
+                                    "type": "esql"
+                                }
+                            },
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "layer_0": {
+                                            "columns": [
+                                                {
+                                                    "columnId": "metric_accessor_metric",
+                                                    "fieldName": "Highest CVSS",
+                                                    "meta": {
+                                                        "type": "number"
+                                                    },
+                                                    "params": {
+                                                        "format": {
+                                                            "id": "number",
+                                                            "params": {
+                                                                "compact": false,
+                                                                "decimals": 1
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            ],
+                                            "ignoreGlobalFilters": false,
+                                            "index": "logs-cloudflare_zero_wire.briefing-*-e2532fefbd4feec88fadb610d3939b1d99ae9a2f0634d9f370ee0b512f392cec",
+                                            "query": {
+                                                "esql": "FROM logs-cloudflare_zero_wire.briefing-*\n| STATS `Highest CVSS` = MAX(vulnerability.`score`.base)"
+                                            }
+                                        }
+                                    }
+                                }
+                            },
+                            "filters": [],
+                            "internalReferences": [
+                                {
+                                    "id": "logs-cloudflare_zero_wire.briefing-*-e2532fefbd4feec88fadb610d3939b1d99ae9a2f0634d9f370ee0b512f392cec",
+                                    "name": "indexpattern-datasource-layer-layer_0",
+                                    "type": "index-pattern"
+                                }
+                            ],
+                            "query": {
+                                "esql": "FROM logs-cloudflare_zero_wire.briefing-*\n| STATS `Highest CVSS` = MAX(vulnerability.`score`.base)"
+                            },
+                            "visualization": {
+                                "applyColorTo": "value",
+                                "density": "default",
+                                "layerId": "layer_0",
+                                "layerType": "data",
+                                "metricAccessor": "metric_accessor_metric",
+                                "palette": {
+                                    "name": "custom",
+                                    "params": {
+                                        "colorStops": [
+                                            {
+                                                "color": "#24c292",
+                                                "stop": 0
+                                            },
+                                            {
+                                                "color": "#fcd883",
+                                                "stop": 4
+                                            },
+                                            {
+                                                "color": "#f6726a",
+                                                "stop": 7
+                                            }
+                                        ],
+                                        "continuity": "none",
+                                        "name": "custom",
+                                        "rangeMax": 10,
+                                        "rangeMin": 0,
+                                        "rangeType": "number",
+                                        "reverse": false,
+                                        "stops": [
+                                            {
+                                                "color": "#24c292",
+                                                "stop": 4
+                                            },
+                                            {
+                                                "color": "#fcd883",
+                                                "stop": 7
+                                            },
+                                            {
+                                                "color": "#f6726a",
+                                                "stop": 10
+                                            }
+                                        ]
+                                    },
+                                    "type": "palette"
+                                },
+                                "showBar": false
+                            }
+                        },
+                        "title": "",
+                        "version": 3,
+                        "visualizationType": "lnsMetric"
+                    },
+                    "drilldowns": []
+                },
+                "gridData": {
+                    "h": 5,
+                    "i": "max-cvss",
+                    "sectionId": "overview",
+                    "w": 8,
+                    "x": 32,
+                    "y": 0
+                },
+                "panelIndex": "max-cvss",
+                "type": "vis"
+            },
+            {
+                "embeddableConfig": {
+                    "attributes": {
+                        "references": [],
+                        "state": {
+                            "adHocDataViews": {
+                                "logs-cloudflare_zero_wire.briefing-*-f1ba407ee333dcd625beff3121d69cf37aa727735b755d6b6bc9b1897e1adb60": {
+                                    "allowNoIndex": false,
+                                    "id": "logs-cloudflare_zero_wire.briefing-*-f1ba407ee333dcd625beff3121d69cf37aa727735b755d6b6bc9b1897e1adb60",
+                                    "name": "logs-cloudflare_zero_wire.briefing-*",
+                                    "sourceFilters": [],
+                                    "title": "logs-cloudflare_zero_wire.briefing-*",
+                                    "type": "esql"
+                                }
+                            },
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "layer_0": {
+                                            "columns": [
+                                                {
+                                                    "columnId": "metric_accessor_metric",
+                                                    "fieldName": "Stale briefings (\u003e7d unchecked)",
+                                                    "meta": {
+                                                        "type": "number"
+                                                    }
+                                                }
+                                            ],
+                                            "ignoreGlobalFilters": false,
+                                            "index": "logs-cloudflare_zero_wire.briefing-*-f1ba407ee333dcd625beff3121d69cf37aa727735b755d6b6bc9b1897e1adb60",
+                                            "query": {
+                                                "esql": "FROM logs-cloudflare_zero_wire.briefing-*\n| WHERE cloudflare_zero_wire.last_checked \u003c NOW() - 7 days\n| STATS `Stale briefings (\u003e7d unchecked)` = COUNT(*)"
+                                            }
+                                        }
+                                    }
+                                }
+                            },
+                            "filters": [],
+                            "internalReferences": [
+                                {
+                                    "id": "logs-cloudflare_zero_wire.briefing-*-f1ba407ee333dcd625beff3121d69cf37aa727735b755d6b6bc9b1897e1adb60",
+                                    "name": "indexpattern-datasource-layer-layer_0",
+                                    "type": "index-pattern"
+                                }
+                            ],
+                            "query": {
+                                "esql": "FROM logs-cloudflare_zero_wire.briefing-*\n| WHERE cloudflare_zero_wire.last_checked \u003c NOW() - 7 days\n| STATS `Stale briefings (\u003e7d unchecked)` = COUNT(*)"
+                            },
+                            "visualization": {
+                                "density": "default",
+                                "layerId": "layer_0",
+                                "layerType": "data",
+                                "metricAccessor": "metric_accessor_metric",
+                                "showBar": false
+                            }
+                        },
+                        "title": "",
+                        "version": 3,
+                        "visualizationType": "lnsMetric"
+                    },
+                    "drilldowns": []
+                },
+                "gridData": {
+                    "h": 5,
+                    "i": "stale-briefings",
+                    "sectionId": "overview",
+                    "w": 8,
+                    "x": 40,
+                    "y": 0
+                },
+                "panelIndex": "stale-briefings",
+                "type": "vis"
+            },
+            {
+                "embeddableConfig": {
+                    "attributes": {
+                        "references": [],
+                        "state": {
+                            "adHocDataViews": {
+                                "logs-cloudflare_zero_wire.briefing-*-6ac7183700fb07e27cd8048d68ad91bbebfb2523d67bb6a8942113bef753285c": {
+                                    "allowNoIndex": false,
+                                    "id": "logs-cloudflare_zero_wire.briefing-*-6ac7183700fb07e27cd8048d68ad91bbebfb2523d67bb6a8942113bef753285c",
+                                    "name": "logs-cloudflare_zero_wire.briefing-*",
+                                    "sourceFilters": [],
+                                    "title": "logs-cloudflare_zero_wire.briefing-*",
+                                    "type": "esql"
+                                }
+                            },
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "layer_0": {
+                                            "columns": [
+                                                {
+                                                    "columnId": "datatable_accessor_row_0",
+                                                    "customLabel": true,
+                                                    "fieldName": "cloudflare_zero_wire.title",
+                                                    "label": "Title",
+                                                    "meta": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "datatable_accessor_row_1",
+                                                    "customLabel": true,
+                                                    "fieldName": "vulnerability.id",
+                                                    "label": "Vulnerability ID",
+                                                    "meta": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "datatable_accessor_row_2",
+                                                    "customLabel": true,
+                                                    "fieldName": "cloudflare_zero_wire.status_label",
+                                                    "label": "Status",
+                                                    "meta": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "datatable_accessor_row_3",
+                                                    "customLabel": true,
+                                                    "fieldName": "cloudflare_zero_wire.exploitation_status",
+                                                    "label": "Exploitation status",
+                                                    "meta": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "datatable_accessor_row_4",
+                                                    "customLabel": true,
+                                                    "fieldName": "cloudflare_zero_wire.cisa_kev_status",
+                                                    "label": "CISA KEV status",
+                                                    "meta": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "datatable_accessor_row_5",
+                                                    "customLabel": true,
+                                                    "fieldName": "url.original",
+                                                    "label": "URL",
+                                                    "meta": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "datatable_accessor_metric_0",
+                                                    "customLabel": true,
+                                                    "fieldName": "priority score",
+                                                    "inMetricDimension": true,
+                                                    "label": "Priority score",
+                                                    "meta": {
+                                                        "type": "number"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "datatable_accessor_metric_1",
+                                                    "customLabel": true,
+                                                    "fieldName": "vulnerability.score.base",
+                                                    "inMetricDimension": true,
+                                                    "label": "CVSS base score",
+                                                    "meta": {
+                                                        "type": "number"
+                                                    },
+                                                    "params": {
+                                                        "format": {
+                                                            "id": "number",
+                                                            "params": {
+                                                                "compact": false,
+                                                                "decimals": 1
+                                                            }
+                                                        }
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "datatable_accessor_metric_2",
+                                                    "customLabel": true,
+                                                    "fieldName": "days since cloudflare_zero_wire.first_published",
+                                                    "inMetricDimension": true,
+                                                    "label": "Days since first published",
+                                                    "meta": {
+                                                        "type": "number"
+                                                    }
+                                                }
+                                            ],
+                                            "ignoreGlobalFilters": false,
+                                            "index": "logs-cloudflare_zero_wire.briefing-*-6ac7183700fb07e27cd8048d68ad91bbebfb2523d67bb6a8942113bef753285c",
+                                            "query": {
+                                                "esql": "FROM logs-cloudflare_zero_wire.briefing-*\n| EVAL `priority score` = COALESCE(CASE(cloudflare_zero_wire.exploitation_status == \"observed\", 3, 0), 0) +\n                        COALESCE(CASE(cloudflare_zero_wire.cisa_kev_status == \"listed\", 3, 0), 0) +\n                        COALESCE(CASE(vulnerability.score.base \u003e= 9, 2, 0), 0) +\n                        COALESCE(CASE(cloudflare_zero_wire.status_label == \"Prioritize patching\", 2, 0), 0) +\n                        COALESCE(CASE(cloudflare_zero_wire.triage_state == \"Needs attention\", 1, 0), 0)\n| EVAL `days since cloudflare_zero_wire.first_published` = DATE_DIFF(\"day\", cloudflare_zero_wire.first_published, NOW())\n| SORT `priority score` DESC\n| KEEP `priority score`, cloudflare_zero_wire.title, vulnerability.id, cloudflare_zero_wire.status_label, cloudflare_zero_wire.exploitation_status, cloudflare_zero_wire.cisa_kev_status, vulnerability.score.base, `days since cloudflare_zero_wire.first_published`, url.original\n| LIMIT 100"
+                                            }
+                                        }
+                                    }
+                                }
+                            },
+                            "filters": [],
+                            "internalReferences": [
+                                {
+                                    "id": "logs-cloudflare_zero_wire.briefing-*-6ac7183700fb07e27cd8048d68ad91bbebfb2523d67bb6a8942113bef753285c",
+                                    "name": "indexpattern-datasource-layer-layer_0",
+                                    "type": "index-pattern"
+                                }
+                            ],
+                            "query": {
+                                "esql": "FROM logs-cloudflare_zero_wire.briefing-*\n| EVAL `priority score` = COALESCE(CASE(cloudflare_zero_wire.exploitation_status == \"observed\", 3, 0), 0) +\n                        COALESCE(CASE(cloudflare_zero_wire.cisa_kev_status == \"listed\", 3, 0), 0) +\n                        COALESCE(CASE(vulnerability.score.base \u003e= 9, 2, 0), 0) +\n                        COALESCE(CASE(cloudflare_zero_wire.status_label == \"Prioritize patching\", 2, 0), 0) +\n                        COALESCE(CASE(cloudflare_zero_wire.triage_state == \"Needs attention\", 1, 0), 0)\n| EVAL `days since cloudflare_zero_wire.first_published` = DATE_DIFF(\"day\", cloudflare_zero_wire.first_published, NOW())\n| SORT `priority score` DESC\n| KEEP `priority score`, cloudflare_zero_wire.title, vulnerability.id, cloudflare_zero_wire.status_label, cloudflare_zero_wire.exploitation_status, cloudflare_zero_wire.cisa_kev_status, vulnerability.score.base, `days since cloudflare_zero_wire.first_published`, url.original\n| LIMIT 100"
+                            },
+                            "visualization": {
+                                "columns": [
+                                    {
+                                        "alignment": "left",
+                                        "columnId": "datatable_accessor_row_0",
+                                        "hidden": false,
+                                        "isMetric": false,
+                                        "isTransposed": false,
+                                        "oneClickFilter": false
+                                    },
+                                    {
+                                        "alignment": "left",
+                                        "columnId": "datatable_accessor_row_1",
+                                        "hidden": false,
+                                        "isMetric": false,
+                                        "isTransposed": false,
+                                        "oneClickFilter": false
+                                    },
+                                    {
+                                        "alignment": "left",
+                                        "columnId": "datatable_accessor_row_2",
+                                        "hidden": false,
+                                        "isMetric": false,
+                                        "isTransposed": false,
+                                        "oneClickFilter": false
+                                    },
+                                    {
+                                        "alignment": "left",
+                                        "columnId": "datatable_accessor_row_3",
+                                        "hidden": false,
+                                        "isMetric": false,
+                                        "isTransposed": false,
+                                        "oneClickFilter": false
+                                    },
+                                    {
+                                        "alignment": "left",
+                                        "columnId": "datatable_accessor_row_4",
+                                        "hidden": false,
+                                        "isMetric": false,
+                                        "isTransposed": false,
+                                        "oneClickFilter": false
+                                    },
+                                    {
+                                        "alignment": "left",
+                                        "columnId": "datatable_accessor_row_5",
+                                        "hidden": false,
+                                        "isMetric": false,
+                                        "isTransposed": false,
+                                        "oneClickFilter": false
+                                    },
+                                    {
+                                        "alignment": "right",
+                                        "colorMode": "badge",
+                                        "columnId": "datatable_accessor_metric_0",
+                                        "hidden": false,
+                                        "isMetric": true,
+                                        "isTransposed": false
+                                    },
+                                    {
+                                        "alignment": "right",
+                                        "colorMode": "badge",
+                                        "columnId": "datatable_accessor_metric_1",
+                                        "hidden": false,
+                                        "isMetric": true,
+                                        "isTransposed": false
+                                    },
+                                    {
+                                        "alignment": "right",
+                                        "columnId": "datatable_accessor_metric_2",
+                                        "hidden": false,
+                                        "isMetric": true,
+                                        "isTransposed": false
+                                    }
+                                ],
+                                "layerId": "layer_0",
+                                "layerType": "data"
+                            }
+                        },
+                        "title": "Briefing priority queue by priority score",
+                        "version": 3,
+                        "visualizationType": "lnsDatatable"
+                    },
+                    "drilldowns": [],
+                    "title": "Briefing priority queue by priority score"
+                },
+                "gridData": {
+                    "h": 14,
+                    "i": "priority-queue",
+                    "sectionId": "prioritization",
+                    "w": 48,
+                    "x": 0,
+                    "y": 0
+                },
+                "panelIndex": "priority-queue",
+                "type": "vis"
+            },
+            {
+                "embeddableConfig": {
+                    "attributes": {
+                        "references": [],
+                        "state": {
+                            "adHocDataViews": {
+                                "logs-cloudflare_zero_wire.briefing-*-5abe6a253a51bd2b8ee2ef6b8afa11f76afcde5751f9c15ae3b027c2de200dda": {
+                                    "allowNoIndex": false,
+                                    "id": "logs-cloudflare_zero_wire.briefing-*-5abe6a253a51bd2b8ee2ef6b8afa11f76afcde5751f9c15ae3b027c2de200dda",
+                                    "name": "logs-cloudflare_zero_wire.briefing-*",
+                                    "sourceFilters": [],
+                                    "title": "logs-cloudflare_zero_wire.briefing-*",
+                                    "type": "esql"
+                                }
+                            },
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "layer_0": {
+                                            "columns": [
+                                                {
+                                                    "columnId": "heatmap_value_accessor_value",
+                                                    "fieldName": "Briefing Count",
+                                                    "meta": {
+                                                        "type": "number"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "heatmap_value_accessor_x",
+                                                    "fieldName": "Exploitation Status",
+                                                    "meta": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "heatmap_value_accessor_y",
+                                                    "fieldName": "CISA KEV Status",
+                                                    "meta": {
+                                                        "type": "string"
+                                                    }
+                                                }
+                                            ],
+                                            "ignoreGlobalFilters": false,
+                                            "index": "logs-cloudflare_zero_wire.briefing-*-5abe6a253a51bd2b8ee2ef6b8afa11f76afcde5751f9c15ae3b027c2de200dda",
+                                            "query": {
+                                                "esql": "FROM logs-cloudflare_zero_wire.briefing-*\n| STATS `Briefing Count` = COUNT() BY `Exploitation Status` = COALESCE(cloudflare_zero_wire.exploitation_status, \"unknown\"), `CISA KEV Status` = COALESCE(cloudflare_zero_wire.cisa_kev_status, \"unknown\")\n| SORT `Briefing Count` DESC\n| LIMIT 10"
+                                            }
+                                        }
+                                    }
+                                }
+                            },
+                            "filters": [],
+                            "internalReferences": [
+                                {
+                                    "id": "logs-cloudflare_zero_wire.briefing-*-5abe6a253a51bd2b8ee2ef6b8afa11f76afcde5751f9c15ae3b027c2de200dda",
+                                    "name": "indexpattern-datasource-layer-layer_0",
+                                    "type": "index-pattern"
+                                }
+                            ],
+                            "query": {
+                                "esql": "FROM logs-cloudflare_zero_wire.briefing-*\n| STATS `Briefing Count` = COUNT() BY `Exploitation Status` = COALESCE(cloudflare_zero_wire.exploitation_status, \"unknown\"), `CISA KEV Status` = COALESCE(cloudflare_zero_wire.cisa_kev_status, \"unknown\")\n| SORT `Briefing Count` DESC\n| LIMIT 10"
+                            },
+                            "visualization": {
+                                "gridConfig": {
+                                    "isCellLabelVisible": false,
+                                    "isXAxisLabelVisible": true,
+                                    "isXAxisTitleVisible": false,
+                                    "isYAxisLabelVisible": true,
+                                    "isYAxisTitleVisible": false,
+                                    "type": "heatmap_grid"
+                                },
+                                "layerId": "layer_0",
+                                "layerType": "data",
+                                "legend": {
+                                    "isVisible": true,
+                                    "position": "right",
+                                    "shouldTruncate": false,
+                                    "type": "heatmap_legend"
+                                },
+                                "shape": "heatmap",
+                                "valueAccessor": "heatmap_value_accessor_value",
+                                "xAccessor": "heatmap_value_accessor_x",
+                                "yAccessor": "heatmap_value_accessor_y"
+                            }
+                        },
+                        "title": "Briefing Count by Exploitation Status and CISA KEV Status",
+                        "version": 3,
+                        "visualizationType": "lnsHeatmap"
+                    },
+                    "drilldowns": [],
+                    "title": "Briefing Count by Exploitation Status and CISA KEV Status"
+                },
+                "gridData": {
+                    "h": 10,
+                    "i": "exploit-kev-heatmap",
+                    "sectionId": "prioritization",
+                    "w": 24,
+                    "x": 0,
+                    "y": 14
+                },
+                "panelIndex": "exploit-kev-heatmap",
+                "type": "vis"
+            },
+            {
+                "embeddableConfig": {
+                    "attributes": {
+                        "references": [],
+                        "state": {
+                            "adHocDataViews": {
+                                "logs-cloudflare_zero_wire.briefing-*-bd755c95c4c65daa2d948ffbfdd66f5d3a465191e566786a1e879e7f4ff7f71a": {
+                                    "allowNoIndex": false,
+                                    "id": "logs-cloudflare_zero_wire.briefing-*-bd755c95c4c65daa2d948ffbfdd66f5d3a465191e566786a1e879e7f4ff7f71a",
+                                    "name": "logs-cloudflare_zero_wire.briefing-*",
+                                    "sourceFilters": [],
+                                    "title": "logs-cloudflare_zero_wire.briefing-*",
+                                    "type": "esql"
+                                }
+                            },
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "layer_0": {
+                                            "columns": [
+                                                {
+                                                    "columnId": "partition_value_accessor_metric_0",
+                                                    "fieldName": "Briefing Count",
+                                                    "meta": {
+                                                        "type": "number"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "partition_value_accessor_group_by_0",
+                                                    "fieldName": "Recommended Action",
+                                                    "meta": {
+                                                        "type": "string"
+                                                    }
+                                                }
+                                            ],
+                                            "ignoreGlobalFilters": false,
+                                            "index": "logs-cloudflare_zero_wire.briefing-*-bd755c95c4c65daa2d948ffbfdd66f5d3a465191e566786a1e879e7f4ff7f71a",
+                                            "query": {
+                                                "esql": "FROM logs-cloudflare_zero_wire.briefing-*\n| STATS `Briefing Count` = COUNT(*) BY `Recommended Action` = cloudflare_zero_wire.status_label\n| SORT `Briefing Count` DESC\n| LIMIT 10"
+                                            }
+                                        }
+                                    }
+                                }
+                            },
+                            "filters": [],
+                            "internalReferences": [
+                                {
+                                    "id": "logs-cloudflare_zero_wire.briefing-*-bd755c95c4c65daa2d948ffbfdd66f5d3a465191e566786a1e879e7f4ff7f71a",
+                                    "name": "indexpattern-datasource-layer-layer_0",
+                                    "type": "index-pattern"
+                                }
+                            ],
+                            "query": {
+                                "esql": "FROM logs-cloudflare_zero_wire.briefing-*\n| STATS `Briefing Count` = COUNT(*) BY `Recommended Action` = cloudflare_zero_wire.status_label\n| SORT `Briefing Count` DESC\n| LIMIT 10"
+                            },
+                            "visualization": {
+                                "layers": [
+                                    {
+                                        "allowMultipleMetrics": false,
+                                        "categoryDisplay": "default",
+                                        "colorMapping": {
+                                            "assignments": [],
+                                            "colorMode": {
+                                                "type": "categorical"
+                                            },
+                                            "paletteId": "default",
+                                            "specialAssignments": [
+                                                {
+                                                    "color": {
+                                                        "type": "loop"
+                                                    },
+                                                    "rules": [
+                                                        {
+                                                            "type": "other"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        },
+                                        "emptySizeRatio": 0.54,
+                                        "layerId": "layer_0",
+                                        "layerType": "data",
+                                        "legendDisplay": "default",
+                                        "metrics": [
+                                            "partition_value_accessor_metric_0"
+                                        ],
+                                        "numberDisplay": "percent",
+                                        "primaryGroups": [
+                                            "partition_value_accessor_group_by_0"
+                                        ]
+                                    }
+                                ],
+                                "shape": "donut"
+                            }
+                        },
+                        "title": "Briefing Count by Recommended Action",
+                        "version": 3,
+                        "visualizationType": "lnsPie"
+                    },
+                    "drilldowns": [],
+                    "title": "Briefing Count by Recommended Action"
+                },
+                "gridData": {
+                    "h": 10,
+                    "i": "by-action",
+                    "sectionId": "prioritization",
+                    "w": 24,
+                    "x": 24,
+                    "y": 14
+                },
+                "panelIndex": "by-action",
+                "type": "vis"
+            },
+            {
+                "embeddableConfig": {
+                    "attributes": {
+                        "references": [],
+                        "state": {
+                            "adHocDataViews": {
+                                "logs-cloudflare_zero_wire.briefing-*-cloudflare_zero_wire.first_published": {
+                                    "allowNoIndex": false,
+                                    "id": "logs-cloudflare_zero_wire.briefing-*-cloudflare_zero_wire.first_published",
+                                    "name": "logs-cloudflare_zero_wire.briefing-*",
+                                    "sourceFilters": [],
+                                    "timeFieldName": "cloudflare_zero_wire.first_published",
+                                    "title": "logs-cloudflare_zero_wire.briefing-*",
+                                    "type": "esql"
+                                }
+                            },
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "bar_stacked_0": {
+                                            "columns": [
+                                                {
+                                                    "columnId": "bar_stacked_0_x",
+                                                    "fieldName": "Publish Week",
+                                                    "meta": {
+                                                        "type": "date"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "bar_stacked_0_y_0",
+                                                    "fieldName": "Briefings Published",
+                                                    "meta": {
+                                                        "type": "number"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "bar_stacked_0_breakdown",
+                                                    "fieldName": "Status",
+                                                    "meta": {
+                                                        "type": "string"
+                                                    }
+                                                }
+                                            ],
+                                            "ignoreGlobalFilters": false,
+                                            "index": "logs-cloudflare_zero_wire.briefing-*-cloudflare_zero_wire.first_published",
+                                            "query": {
+                                                "esql": "FROM logs-cloudflare_zero_wire.briefing-*\n| STATS `Briefings Published` = COUNT(*) BY `Publish Week` = BUCKET(cloudflare_zero_wire.first_published, 100, ?_tstart, ?_tend), `Status` = cloudflare_zero_wire.status_label\n| SORT `Publish Week`"
+                                            },
+                                            "timeField": "cloudflare_zero_wire.first_published"
+                                        }
+                                    }
+                                }
+                            },
+                            "filters": [],
+                            "internalReferences": [
+                                {
+                                    "id": "logs-cloudflare_zero_wire.briefing-*-cloudflare_zero_wire.first_published",
+                                    "name": "indexpattern-datasource-layer-bar_stacked_0",
+                                    "type": "index-pattern"
+                                }
+                            ],
+                            "query": {
+                                "esql": "FROM logs-cloudflare_zero_wire.briefing-*\n| STATS `Briefings Published` = COUNT(*) BY `Publish Week` = BUCKET(cloudflare_zero_wire.first_published, 100, ?_tstart, ?_tend), `Status` = cloudflare_zero_wire.status_label\n| SORT `Publish Week`"
+                            },
+                            "visualization": {
+                                "axisTitlesVisibilitySettings": {
+                                    "x": false,
+                                    "yLeft": false,
+                                    "yRight": true
+                                },
+                                "layers": [
+                                    {
+                                        "accessors": [
+                                            "bar_stacked_0_y_0"
+                                        ],
+                                        "colorMapping": {
+                                            "assignments": [],
+                                            "colorMode": {
+                                                "type": "categorical"
+                                            },
+                                            "paletteId": "default",
+                                            "specialAssignments": [
+                                                {
+                                                    "color": {
+                                                        "type": "loop"
+                                                    },
+                                                    "rules": [
+                                                        {
+                                                            "type": "other"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        },
+                                        "layerId": "bar_stacked_0",
+                                        "layerType": "data",
+                                        "seriesType": "bar_stacked",
+                                        "splitAccessors": [
+                                            "bar_stacked_0_breakdown"
+                                        ],
+                                        "xAccessor": "bar_stacked_0_x",
+                                        "yConfig": [
+                                            {
+                                                "axisMode": "left",
+                                                "forAccessor": "bar_stacked_0_y_0"
+                                            }
+                                        ]
+                                    }
+                                ],
+                                "legend": {
+                                    "isVisible": true,
+                                    "legendStats": [
+                                        "average",
+                                        "min",
+                                        "max"
+                                    ],
+                                    "position": "bottom",
+                                    "showSingleSeries": true
+                                },
+                                "preferredSeriesType": "bar_stacked",
+                                "yLeftExtent": {
+                                    "mode": "full",
+                                    "niceValues": true
+                                }
+                            }
+                        },
+                        "title": "Briefings published by status over time",
+                        "version": 3,
+                        "visualizationType": "lnsXY"
+                    },
+                    "drilldowns": [],
+                    "title": "Briefings published by status over time"
+                },
+                "gridData": {
+                    "h": 10,
+                    "i": "briefings-over-time",
+                    "sectionId": "landscape",
+                    "w": 48,
+                    "x": 0,
+                    "y": 0
+                },
+                "panelIndex": "briefings-over-time",
+                "type": "vis"
+            },
+            {
+                "embeddableConfig": {
+                    "attributes": {
+                        "references": [],
+                        "state": {
+                            "adHocDataViews": {
+                                "logs-cloudflare_zero_wire.briefing-*-a29c4f10f8841ca953e834f4272bd6a91b70df17a71844d80a7d3defa32d0fe0": {
+                                    "allowNoIndex": false,
+                                    "id": "logs-cloudflare_zero_wire.briefing-*-a29c4f10f8841ca953e834f4272bd6a91b70df17a71844d80a7d3defa32d0fe0",
+                                    "name": "logs-cloudflare_zero_wire.briefing-*",
+                                    "sourceFilters": [],
+                                    "title": "logs-cloudflare_zero_wire.briefing-*",
+                                    "type": "esql"
+                                }
+                            },
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "layer_0": {
+                                            "columns": [
+                                                {
+                                                    "columnId": "partition_value_accessor_metric_0",
+                                                    "fieldName": "Briefing Count",
+                                                    "meta": {
+                                                        "type": "number"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "partition_value_accessor_group_by_0",
+                                                    "fieldName": "Topic",
+                                                    "meta": {
+                                                        "type": "string"
+                                                    }
+                                                }
+                                            ],
+                                            "ignoreGlobalFilters": false,
+                                            "index": "logs-cloudflare_zero_wire.briefing-*-a29c4f10f8841ca953e834f4272bd6a91b70df17a71844d80a7d3defa32d0fe0",
+                                            "query": {
+                                                "esql": "FROM logs-cloudflare_zero_wire.briefing-*\n| MV_EXPAND cloudflare_zero_wire.topics\n| STATS `Briefing Count` = COUNT() BY `Topic` = cloudflare_zero_wire.topics\n| SORT `Briefing Count` DESC\n| LIMIT 10"
+                                            }
+                                        }
+                                    }
+                                }
+                            },
+                            "filters": [],
+                            "internalReferences": [
+                                {
+                                    "id": "logs-cloudflare_zero_wire.briefing-*-a29c4f10f8841ca953e834f4272bd6a91b70df17a71844d80a7d3defa32d0fe0",
+                                    "name": "indexpattern-datasource-layer-layer_0",
+                                    "type": "index-pattern"
+                                }
+                            ],
+                            "query": {
+                                "esql": "FROM logs-cloudflare_zero_wire.briefing-*\n| MV_EXPAND cloudflare_zero_wire.topics\n| STATS `Briefing Count` = COUNT() BY `Topic` = cloudflare_zero_wire.topics\n| SORT `Briefing Count` DESC\n| LIMIT 10"
+                            },
+                            "visualization": {
+                                "layers": [
+                                    {
+                                        "allowMultipleMetrics": false,
+                                        "categoryDisplay": "default",
+                                        "colorMapping": {
+                                            "assignments": [],
+                                            "colorMode": {
+                                                "type": "categorical"
+                                            },
+                                            "paletteId": "default",
+                                            "specialAssignments": [
+                                                {
+                                                    "color": {
+                                                        "type": "loop"
+                                                    },
+                                                    "rules": [
+                                                        {
+                                                            "type": "other"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        },
+                                        "layerId": "layer_0",
+                                        "layerType": "data",
+                                        "legendDisplay": "default",
+                                        "metrics": [
+                                            "partition_value_accessor_metric_0"
+                                        ],
+                                        "numberDisplay": "percent",
+                                        "primaryGroups": [
+                                            "partition_value_accessor_group_by_0"
+                                        ]
+                                    }
+                                ],
+                                "shape": "treemap"
+                            }
+                        },
+                        "title": "Briefing count by topic",
+                        "version": 3,
+                        "visualizationType": "lnsPie"
+                    },
+                    "drilldowns": [],
+                    "title": "Briefing count by topic"
+                },
+                "gridData": {
+                    "h": 10,
+                    "i": "topics-treemap",
+                    "sectionId": "landscape",
+                    "w": 24,
+                    "x": 0,
+                    "y": 10
+                },
+                "panelIndex": "topics-treemap",
+                "type": "vis"
+            },
+            {
+                "embeddableConfig": {
+                    "attributes": {
+                        "references": [],
+                        "state": {
+                            "adHocDataViews": {
+                                "logs-cloudflare_zero_wire.briefing-*-4b52544e45ac72157e3c1eeeefd7d380795217c37cbf51beaf89e5db2ee8a33c": {
+                                    "allowNoIndex": false,
+                                    "id": "logs-cloudflare_zero_wire.briefing-*-4b52544e45ac72157e3c1eeeefd7d380795217c37cbf51beaf89e5db2ee8a33c",
+                                    "name": "logs-cloudflare_zero_wire.briefing-*",
+                                    "sourceFilters": [],
+                                    "title": "logs-cloudflare_zero_wire.briefing-*",
+                                    "type": "esql"
+                                }
+                            },
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "bar_horizontal_0": {
+                                            "columns": [
+                                                {
+                                                    "columnId": "bar_horizontal_0_x",
+                                                    "fieldName": "Title",
+                                                    "meta": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "bar_horizontal_0_y_0",
+                                                    "fieldName": "Average Days",
+                                                    "meta": {
+                                                        "type": "number"
+                                                    },
+                                                    "params": {
+                                                        "format": {
+                                                            "id": "duration",
+                                                            "params": {
+                                                                "compact": true,
+                                                                "decimals": 0,
+                                                                "fromUnit": "days",
+                                                                "toUnit": "asDays"
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            ],
+                                            "ignoreGlobalFilters": false,
+                                            "index": "logs-cloudflare_zero_wire.briefing-*-4b52544e45ac72157e3c1eeeefd7d380795217c37cbf51beaf89e5db2ee8a33c",
+                                            "query": {
+                                                "esql": "FROM logs-cloudflare_zero_wire.briefing-*\n| EVAL `Days Between` = DATE_DIFF(\"day\", cloudflare_zero_wire.first_published, cloudflare_zero_wire.last_updated)\n| STATS `Average Days` = AVG(`Days Between`) BY `Title` = cloudflare_zero_wire.title\n| SORT `Average Days` DESC\n| LIMIT 10"
+                                            }
+                                        }
+                                    }
+                                }
+                            },
+                            "filters": [],
+                            "internalReferences": [
+                                {
+                                    "id": "logs-cloudflare_zero_wire.briefing-*-4b52544e45ac72157e3c1eeeefd7d380795217c37cbf51beaf89e5db2ee8a33c",
+                                    "name": "indexpattern-datasource-layer-bar_horizontal_0",
+                                    "type": "index-pattern"
+                                }
+                            ],
+                            "query": {
+                                "esql": "FROM logs-cloudflare_zero_wire.briefing-*\n| EVAL `Days Between` = DATE_DIFF(\"day\", cloudflare_zero_wire.first_published, cloudflare_zero_wire.last_updated)\n| STATS `Average Days` = AVG(`Days Between`) BY `Title` = cloudflare_zero_wire.title\n| SORT `Average Days` DESC\n| LIMIT 10"
+                            },
+                            "visualization": {
+                                "axisTitlesVisibilitySettings": {
+                                    "x": false,
+                                    "yLeft": false,
+                                    "yRight": true
+                                },
+                                "layers": [
+                                    {
+                                        "accessors": [
+                                            "bar_horizontal_0_y_0"
+                                        ],
+                                        "layerId": "bar_horizontal_0",
+                                        "layerType": "data",
+                                        "seriesType": "bar_horizontal",
+                                        "xAccessor": "bar_horizontal_0_x",
+                                        "yConfig": [
+                                            {
+                                                "axisMode": "left",
+                                                "forAccessor": "bar_horizontal_0_y_0"
+                                            }
+                                        ]
+                                    }
+                                ],
+                                "legend": {
+                                    "isVisible": true,
+                                    "layout": "list",
+                                    "position": "bottom"
+                                },
+                                "preferredSeriesType": "bar_horizontal",
+                                "yLeftExtent": {
+                                    "mode": "full",
+                                    "niceValues": true
+                                }
+                            }
+                        },
+                        "title": "Guidance update velocity (days)",
+                        "version": 3,
+                        "visualizationType": "lnsXY"
+                    },
+                    "drilldowns": [],
+                    "title": "Guidance update velocity (days)"
+                },
+                "gridData": {
+                    "h": 10,
+                    "i": "update-velocity",
+                    "sectionId": "landscape",
+                    "w": 24,
+                    "x": 24,
+                    "y": 10
+                },
+                "panelIndex": "update-velocity",
+                "type": "vis"
+            },
+            {
+                "embeddableConfig": {
+                    "attributes": {
+                        "references": [],
+                        "state": {
+                            "adHocDataViews": {
+                                "logs-cloudflare_zero_wire.briefing-*-84b75fb8b464ed64d43f12c43c2800e17d271219a304788255a5928cb78909fd": {
+                                    "allowNoIndex": false,
+                                    "id": "logs-cloudflare_zero_wire.briefing-*-84b75fb8b464ed64d43f12c43c2800e17d271219a304788255a5928cb78909fd",
+                                    "name": "logs-cloudflare_zero_wire.briefing-*",
+                                    "sourceFilters": [],
+                                    "title": "logs-cloudflare_zero_wire.briefing-*",
+                                    "type": "esql"
+                                }
+                            },
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "layer_0": {
+                                            "columns": [
+                                                {
+                                                    "columnId": "datatable_accessor_row_0",
+                                                    "customLabel": true,
+                                                    "fieldName": "cloudflare_zero_wire.title",
+                                                    "label": "Title",
+                                                    "meta": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "datatable_accessor_row_1",
+                                                    "customLabel": true,
+                                                    "fieldName": "cloudflare_zero_wire.what_happened",
+                                                    "label": "What happened",
+                                                    "meta": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "datatable_accessor_row_2",
+                                                    "customLabel": true,
+                                                    "fieldName": "cloudflare_zero_wire.why_it_matters",
+                                                    "label": "Why it matters",
+                                                    "meta": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "datatable_accessor_row_3",
+                                                    "customLabel": true,
+                                                    "fieldName": "cloudflare_zero_wire.recommended_actions",
+                                                    "label": "Recommended actions",
+                                                    "meta": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "datatable_accessor_row_4",
+                                                    "customLabel": true,
+                                                    "fieldName": "cloudflare_zero_wire.who_should_investigate",
+                                                    "label": "Who should investigate",
+                                                    "meta": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "datatable_accessor_row_5",
+                                                    "customLabel": true,
+                                                    "fieldName": "cloudflare_zero_wire.cloudflare_coverage",
+                                                    "label": "Cloudflare coverage",
+                                                    "meta": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "datatable_accessor_row_6",
+                                                    "customLabel": true,
+                                                    "fieldName": "cloudflare_zero_wire.cisa_kev_note",
+                                                    "label": "CISA KEV note",
+                                                    "meta": {
+                                                        "type": "string"
+                                                    }
+                                                }
+                                            ],
+                                            "ignoreGlobalFilters": false,
+                                            "index": "logs-cloudflare_zero_wire.briefing-*-84b75fb8b464ed64d43f12c43c2800e17d271219a304788255a5928cb78909fd",
+                                            "query": {
+                                                "esql": "FROM logs-cloudflare_zero_wire.briefing-*\n| KEEP `cloudflare_zero_wire.title`, `cloudflare_zero_wire.what_happened`, `cloudflare_zero_wire.why_it_matters`, `cloudflare_zero_wire.recommended_actions`, `cloudflare_zero_wire.who_should_investigate`, `cloudflare_zero_wire.cloudflare_coverage`, `cloudflare_zero_wire.cisa_kev_note`, `cloudflare_zero_wire.last_updated`\n| SORT `cloudflare_zero_wire.last_updated` DESC\n| LIMIT 100"
+                                            }
+                                        }
+                                    }
+                                }
+                            },
+                            "filters": [],
+                            "internalReferences": [
+                                {
+                                    "id": "logs-cloudflare_zero_wire.briefing-*-84b75fb8b464ed64d43f12c43c2800e17d271219a304788255a5928cb78909fd",
+                                    "name": "indexpattern-datasource-layer-layer_0",
+                                    "type": "index-pattern"
+                                }
+                            ],
+                            "query": {
+                                "esql": "FROM logs-cloudflare_zero_wire.briefing-*\n| KEEP `cloudflare_zero_wire.title`, `cloudflare_zero_wire.what_happened`, `cloudflare_zero_wire.why_it_matters`, `cloudflare_zero_wire.recommended_actions`, `cloudflare_zero_wire.who_should_investigate`, `cloudflare_zero_wire.cloudflare_coverage`, `cloudflare_zero_wire.cisa_kev_note`, `cloudflare_zero_wire.last_updated`\n| SORT `cloudflare_zero_wire.last_updated` DESC\n| LIMIT 100"
+                            },
+                            "visualization": {
+                                "columns": [
+                                    {
+                                        "alignment": "left",
+                                        "columnId": "datatable_accessor_row_0",
+                                        "hidden": false,
+                                        "isMetric": false,
+                                        "isTransposed": false,
+                                        "oneClickFilter": false
+                                    },
+                                    {
+                                        "alignment": "left",
+                                        "columnId": "datatable_accessor_row_1",
+                                        "hidden": false,
+                                        "isMetric": false,
+                                        "isTransposed": false,
+                                        "oneClickFilter": false
+                                    },
+                                    {
+                                        "alignment": "left",
+                                        "columnId": "datatable_accessor_row_2",
+                                        "hidden": false,
+                                        "isMetric": false,
+                                        "isTransposed": false,
+                                        "oneClickFilter": false
+                                    },
+                                    {
+                                        "alignment": "left",
+                                        "columnId": "datatable_accessor_row_3",
+                                        "hidden": false,
+                                        "isMetric": false,
+                                        "isTransposed": false,
+                                        "oneClickFilter": false
+                                    },
+                                    {
+                                        "alignment": "left",
+                                        "columnId": "datatable_accessor_row_4",
+                                        "hidden": false,
+                                        "isMetric": false,
+                                        "isTransposed": false,
+                                        "oneClickFilter": false
+                                    },
+                                    {
+                                        "alignment": "left",
+                                        "columnId": "datatable_accessor_row_5",
+                                        "hidden": false,
+                                        "isMetric": false,
+                                        "isTransposed": false,
+                                        "oneClickFilter": false
+                                    },
+                                    {
+                                        "alignment": "left",
+                                        "columnId": "datatable_accessor_row_6",
+                                        "hidden": false,
+                                        "isMetric": false,
+                                        "isTransposed": false,
+                                        "oneClickFilter": false
+                                    }
+                                ],
+                                "layerId": "layer_0",
+                                "layerType": "data"
+                            }
+                        },
+                        "title": "Cloudflare Zero Wire briefings",
+                        "version": 3,
+                        "visualizationType": "lnsDatatable"
+                    },
+                    "drilldowns": [],
+                    "title": "Cloudflare Zero Wire briefings"
+                },
+                "gridData": {
+                    "h": 14,
+                    "i": "analyst-detail",
+                    "sectionId": "workbench",
+                    "w": 48,
+                    "x": 0,
+                    "y": 0
+                },
+                "panelIndex": "analyst-detail",
+                "type": "vis"
+            },
+            {
+                "embeddableConfig": {
+                    "attributes": {
+                        "references": [],
+                        "state": {
+                            "adHocDataViews": {
+                                "logs-cloudflare_zero_wire.briefing-*-fadfc705dfa5a25d5236c1e3ba160425b63c021f3150c1662d7726cd982fa553": {
+                                    "allowNoIndex": false,
+                                    "id": "logs-cloudflare_zero_wire.briefing-*-fadfc705dfa5a25d5236c1e3ba160425b63c021f3150c1662d7726cd982fa553",
+                                    "name": "logs-cloudflare_zero_wire.briefing-*",
+                                    "sourceFilters": [],
+                                    "title": "logs-cloudflare_zero_wire.briefing-*",
+                                    "type": "esql"
+                                }
+                            },
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "layer_0": {
+                                            "columns": [
+                                                {
+                                                    "columnId": "datatable_accessor_row_0",
+                                                    "customLabel": true,
+                                                    "fieldName": "cloudflare_zero_wire.title",
+                                                    "label": "Title",
+                                                    "meta": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "datatable_accessor_row_1",
+                                                    "customLabel": true,
+                                                    "fieldName": "vulnerability.id",
+                                                    "label": "Vulnerability ID",
+                                                    "meta": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "datatable_accessor_row_2",
+                                                    "customLabel": true,
+                                                    "fieldName": "cloudflare_zero_wire.exploitation_status",
+                                                    "label": "Exploitation status",
+                                                    "meta": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "datatable_accessor_row_3",
+                                                    "customLabel": true,
+                                                    "fieldName": "cloudflare_zero_wire.last_updated",
+                                                    "label": "Last updated",
+                                                    "meta": {
+                                                        "type": "string"
+                                                    }
+                                                }
+                                            ],
+                                            "ignoreGlobalFilters": false,
+                                            "index": "logs-cloudflare_zero_wire.briefing-*-fadfc705dfa5a25d5236c1e3ba160425b63c021f3150c1662d7726cd982fa553",
+                                            "query": {
+                                                "esql": "FROM logs-cloudflare_zero_wire.briefing-*\n| WHERE cloudflare_zero_wire.has_agent_prompt == true\n| KEEP `cloudflare_zero_wire.title`, vulnerability.id, `cloudflare_zero_wire.exploitation_status`, `cloudflare_zero_wire.last_updated`"
+                                            }
+                                        }
+                                    }
+                                }
+                            },
+                            "filters": [],
+                            "internalReferences": [
+                                {
+                                    "id": "logs-cloudflare_zero_wire.briefing-*-fadfc705dfa5a25d5236c1e3ba160425b63c021f3150c1662d7726cd982fa553",
+                                    "name": "indexpattern-datasource-layer-layer_0",
+                                    "type": "index-pattern"
+                                }
+                            ],
+                            "query": {
+                                "esql": "FROM logs-cloudflare_zero_wire.briefing-*\n| WHERE cloudflare_zero_wire.has_agent_prompt == true\n| KEEP `cloudflare_zero_wire.title`, vulnerability.id, `cloudflare_zero_wire.exploitation_status`, `cloudflare_zero_wire.last_updated`"
+                            },
+                            "visualization": {
+                                "columns": [
+                                    {
+                                        "alignment": "left",
+                                        "columnId": "datatable_accessor_row_0",
+                                        "hidden": false,
+                                        "isMetric": false,
+                                        "isTransposed": false,
+                                        "oneClickFilter": false
+                                    },
+                                    {
+                                        "alignment": "left",
+                                        "columnId": "datatable_accessor_row_1",
+                                        "hidden": false,
+                                        "isMetric": false,
+                                        "isTransposed": false,
+                                        "oneClickFilter": false
+                                    },
+                                    {
+                                        "alignment": "left",
+                                        "colorMapping": {
+                                            "assignments": [],
+                                            "colorMode": {
+                                                "type": "categorical"
+                                            },
+                                            "paletteId": "severity",
+                                            "specialAssignments": [
+                                                {
+                                                    "color": {
+                                                        "type": "loop"
+                                                    },
+                                                    "rules": [
+                                                        {
+                                                            "type": "other"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        },
+                                        "colorMode": "badge",
+                                        "columnId": "datatable_accessor_row_2",
+                                        "hidden": false,
+                                        "isMetric": false,
+                                        "isTransposed": false,
+                                        "oneClickFilter": false
+                                    },
+                                    {
+                                        "alignment": "left",
+                                        "columnId": "datatable_accessor_row_3",
+                                        "hidden": false,
+                                        "isMetric": false,
+                                        "isTransposed": false,
+                                        "oneClickFilter": false
+                                    }
+                                ],
+                                "layerId": "layer_0",
+                                "layerType": "data"
+                            }
+                        },
+                        "title": "AI-ready briefings (agent prompt available)",
+                        "version": 3,
+                        "visualizationType": "lnsDatatable"
+                    },
+                    "drilldowns": [],
+                    "title": "AI-ready briefings (agent prompt available)"
+                },
+                "gridData": {
+                    "h": 14,
+                    "i": "ai-ready",
+                    "sectionId": "workbench",
+                    "w": 48,
+                    "x": 0,
+                    "y": 14
+                },
+                "panelIndex": "ai-ready",
+                "type": "vis"
+            },
+            {
+                "embeddableConfig": {
+                    "attributes": {
+                        "references": [],
+                        "state": {
+                            "adHocDataViews": {
+                                "logs-cloudflare_zero_wire.briefing-*-2f0c03ef0e8719f52c34fcdb19fd9d6d590abb1a0e85c78f89d31a6d6a7e5ce4": {
+                                    "allowNoIndex": false,
+                                    "id": "logs-cloudflare_zero_wire.briefing-*-2f0c03ef0e8719f52c34fcdb19fd9d6d590abb1a0e85c78f89d31a6d6a7e5ce4",
+                                    "name": "logs-cloudflare_zero_wire.briefing-*",
+                                    "sourceFilters": [],
+                                    "title": "logs-cloudflare_zero_wire.briefing-*",
+                                    "type": "esql"
+                                }
+                            },
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "bar_horizontal_0": {
+                                            "columns": [
+                                                {
+                                                    "columnId": "bar_horizontal_0_x",
+                                                    "fieldName": "cloudflare_zero_wire.title",
+                                                    "meta": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "bar_horizontal_0_y_0",
+                                                    "fieldName": "Distinct Evidence Sections",
+                                                    "meta": {
+                                                        "type": "number"
+                                                    }
+                                                }
+                                            ],
+                                            "ignoreGlobalFilters": false,
+                                            "index": "logs-cloudflare_zero_wire.briefing-*-2f0c03ef0e8719f52c34fcdb19fd9d6d590abb1a0e85c78f89d31a6d6a7e5ce4",
+                                            "query": {
+                                                "esql": "FROM logs-cloudflare_zero_wire.briefing-*\n| STATS `Distinct Evidence Sections` = COUNT_DISTINCT(`cloudflare_zero_wire.evidence.section`) BY `cloudflare_zero_wire.title`\n| SORT `Distinct Evidence Sections` DESC\n| LIMIT 10"
+                                            }
+                                        }
+                                    }
+                                }
+                            },
+                            "filters": [],
+                            "internalReferences": [
+                                {
+                                    "id": "logs-cloudflare_zero_wire.briefing-*-2f0c03ef0e8719f52c34fcdb19fd9d6d590abb1a0e85c78f89d31a6d6a7e5ce4",
+                                    "name": "indexpattern-datasource-layer-bar_horizontal_0",
+                                    "type": "index-pattern"
+                                }
+                            ],
+                            "query": {
+                                "esql": "FROM logs-cloudflare_zero_wire.briefing-*\n| STATS `Distinct Evidence Sections` = COUNT_DISTINCT(`cloudflare_zero_wire.evidence.section`) BY `cloudflare_zero_wire.title`\n| SORT `Distinct Evidence Sections` DESC\n| LIMIT 10"
+                            },
+                            "visualization": {
+                                "axisTitlesVisibilitySettings": {
+                                    "x": false,
+                                    "yLeft": false,
+                                    "yRight": true
+                                },
+                                "layers": [
+                                    {
+                                        "accessors": [
+                                            "bar_horizontal_0_y_0"
+                                        ],
+                                        "layerId": "bar_horizontal_0",
+                                        "layerType": "data",
+                                        "seriesType": "bar_horizontal",
+                                        "xAccessor": "bar_horizontal_0_x",
+                                        "yConfig": [
+                                            {
+                                                "axisMode": "left",
+                                                "forAccessor": "bar_horizontal_0_y_0"
+                                            }
+                                        ]
+                                    }
+                                ],
+                                "legend": {
+                                    "isVisible": true,
+                                    "layout": "list",
+                                    "position": "bottom"
+                                },
+                                "preferredSeriesType": "bar_horizontal",
+                                "yLeftExtent": {
+                                    "mode": "full",
+                                    "niceValues": true
+                                }
+                            }
+                        },
+                        "title": "Evidence coverage",
+                        "version": 3,
+                        "visualizationType": "lnsXY"
+                    },
+                    "drilldowns": [],
+                    "title": "Evidence coverage"
+                },
+                "gridData": {
+                    "h": 10,
+                    "i": "evidence-coverage",
+                    "sectionId": "workbench",
+                    "w": 48,
+                    "x": 0,
+                    "y": 28
+                },
+                "panelIndex": "evidence-coverage",
+                "type": "vis"
+            }
+        ],
+        "pinned_panels": {
+            "panels": {
+                "cloudflare_zero_wire.cisa_kev_status-options-list": {
+                    "config": {
+                        "esql_query": "FROM logs-cloudflare_zero_wire.briefing-* | STATS BY `cloudflare_zero_wire.cisa_kev_status`",
+                        "exclude": false,
+                        "exists_selected": false,
+                        "ignore_validations": false,
+                        "run_past_timeout": false,
+                        "search_technique": "wildcard",
+                        "selected_options": [],
+                        "single_select": false,
+                        "sort": {
+                            "by": "_count",
+                            "direction": "desc"
+                        },
+                        "title": "CISA KEV",
+                        "use_global_filters": true,
+                        "values_source": "esql"
+                    },
+                    "grow": true,
+                    "order": 3,
+                    "type": "options_list_control",
+                    "width": "medium"
+                },
+                "cloudflare_zero_wire.exploitation_status-options-list": {
+                    "config": {
+                        "esql_query": "FROM logs-cloudflare_zero_wire.briefing-* | STATS BY `cloudflare_zero_wire.exploitation_status`",
+                        "exclude": false,
+                        "exists_selected": false,
+                        "ignore_validations": false,
+                        "run_past_timeout": false,
+                        "search_technique": "wildcard",
+                        "selected_options": [],
+                        "single_select": false,
+                        "sort": {
+                            "by": "_count",
+                            "direction": "desc"
+                        },
+                        "title": "Exploitation",
+                        "use_global_filters": true,
+                        "values_source": "esql"
+                    },
+                    "grow": true,
+                    "order": 2,
+                    "type": "options_list_control",
+                    "width": "medium"
+                },
+                "cloudflare_zero_wire.status_label-options-list": {
+                    "config": {
+                        "esql_query": "FROM logs-cloudflare_zero_wire.briefing-* | STATS BY `cloudflare_zero_wire.status_label`",
+                        "exclude": false,
+                        "exists_selected": false,
+                        "ignore_validations": false,
+                        "run_past_timeout": false,
+                        "search_technique": "wildcard",
+                        "selected_options": [],
+                        "single_select": false,
+                        "sort": {
+                            "by": "_count",
+                            "direction": "desc"
+                        },
+                        "title": "Recommended action",
+                        "use_global_filters": true,
+                        "values_source": "esql"
+                    },
+                    "grow": true,
+                    "order": 0,
+                    "type": "options_list_control",
+                    "width": "medium"
+                },
+                "cloudflare_zero_wire.topics-options-list": {
+                    "config": {
+                        "esql_query": "FROM logs-cloudflare_zero_wire.briefing-* | STATS BY `cloudflare_zero_wire.topics`",
+                        "exclude": false,
+                        "exists_selected": false,
+                        "ignore_validations": false,
+                        "run_past_timeout": false,
+                        "search_technique": "wildcard",
+                        "selected_options": [],
+                        "single_select": false,
+                        "sort": {
+                            "by": "_count",
+                            "direction": "desc"
+                        },
+                        "title": "Topic",
+                        "use_global_filters": true,
+                        "values_source": "esql"
+                    },
+                    "grow": true,
+                    "order": 4,
+                    "type": "options_list_control",
+                    "width": "medium"
+                },
+                "cloudflare_zero_wire.triage_state-options-list": {
+                    "config": {
+                        "esql_query": "FROM logs-cloudflare_zero_wire.briefing-* | STATS BY `cloudflare_zero_wire.triage_state`",
+                        "exclude": false,
+                        "exists_selected": false,
+                        "ignore_validations": false,
+                        "run_past_timeout": false,
+                        "search_technique": "wildcard",
+                        "selected_options": [],
+                        "single_select": false,
+                        "sort": {
+                            "by": "_count",
+                            "direction": "desc"
+                        },
+                        "title": "Triage state",
+                        "use_global_filters": true,
+                        "values_source": "esql"
+                    },
+                    "grow": true,
+                    "order": 1,
+                    "type": "options_list_control",
+                    "width": "medium"
+                }
+            }
+        },
+        "refreshInterval": {
+            "pause": true,
+            "value": 0
+        },
+        "sections": [
+            {
+                "collapsed": false,
+                "gridData": {
+                    "i": "overview",
+                    "y": 0
+                },
+                "title": "Overview"
+            },
+            {
+                "collapsed": false,
+                "gridData": {
+                    "i": "prioritization",
+                    "y": 1
+                },
+                "title": "Prioritization"
+            },
+            {
+                "collapsed": false,
+                "gridData": {
+                    "i": "landscape",
+                    "y": 2
+                },
+                "title": "Threat landscape"
+            },
+            {
+                "collapsed": false,
+                "gridData": {
+                    "i": "workbench",
+                    "y": 3
+                },
+                "title": "Analyst workbench"
+            }
+        ],
+        "timeFrom": "now-1y",
+        "timeRestore": true,
+        "timeTo": "now",
+        "title": "[Logs Cloudflare Zero Wire] Threat Briefing Command Center"
+    },
+    "coreMigrationVersion": "8.8.0",
+    "created_at": "2026-11-05T10:55:23.262Z",
+    "created_by": "u_ns-iZ98BUGs0TCCAcTtsKYrKVLCPcMXGOcSxvEeLfxM_0",
+    "id": "cloudflare_zero_wire-4f54718d-a67e-41ee-b4c5-1d4630821c83",
+    "references": [],
+    "type": "dashboard",
+    "typeMigrationVersion": "10.3.0",
+    "updated_by": "u_ns-iZ98BUGs0TCCAcTtsKYrKVLCPcMXGOcSxvEeLfxM_0"
+}

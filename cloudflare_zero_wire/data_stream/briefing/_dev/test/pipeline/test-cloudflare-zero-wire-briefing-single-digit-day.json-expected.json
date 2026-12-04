@@ -1,0 +1,51 @@
+{
+    "expected": [
+        {
+            "@timestamp": "2099-01-03T00:00:00.000Z",
+            "cloudflare_zero_wire": {
+                "author": "Example Team",
+                "content_text": "Monitor · Last checked Jan 3, 2099 Example text for a briefing published on a single-digit day.",
+                "has_agent_prompt": false,
+                "last_checked": "2099-01-03T00:00:00.000Z",
+                "slug": "single-digit-day",
+                "status_label": "Monitor",
+                "summary": "Monitor. Scenario single-digit-day.",
+                "title": "Example single-digit-day",
+                "topics": [
+                    "Test"
+                ],
+                "triage_state": "Reference"
+            },
+            "data_stream": {
+                "dataset": "cloudflare_zero_wire.briefing",
+                "namespace": "ep",
+                "type": "logs"
+            },
+            "ecs": {
+                "version": "9.3.0"
+            },
+            "event": {
+                "category": [
+                    "vulnerability"
+                ],
+                "id": "single-digit-day@2099-01-03",
+                "kind": "enrichment",
+                "original": "{\"guid\":\"single-digit-day@2099-01-03\",\"title\":\"Example single-digit-day\",\"link\":\"https://www.example.com/security/briefings/single-digit-day\",\"pub_date\":\"Sat, 3 Jan 2099 00:00:00 GMT\",\"creator\":\"Example Team\",\"description\":\"Monitor. Scenario single-digit-day.\",\"content_encoded\":\"<p><strong>Monitor</strong> &middot; Last checked <time datetime=\\\"2099-01-03\\\">Jan 3, 2099</time></p><p>Example text for a briefing published on a single-digit day.</p>\",\"categories\":[\"Reference\",\"Test\"]}",
+                "reference": "https://www.example.com/security/briefings/single-digit-day",
+                "type": [
+                    "info"
+                ]
+            },
+            "message": "Monitor. Scenario single-digit-day.",
+            "tags": [
+                "preserve_original_event"
+            ],
+            "url": {
+                "domain": "www.example.com",
+                "original": "https://www.example.com/security/briefings/single-digit-day",
+                "path": "/security/briefings/single-digit-day",
+                "scheme": "https"
+            }
+        }
+    ]
+}

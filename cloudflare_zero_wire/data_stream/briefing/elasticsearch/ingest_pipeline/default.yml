@@ -1,0 +1,941 @@
+---
+description: Pipeline for processing Cloudflare Zero Wire briefing events.
+processors:
+  - set:
+      field: ecs.version
+      tag: set_ecs_version
+      value: '9.3.0'
+  - remove:
+      field:
+        - organization
+        - division
+        - team
+      ignore_missing: true
+      if: ctx.organization instanceof String && ctx.division instanceof String && ctx.team instanceof String
+      tag: remove_agentless_tags
+      description: >-
+        Removes the fields added by Agentless as metadata,
+        as they can collide with ECS fields.
+  - terminate:
+      tag: data_collection_error
+      if: ctx.error?.message != null && ctx.message == null && ctx.event?.original == null
+      description: error message set and no data to process.
+  - rename:
+      field: message
+      tag: rename_message_to_event_original
+      target_field: event.original
+      ignore_missing: true
+      description: Renames the original `message` field to `event.original` to store a copy of the original message. The `event.original` field is not touched if the document already has one; it may happen when Logstash sends the document.
+      if: ctx.event?.original == null
+  - remove:
+      field: message
+      tag: remove_message
+      ignore_missing: true
+      description: The `message` field is no longer required if the document has an `event.original` field.
+      if: ctx.event?.original != null
+  - json:
+      field: event.original
+      target_field: json
+      tag: parse_json
+      if: ctx.event?.original != null
+
+  # Timestamp from the RSS pubDate (RFC 822).
+  - date:
+      field: json.pub_date
+      target_field: '@timestamp'
+      formats:
+        - EEE, d MMM yyyy HH:mm:ss z
+        - EEE, d MMM yyyy HH:mm:ss Z
+        - d MMM yyyy HH:mm:ss z
+      locale: en
+      tag: parse_pub_date
+      if: ctx.json?.pub_date != null && ctx.json.pub_date != ''
+      description: Parses the RSS `pubDate` (RFC 822) into `@timestamp`.
+
+  # Identifiers and URL.
+  - rename:
+      field: json.guid
+      target_field: event.id
+      tag: rename_guid_to_event_id
+      ignore_missing: true
+  - rename:
+      field: json.link
+      target_field: url.original
+      tag: rename_link_to_url_original
+      ignore_missing: true
+  - set:
+      field: event.reference
+      tag: set_event_reference
+      copy_from: url.original
+      ignore_empty_value: true
+      if: ctx.url?.original != null
+      description: Keeps the briefing URL as event reference as well.
+  - dissect:
+      field: event.id
+      pattern: '%{cloudflare_zero_wire.slug}@%{}'
+      tag: dissect_slug_from_guid
+      if: ctx.event?.id instanceof String && ctx.event.id.contains('@')
+      ignore_failure: true
+      description: The guid is formatted as `<slug>@<YYYY-MM-DD>`.
+  - grok:
+      field: url.original
+      patterns:
+        - '^.*/(?<cloudflare_zero_wire.slug>[^/?#]+)/?(?:[?#].*)?$'
+      tag: grok_slug_from_link
+      if: ctx.cloudflare_zero_wire?.slug == null && ctx.url?.original instanceof String
+      ignore_failure: true
+      description: Fallback slug extraction when the guid is the link itself.
+
+  # Descriptive fields.
+  - rename:
+      field: json.title
+      target_field: cloudflare_zero_wire.title
+      tag: rename_title
+      ignore_missing: true
+  - rename:
+      field: json.creator
+      target_field: cloudflare_zero_wire.author
+      tag: rename_creator
+      ignore_missing: true
+  - rename:
+      field: json.description
+      target_field: cloudflare_zero_wire.summary
+      tag: rename_description
+      ignore_missing: true
+  - rename:
+      field: json.content_encoded
+      target_field: cloudflare_zero_wire.content_html
+      tag: rename_content_encoded
+      ignore_missing: true
+
+  # Status label and last checked date from the lead paragraph of the HTML body.
+  - grok:
+      field: cloudflare_zero_wire.content_html
+      patterns:
+        - '^<p><strong>%{DATA:cloudflare_zero_wire.status_label}</strong>.*?Last checked <time datetime="(?<_temp.last_checked>\d{4}-\d{2}-\d{2})"'
+        - '^<p><strong>%{DATA:cloudflare_zero_wire.status_label}</strong>'
+      tag: grok_html_lead_paragraph
+      if: ctx.cloudflare_zero_wire?.content_html instanceof String
+      ignore_failure: true
+      description: Extracts the status label and the last checked date from the lead paragraph.
+  - dissect:
+      field: cloudflare_zero_wire.summary
+      pattern: '%{cloudflare_zero_wire.status_label}. %{}'
+      tag: dissect_status_label_from_summary
+      if: ctx.cloudflare_zero_wire?.status_label == null && ctx.cloudflare_zero_wire?.summary instanceof String
+      ignore_failure: true
+      description: Fallback, the summary starts with the action label followed by a period.
+  - date:
+      field: _temp.last_checked
+      target_field: cloudflare_zero_wire.last_checked
+      formats:
+        - yyyy-MM-dd
+      tag: parse_last_checked
+      if: ctx._temp?.last_checked != null
+      description: Parses the last checked date.
+
+  # Categories: triage state, CVE identifiers and topics.
+  - set:
+      field: cloudflare_zero_wire.triage_state
+      tag: set_triage_state
+      copy_from: json.categories.0
+      if: ctx.json?.categories instanceof List && ctx.json.categories.size() > 0 && !ctx.json.categories[0].startsWith('CVE-')
+      description: The first category is the triage state.
+  - script:
+      tag: script_partition_categories
+      lang: painless
+      if: ctx.json?.categories instanceof List
+      description: Splits the remaining categories into CVE identifiers (vulnerability.id) and free-form topics.
+      source: |
+        List cves = new ArrayList();
+        List topics = new ArrayList();
+        String triage = null;
+        if (ctx.cloudflare_zero_wire != null) {
+          triage = ctx.cloudflare_zero_wire.triage_state;
+        }
+        for (def c : ctx.json.categories) {
+          if (!(c instanceof String)) {
+            continue;
+          }
+          String v = (String) c;
+          if (v =~ /^CVE-[0-9]{4}-[0-9]{4,}$/) {
+            if (!cves.contains(v)) {
+              cves.add(v);
+            }
+          } else if (!v.equals(triage) && !topics.contains(v)) {
+            topics.add(v);
+          }
+        }
+        if (cves.size() > 0) {
+          if (ctx.vulnerability == null) {
+            ctx.vulnerability = new HashMap();
+          }
+          ctx.vulnerability.id = cves;
+        }
+        if (topics.size() > 0) {
+          if (ctx.cloudflare_zero_wire == null) {
+            ctx.cloudflare_zero_wire = new HashMap();
+          }
+          ctx.cloudflare_zero_wire.topics = topics;
+        }
+
+  # URL parts of the briefing link.
+  - uri_parts:
+      field: url.original
+      target_field: url
+      keep_original: true
+      remove_if_successful: false
+      tag: uri_parts_url
+      if: ctx.url?.original instanceof String
+      ignore_failure: true
+      description: Splits the briefing link into `url.domain`, `url.path`, `url.scheme` and related parts.
+
+  # Message for Discover: the plain-text summary.
+  - set:
+      field: message
+      tag: set_message_from_summary
+      copy_from: cloudflare_zero_wire.summary
+      ignore_empty_value: true
+      if: ctx.cloudflare_zero_wire?.summary instanceof String
+
+  # ---- Content extraction from the HTML body (content:encoded) ----
+  - set:
+      field: _temp.html
+      tag: set_temp_html
+      copy_from: cloudflare_zero_wire.content_html
+      if: ctx.cloudflare_zero_wire?.content_html instanceof String && ctx.cloudflare_zero_wire.content_html.trim() != ''
+      description: Working copy of the HTML body for the content extraction.
+  - script:
+      tag: script_split_html_sections
+      lang: painless
+      if: ctx._temp?.html instanceof String
+      description: >-
+        Splits the HTML body at its h2/h3 headings into plain sections (still HTML fragments, converted to text by the
+        following html_strip processors), and collects the evidence links, the update chronology, the evidence blocks
+        and the agent prompt. The agent prompt is only the first `<pre>` block that follows the "Assess your exposure
+        with an agent" heading (before the next h2/h3 heading); every other `<pre>` block stays in the body text.
+        Every output is optional; a missing section is simply not emitted and is not a failure. A runtime error
+        (for example the Painless regex limit) is recorded in `error.message` and tagged, see `on_failure`.
+      source: |
+        String clean(String f) {
+          return /<ul>.*?<\/ul>/s.matcher(f).replaceAll('');
+        }
+        String w(String t) {
+          return '<x>' + t + '</x>';
+        }
+        String dec(String t) {
+          return t.replace('&amp;', '&').replace('&#38;', '&').replace('&quot;', '"').replace('&#34;', '"').replace('&#39;', "'").replace('&apos;', "'").replace('&nbsp;', ' ');
+        }
+        boolean keep(String u) {
+          return u.startsWith('http') && !u.contains('/security/zero-wire/') && !u.startsWith('https://dash.cloudflare.com');
+        }
+        String html = ctx._temp.html;
+        String prompt = null;
+        Matcher ah = /<h[23](?:\s[^>]*)?>\s*Assess your exposure with an agent\s*<\/h[23]>/i.matcher(html);
+        if (ah.find()) {
+          int hs = ah.end();
+          int nh = html.length();
+          int n2 = html.indexOf('<h2', hs);
+          int n3 = html.indexOf('<h3', hs);
+          if (n2 >= 0 && n2 < nh) {
+            nh = n2;
+          }
+          if (n3 >= 0 && n3 < nh) {
+            nh = n3;
+          }
+          String seg = html.substring(hs, nh);
+          Matcher pm = /<pre(?:\s[^>]*)?>/.matcher(seg);
+          if (pm.find()) {
+            int pe = seg.indexOf('</pre>', pm.end());
+            if (pe > 0) {
+              prompt = seg.substring(pm.end(), pe);
+              html = html.substring(0, hs + pm.start()) + html.substring(hs + pe + 6);
+            }
+          }
+        }
+        String body = html;
+        body = /\s+/.matcher(body).replaceAll(' ');
+        body = /\s*<(p|li|h[1-6]|br|figure|figcaption|div|tr)\b/.matcher(body).replaceAll(' <$1');
+        String closing = '';
+        int cut = body.lastIndexOf('>Read the briefing<');
+        if (cut > 0) {
+          int p = body.lastIndexOf('<p>', cut);
+          if (p > 0) {
+            closing = body.substring(p);
+            body = body.substring(0, p);
+          }
+        }
+        body = body.trim();
+        Map sec = new HashMap();
+        sec.content_text = w(body);
+        List refs = new ArrayList();
+        List vendor = new ArrayList();
+        List chron = new ArrayList();
+        List evidence = new ArrayList();
+        List links = new ArrayList();
+        Set linkKeys = new HashSet();
+        String first = null;
+        String last = null;
+        List heads = new ArrayList();
+        Matcher hm = /<h([23])(?:\s[^>]*)?>([^<]*)<\/h[23]>/.matcher(body);
+        while (hm.find()) {
+          Map h = new HashMap();
+          h.lvl = hm.group(1);
+          h.raw = dec(hm.group(2).trim());
+          h.name = h.raw.toLowerCase();
+          h.s = hm.start();
+          h.e = hm.end();
+          heads.add(h);
+        }
+        String h2 = '';
+        for (int i = 0; i < heads.size(); i++) {
+          Map h = heads.get(i);
+          int hend = (int) h.e;
+          int next = body.length();
+          if (i + 1 < heads.size()) {
+            Map n = heads.get(i + 1);
+            next = (int) n.s;
+          }
+          String frag = body.substring(hend, next).trim();
+          String name = (String) h.name;
+          String lvl = (String) h.lvl;
+          String key = null;
+          boolean noList = false;
+          if (lvl == '2') {
+            h2 = name;
+            if (name == 'update chronology') {
+              for (String part : frag.splitOnToken('</li>')) {
+                Matcher cm = /<time datetime="(\d{4}-\d{2}-\d{2})">[^<]*<\/time>\s*:?\s*(.*)$/s.matcher(part);
+                if (cm.find()) {
+                  Map e = new HashMap();
+                  e.date = cm.group(1);
+                  e.text = w(cm.group(2).trim());
+                  chron.add(e);
+                  if (first == null || e.date.compareTo(first) < 0) {
+                    first = e.date;
+                  }
+                  if (last == null || e.date.compareTo(last) > 0) {
+                    last = e.date;
+                  }
+                }
+              }
+            } else if (name == 'what happened') {
+              key = 'what_happened';
+            } else if (name.startsWith('why ')) {
+              key = 'why_it_matters';
+            } else if (name == 'who should investigate') {
+              key = 'who_should_investigate';
+            } else if (name == 'what to do now') {
+              key = 'recommended_actions';
+            }
+          } else {
+            noList = true;
+            if (name == 'product coverage') {
+              key = 'cloudflare_coverage';
+            } else if (name == 'service status') {
+              key = 'service_status';
+            } else if (name == 'exploit evidence') {
+              key = 'exploit_evidence';
+            } else if (name == 'cisa kev') {
+              key = 'cisa_kev_note';
+            }
+          }
+          String val = noList ? clean(frag).trim() : frag;
+          if (key != null && !sec.containsKey(key) && val.length() > 0) {
+            sec.put(key, w(val));
+          }
+          if (h2 == 'evidence and sources') {
+            if (lvl == '3' && val.length() > 0) {
+              Map ev = new HashMap();
+              ev.section = h.raw;
+              ev.summary = w(val);
+              evidence.add(ev);
+            }
+            Matcher am = /<a\s[^>]*?href="([^"]*)"[^>]*>(.*?)<\/a>/.matcher(frag);
+            while (am.find()) {
+              String u = dec(am.group(1));
+              if (!keep(u)) {
+                continue;
+              }
+              if (!refs.contains(u)) {
+                refs.add(u);
+              }
+              if (name == 'vendor advisory' && !vendor.contains(u)) {
+                vendor.add(u);
+              }
+              String lk = h.raw + '|' + u;
+              if (!linkKeys.contains(lk)) {
+                linkKeys.add(lk);
+                Map l = new HashMap();
+                l.section = lvl == '3' ? h.raw : 'Evidence and sources';
+                l.title = w(am.group(2));
+                l.url = u;
+                links.add(l);
+              }
+            }
+          }
+        }
+        if (closing.length() > 0) {
+          Matcher cl = /<a\s[^>]*?href="([^"]*)"[^>]*>(.*?)<\/a>/.matcher(closing);
+          while (cl.find()) {
+            String u = dec(cl.group(1));
+            if (keep(u) && !refs.contains(u)) {
+              refs.add(u);
+              Map l = new HashMap();
+              l.section = 'Related link';
+              l.title = w(cl.group(2));
+              l.url = u;
+              links.add(l);
+            }
+          }
+        }
+        ctx._temp.sec = sec;
+        if (refs.size() > 0) {
+          ctx._temp.references = refs;
+        }
+        if (vendor.size() > 0) {
+          ctx._temp.vendor_advisory_urls = vendor;
+        }
+        if (chron.size() > 0) {
+          ctx._temp.chronology = chron;
+          ctx._temp.first_published = first;
+          ctx._temp.last_updated = last;
+        }
+        if (evidence.size() > 0) {
+          ctx._temp.evidence = evidence;
+        }
+        if (links.size() > 0) {
+          ctx._temp.evidence_links = links;
+        }
+        if (prompt != null && prompt.trim().length() > 0) {
+          ctx._temp.agent_prompt = w(prompt);
+        }
+      on_failure:
+        - append:
+            field: error.message
+            tag: append_error_message_split_html_sections
+            value: >-
+              Content extraction failed: processor '{{{ _ingest.on_failure_processor_type }}}'
+              with tag '{{{ _ingest.on_failure_processor_tag }}}' failed with message
+              '{{{ _ingest.on_failure_message }}}'
+        - append:
+            field: tags
+            tag: append_extraction_failure_tag_split_html_sections
+            value: cloudflare_zero_wire_extraction_failure
+            allow_duplicates: false
+  - foreach:
+      field: _temp.sec
+      tag: foreach_sections_html_strip
+      if: ctx._temp?.sec instanceof Map
+      processor:
+        html_strip:
+          field: _ingest._value
+          tag: html_strip_section
+      on_failure:
+        - append:
+            field: error.message
+            tag: append_error_message_sections
+            value: >-
+              Content extraction failed: processor '{{{ _ingest.on_failure_processor_type }}}'
+              with tag '{{{ _ingest.on_failure_processor_tag }}}' failed with message
+              '{{{ _ingest.on_failure_message }}}'
+        - append:
+            field: tags
+            tag: append_extraction_failure_tag_sections
+            value: cloudflare_zero_wire_extraction_failure
+            allow_duplicates: false
+      description: Converts every section fragment to plain text (tags removed, entities decoded).
+  - foreach:
+      field: _temp.chronology
+      tag: foreach_chronology_html_strip
+      if: ctx._temp?.chronology instanceof List
+      processor:
+        html_strip:
+          field: _ingest._value.text
+          tag: html_strip_chronology_text
+      on_failure:
+        - append:
+            field: error.message
+            tag: append_error_message_chronology
+            value: >-
+              Content extraction failed: processor '{{{ _ingest.on_failure_processor_type }}}'
+              with tag '{{{ _ingest.on_failure_processor_tag }}}' failed with message
+              '{{{ _ingest.on_failure_message }}}'
+        - append:
+            field: tags
+            tag: append_extraction_failure_tag_chronology
+            value: cloudflare_zero_wire_extraction_failure
+            allow_duplicates: false
+  - foreach:
+      field: _temp.evidence
+      tag: foreach_evidence_html_strip
+      if: ctx._temp?.evidence instanceof List
+      processor:
+        html_strip:
+          field: _ingest._value.summary
+          tag: html_strip_evidence_summary
+      on_failure:
+        - append:
+            field: error.message
+            tag: append_error_message_evidence
+            value: >-
+              Content extraction failed: processor '{{{ _ingest.on_failure_processor_type }}}'
+              with tag '{{{ _ingest.on_failure_processor_tag }}}' failed with message
+              '{{{ _ingest.on_failure_message }}}'
+        - append:
+            field: tags
+            tag: append_extraction_failure_tag_evidence
+            value: cloudflare_zero_wire_extraction_failure
+            allow_duplicates: false
+  - foreach:
+      field: _temp.evidence_links
+      tag: foreach_evidence_links_html_strip
+      if: ctx._temp?.evidence_links instanceof List
+      processor:
+        html_strip:
+          field: _ingest._value.title
+          tag: html_strip_evidence_link_title
+      on_failure:
+        - append:
+            field: error.message
+            tag: append_error_message_evidence_links
+            value: >-
+              Content extraction failed: processor '{{{ _ingest.on_failure_processor_type }}}'
+              with tag '{{{ _ingest.on_failure_processor_tag }}}' failed with message
+              '{{{ _ingest.on_failure_message }}}'
+        - append:
+            field: tags
+            tag: append_extraction_failure_tag_evidence_links
+            value: cloudflare_zero_wire_extraction_failure
+            allow_duplicates: false
+  - script:
+      tag: script_normalize_text
+      lang: painless
+      if: ctx._temp?.sec instanceof Map
+      description: >-
+        Normalizes the whitespace of the stripped texts (html_strip emits a line break for every tag): collapses
+        whitespace, removes the space before punctuation and trims. Empty texts are dropped.
+      source: |
+        String norm(String s) {
+          s = /[\s\u00a0]+/.matcher(s).replaceAll(' ');
+          s = /\s+([:;,.!?])/.matcher(s).replaceAll('$1');
+          return s.trim();
+        }
+        List drop = new ArrayList();
+        for (def en : ctx._temp.sec.entrySet()) {
+          String v = norm((String) en.getValue());
+          if (v.length() == 0) {
+            drop.add(en.getKey());
+          } else {
+            en.setValue(v);
+          }
+        }
+        for (def k : drop) {
+          ctx._temp.sec.remove(k);
+        }
+        if (ctx._temp.chronology instanceof List) {
+          for (def e : ctx._temp.chronology) {
+            e.text = norm((String) e.text);
+          }
+        }
+        if (ctx._temp.evidence instanceof List) {
+          for (def e : ctx._temp.evidence) {
+            e.summary = norm((String) e.summary);
+          }
+        }
+        if (ctx._temp.evidence_links instanceof List) {
+          for (def e : ctx._temp.evidence_links) {
+            e.title = norm((String) e.title);
+          }
+        }
+      on_failure:
+        - append:
+            field: error.message
+            tag: append_error_message_normalize_text
+            value: >-
+              Content extraction failed: processor '{{{ _ingest.on_failure_processor_type }}}'
+              with tag '{{{ _ingest.on_failure_processor_tag }}}' failed with message
+              '{{{ _ingest.on_failure_message }}}'
+        - append:
+            field: tags
+            tag: append_extraction_failure_tag_normalize_text
+            value: cloudflare_zero_wire_extraction_failure
+            allow_duplicates: false
+  - html_strip:
+      field: _temp.agent_prompt
+      target_field: cloudflare_zero_wire.agent_prompt
+      tag: html_strip_agent_prompt
+      ignore_missing: true
+      description: The agent prompt is untrusted text, stored as data only (tags removed, entities decoded).
+      on_failure:
+        - append:
+            field: error.message
+            tag: append_error_message_agent_prompt
+            value: >-
+              Content extraction failed: processor '{{{ _ingest.on_failure_processor_type }}}'
+              with tag '{{{ _ingest.on_failure_processor_tag }}}' failed with message
+              '{{{ _ingest.on_failure_message }}}'
+        - append:
+            field: tags
+            tag: append_extraction_failure_tag_agent_prompt
+            value: cloudflare_zero_wire_extraction_failure
+            allow_duplicates: false
+  - trim:
+      field: cloudflare_zero_wire.agent_prompt
+      tag: trim_agent_prompt
+      ignore_missing: true
+      ignore_failure: true
+  - script:
+      tag: script_truncate_agent_prompt
+      lang: painless
+      if: ctx.cloudflare_zero_wire?.agent_prompt instanceof String && ctx.cloudflare_zero_wire.agent_prompt.length() > 16000
+      description: Caps the stored agent prompt at 16000 characters (cut at the limit, without splitting a surrogate pair).
+      source: |
+        String p = ctx.cloudflare_zero_wire.agent_prompt;
+        int n = 16000;
+        if (Character.isHighSurrogate(p.charAt(n - 1))) {
+          n = n - 1;
+        }
+        ctx.cloudflare_zero_wire.agent_prompt = p.substring(0, n);
+      on_failure:
+        - append:
+            field: error.message
+            tag: append_error_message_truncate_agent_prompt
+            value: >-
+              Content extraction failed: processor '{{{ _ingest.on_failure_processor_type }}}'
+              with tag '{{{ _ingest.on_failure_processor_tag }}}' failed with message
+              '{{{ _ingest.on_failure_message }}}'
+        - append:
+            field: tags
+            tag: append_extraction_failure_tag_truncate_agent_prompt
+            value: cloudflare_zero_wire_extraction_failure
+            allow_duplicates: false
+  - set:
+      field: cloudflare_zero_wire.has_agent_prompt
+      tag: set_has_agent_prompt_true
+      value: true
+      if: ctx.cloudflare_zero_wire?.agent_prompt instanceof String
+  - set:
+      field: cloudflare_zero_wire.has_agent_prompt
+      tag: set_has_agent_prompt_false
+      value: false
+      if: ctx.cloudflare_zero_wire?.has_agent_prompt == null && ctx._temp?.sec instanceof Map
+
+  # Move the extracted sections to their final fields.
+  - rename:
+      field: _temp.sec.content_text
+      target_field: cloudflare_zero_wire.content_text
+      tag: rename_content_text
+      ignore_missing: true
+  - rename:
+      field: _temp.sec.what_happened
+      target_field: cloudflare_zero_wire.what_happened
+      tag: rename_what_happened
+      ignore_missing: true
+  - rename:
+      field: _temp.sec.why_it_matters
+      target_field: cloudflare_zero_wire.why_it_matters
+      tag: rename_why_it_matters
+      ignore_missing: true
+  - rename:
+      field: _temp.sec.who_should_investigate
+      target_field: cloudflare_zero_wire.who_should_investigate
+      tag: rename_who_should_investigate
+      ignore_missing: true
+  - rename:
+      field: _temp.sec.recommended_actions
+      target_field: cloudflare_zero_wire.recommended_actions
+      tag: rename_recommended_actions
+      ignore_missing: true
+  - rename:
+      field: _temp.sec.cloudflare_coverage
+      target_field: cloudflare_zero_wire.cloudflare_coverage
+      tag: rename_cloudflare_coverage
+      ignore_missing: true
+  - rename:
+      field: _temp.sec.service_status
+      target_field: cloudflare_zero_wire.service_status
+      tag: rename_service_status
+      ignore_missing: true
+  - rename:
+      field: _temp.sec.exploit_evidence
+      target_field: cloudflare_zero_wire.exploit_evidence
+      tag: rename_exploit_evidence
+      ignore_missing: true
+  - rename:
+      field: _temp.sec.cisa_kev_note
+      target_field: cloudflare_zero_wire.cisa_kev_note
+      tag: rename_cisa_kev_note
+      ignore_missing: true
+  - rename:
+      field: _temp.references
+      target_field: cloudflare_zero_wire.references
+      tag: rename_references
+      ignore_missing: true
+  - rename:
+      field: _temp.vendor_advisory_urls
+      target_field: cloudflare_zero_wire.vendor_advisory_urls
+      tag: rename_vendor_advisory_urls
+      ignore_missing: true
+  - rename:
+      field: _temp.chronology
+      target_field: cloudflare_zero_wire.chronology
+      tag: rename_chronology
+      ignore_missing: true
+  - rename:
+      field: _temp.evidence
+      target_field: cloudflare_zero_wire.evidence
+      tag: rename_evidence
+      ignore_missing: true
+  - rename:
+      field: _temp.evidence_links
+      target_field: cloudflare_zero_wire.evidence_links
+      tag: rename_evidence_links
+      ignore_missing: true
+  - foreach:
+      field: cloudflare_zero_wire.references
+      tag: foreach_references_to_event_reference
+      if: ctx.cloudflare_zero_wire?.references instanceof List
+      ignore_failure: true
+      processor:
+        append:
+          field: event.reference
+          value: '{{{_ingest._value}}}'
+          allow_duplicates: false
+          tag: append_event_reference
+
+  # Chronology dates.
+  - date:
+      field: _temp.first_published
+      target_field: cloudflare_zero_wire.first_published
+      formats:
+        - yyyy-MM-dd
+      tag: parse_first_published
+      if: ctx._temp?.first_published != null
+      ignore_failure: true
+  - date:
+      field: _temp.last_updated
+      target_field: cloudflare_zero_wire.last_updated
+      formats:
+        - yyyy-MM-dd
+      tag: parse_last_updated
+      if: ctx._temp?.last_updated != null
+      ignore_failure: true
+
+  # CISA KEV status, conservative keyword heuristic on the KEV note.
+  - set:
+      field: cloudflare_zero_wire.cisa_kev_status
+      tag: set_cisa_kev_status_unknown
+      value: unknown
+      if: ctx.cloudflare_zero_wire?.cisa_kev_note != null || ctx.vulnerability?.id != null
+  - set:
+      field: cloudflare_zero_wire.exploitation_status
+      tag: set_exploitation_status_unknown
+      value: unknown
+      if: ctx.cloudflare_zero_wire?.exploit_evidence != null || ctx.vulnerability?.id != null
+  - script:
+      tag: script_classify_kev_and_exploitation
+      lang: painless
+      if: ctx.cloudflare_zero_wire?.cisa_kev_note instanceof String || ctx.cloudflare_zero_wire?.exploit_evidence instanceof String
+      description: >-
+        Classifies the CISA KEV note and the exploit evidence sentence with phrase matching (no regular expressions, which
+        hit the Painless regex limit on short texts). A positive phrase (`kev_listed`, `exploit_observed`) is ignored when
+        a negation cue (` not `, ` no `, ` never `, `n't `, ` cannot `, ` nor `, ` neither `) appears in the same clause
+        within the 40 characters before it (the clause starts after a period, comma, semicolon, colon or ` but `).
+        Negative phrases (`kev_not_listed`, `exploit_not_established`) are matched as complete phrases. `cisa_kev_status`:
+        `listed` when only a positive phrase is present, `not_listed` when only a negative phrase is present, else
+        `unknown`. `exploitation_status`: `observed` when a non-negated observation phrase is present, else
+        `not_established` when a non-establishment phrase is present, else `unknown`.
+      params:
+        kev_listed:
+          - added to
+          - listed in
+          - listed on
+          - included in
+        kev_not_listed:
+          - not present
+          - not established
+          - not listed
+          - not included
+          - not added
+          - not been added
+          - not been listed
+          - not yet added
+          - not yet listed
+          - not yet been added
+          - not yet been listed
+          - not found
+          - not identified
+          - not confirmed
+          - no evidence
+        exploit_observed:
+          - reports exploitation
+          - reported exploitation
+          - reports of exploitation
+          - observed attack
+          - observing attack
+          - observed exploitation
+          - observing exploitation
+          - actively exploited
+          - being exploited
+          - exploited in the wild
+          - exploitation in the wild
+          - exploitation was observed
+          - exploitation has been observed
+          - attack traffic
+        exploit_not_established:
+          - not establish
+          - not confirm
+          - not been established
+          - not been confirmed
+          - not observed
+          - not been observed
+          - not reported
+          - not identified
+          - not currently being exploited
+          - not currently exploited
+          - not known to be
+          - not aware of
+          - no evidence of
+          - no reports of
+          - no reported
+          - no confirmed
+          - no known
+          - no public
+      source: |
+        boolean negated(String text, int i) {
+          int st = i - 40;
+          if (st < 0) {
+            st = 0;
+          }
+          String pre = text.substring(st, i);
+          int cut = pre.lastIndexOf('.');
+          for (String d : new String[] {',', ';', ':'}) {
+            int k = pre.lastIndexOf(d);
+            if (k > cut) {
+              cut = k;
+            }
+          }
+          if (cut >= 0) {
+            pre = pre.substring(cut + 1);
+          }
+          int b = pre.lastIndexOf(' but ');
+          if (b >= 0) {
+            pre = pre.substring(b + 5);
+          }
+          pre = ' ' + pre;
+          return pre.contains(' not ') || pre.contains(' no ') || pre.contains(' never ') || pre.contains("n't ")
+              || pre.contains(' cannot ') || pre.contains(' nor ') || pre.contains(' neither ');
+        }
+        boolean has(String text, List phrases, boolean allowNegated) {
+          for (String ph : phrases) {
+            int i = text.indexOf(ph);
+            while (i >= 0) {
+              if (allowNegated || !negated(text, i)) {
+                return true;
+              }
+              i = text.indexOf(ph, i + ph.length());
+            }
+          }
+          return false;
+        }
+        if (ctx.cloudflare_zero_wire.cisa_kev_note instanceof String) {
+          String t = ctx.cloudflare_zero_wire.cisa_kev_note.toLowerCase();
+          boolean pos = has(t, params.kev_listed, false);
+          boolean neg = has(t, params.kev_not_listed, true);
+          if (pos && !neg) {
+            ctx.cloudflare_zero_wire.cisa_kev_status = 'listed';
+          } else if (neg && !pos) {
+            ctx.cloudflare_zero_wire.cisa_kev_status = 'not_listed';
+          }
+        }
+        if (ctx.cloudflare_zero_wire.exploit_evidence instanceof String) {
+          String t = ctx.cloudflare_zero_wire.exploit_evidence.toLowerCase();
+          if (has(t, params.exploit_observed, false)) {
+            ctx.cloudflare_zero_wire.exploitation_status = 'observed';
+          } else if (has(t, params.exploit_not_established, true)) {
+            ctx.cloudflare_zero_wire.exploitation_status = 'not_established';
+          }
+        }
+
+      on_failure:
+        - append:
+            field: error.message
+            tag: append_error_message_classify_kev
+            value: >-
+              Classification failed: processor '{{{ _ingest.on_failure_processor_type }}}'
+              with tag '{{{ _ingest.on_failure_processor_tag }}}' failed with message
+              '{{{ _ingest.on_failure_message }}}'
+        - append:
+            field: tags
+            tag: append_extraction_failure_tag_classify_kev
+            value: cloudflare_zero_wire_extraction_failure
+            allow_duplicates: false
+  # CVSS score, only when the briefing covers exactly one CVE and states it explicitly.
+  - grok:
+      field: cloudflare_zero_wire.content_text
+      patterns:
+        - '^.*?\bCVSS (?:v)?%{NUMBER:vulnerability.score.version} score of %{NUMBER:vulnerability.score.base:float}\b.*$'
+      tag: grok_cvss_score
+      if: >-
+        ctx.vulnerability?.id instanceof List && ctx.vulnerability.id.size() == 1
+        && ctx.cloudflare_zero_wire?.content_text instanceof String && ctx.cloudflare_zero_wire.content_text.contains('CVSS')
+      ignore_failure: true
+      description: Extracts the explicit `CVSS <version> score of <score>` statement of single-CVE briefings.
+
+  # ECS categorization (single mapping).
+  - set:
+      field: event.kind
+      tag: set_event_kind
+      value: enrichment
+  - append:
+      field: event.category
+      tag: append_event_category_vulnerability
+      value: vulnerability
+      allow_duplicates: false
+  - append:
+      field: event.type
+      tag: append_event_type_info
+      value: info
+      allow_duplicates: false
+
+  # Cleanup.
+  - remove:
+      field: cloudflare_zero_wire.content_html
+      ignore_missing: true
+      tag: remove_content_html
+      if: >-
+        ctx.error?.message == null
+        && !(ctx.tags instanceof List && ctx.tags.contains('cloudflare_zero_wire_extraction_failure'))
+        && ctx.cloudflare_zero_wire?.content_text instanceof String && ctx.cloudflare_zero_wire.content_text != ''
+      description: >-
+        Drops the raw HTML body to keep documents small, only when the extraction succeeded: no error was recorded, no
+        extraction processor tagged `cloudflare_zero_wire_extraction_failure`, and `content_text` is populated. When the
+        HTML is empty or the extraction failed, `content_html` is kept as a fallback.
+  - remove:
+      field:
+        - json
+        - _temp
+      ignore_missing: true
+      tag: remove_temp_fields
+  - append:
+      field: tags
+      value: preserve_original_event
+      allow_duplicates: false
+      if: ctx.error?.message != null
+      tag: append_preserve_original_event
+on_failure:
+  - append:
+      field: error.message
+      value: >-
+        Processor '{{{ _ingest.on_failure_processor_type }}}'
+        {{{#_ingest.on_failure_processor_tag}}}with tag '{{{ _ingest.on_failure_processor_tag }}}'
+        {{{/_ingest.on_failure_processor_tag}}}failed with message '{{{ _ingest.on_failure_message }}}'
+  - set:
+      field: event.kind
+      tag: set_pipeline_error_to_event_kind
+      value: pipeline_error
+  - append:
+      field: tags
+      value: preserve_original_event
+      allow_duplicates: false

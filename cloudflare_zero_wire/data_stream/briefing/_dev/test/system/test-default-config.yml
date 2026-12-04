@@ -1,0 +1,11 @@
+wait_for_data_timeout: 1m
+input: cel
+service: cloudflare-zero-wire-mock
+vars:
+  url: http://{{Hostname}}:{{Port}}/security/briefings/rss
+data_stream:
+  vars:
+    interval: 2s
+    preserve_original_event: true
+assert:
+  hit_count: 5
