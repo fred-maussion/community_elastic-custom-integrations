@@ -157,10 +157,26 @@ jobs:
           STACK_UP_LOG="stack-up.log"
 
           # Run stack up, redirecting all output to the log file
-          # Use 'set +e' to handle the exit code manually
+          # Use 'set +e' to handle the exit code manually.
+          # Creating the serverless project is occasionally flaky (for example Fleet
+          # answering 404 "Agent policy elastic-agent-managed-ep not found" right after
+          # the project is initialized), so retry with a clean project each time.
+          # Only the last attempt's log is kept and printed (after masking the credentials).
           set +e
-          elastic-package stack up -d --provider serverless -v &> $STACK_UP_LOG
-          STACK_UP_STATUS=$?
+          STACK_UP_STATUS=1
+          for ATTEMPT in 1 2 3; do
+              echo "Stack up: attempt $ATTEMPT of 3"
+              elastic-package stack up -d --provider serverless -v &> $STACK_UP_LOG
+              STACK_UP_STATUS=$?
+              if [ $STACK_UP_STATUS -eq 0 ]; then
+                  break
+              fi
+              echo "Stack up attempt $ATTEMPT failed: $(grep -m1 '^Error:' $STACK_UP_LOG | cut -c1-300)"
+              elastic-package stack down > /dev/null 2>&1 || true
+              if [ $ATTEMPT -lt 3 ]; then
+                  sleep 15
+              fi
+          done
           set -e
 
           USERNAME=$(grep 'Username: ' $STACK_UP_LOG | awk '{print $2}')
