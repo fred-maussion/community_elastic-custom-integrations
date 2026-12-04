@@ -7,6 +7,11 @@
         "type": "filebeat",
         "version": "9.4.4"
     },
+    "cloud": {
+        "project": {
+            "id": "test-project-id"
+        }
+    },
     "data_stream": {
         "dataset": "ovh_dbaas.backup",
         "namespace": "53800",
@@ -28,7 +33,7 @@
         "ingested": "2026-08-31T18:00:34Z",
         "kind": "state",
         "module": "ovh_dbaas",
-        "original": "{\"clusterId\":\"660e8400-e29b-41d4-a716-446655440001\",\"createdAt\":\"2024-01-21T01:05:00.000Z\",\"description\":\"Automatic backup\",\"engine\":\"postgresql\",\"id\":\"770e8400-e29b-41d4-a716-446655440002\",\"regions\":[{\"name\":\"GRA\"}],\"size\":{\"unit\":\"MB\",\"value\":980},\"status\":\"READY\",\"type\":\"automatic\"}",
+        "original": "{\"clusterId\":\"660e8400-e29b-41d4-a716-446655440001\",\"createdAt\":\"2024-01-21T01:05:00.000Z\",\"description\":\"Automatic backup\",\"engine\":\"postgresql\",\"id\":\"770e8400-e29b-41d4-a716-446655440002\",\"regions\":[{\"name\":\"GRA\"}],\"serviceName\":\"test-project-id\",\"size\":{\"unit\":\"MB\",\"value\":980},\"status\":\"READY\",\"type\":\"automatic\"}",
         "type": [
             "info"
         ]

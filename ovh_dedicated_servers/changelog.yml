@@ -1,4 +1,27 @@
 # newer versions go on top
+- version: "1.1.0"
+  changes:
+    - description: Raise the minimum Kibana version to 9.5.0 (`^9.5.0`), the bundled dashboards need it.
+      type: enhancement
+      link: https://github.com/fred-maussion/community_elastic-custom-integrations/pull/131
+    - description: Replace the package logo with the current OVHcloud brand icon (SVG).
+      type: enhancement
+      link: https://github.com/fred-maussion/community_elastic-custom-integrations/pull/131
+    - description: When the authentication method is `oauth2` but the OAuth2 variables are missing while an application key is set, the configuration error now tells the user to switch the authentication method to `legacy`.
+      type: enhancement
+      link: https://github.com/fred-maussion/community_elastic-custom-integrations/pull/131
+    - description: Make the two authentication methods explicit in the policy form, the variables are titled "OAuth2 – ..." and "Legacy – ..." and their descriptions say which method they belong to.
+      type: enhancement
+      link: https://github.com/fred-maussion/community_elastic-custom-integrations/pull/131
+    - description: >-
+        Add an OAuth2 authentication method (IAM service account, client credentials) to all data streams, selectable with the new `auth_method` variable. The default is `legacy` (application key, application secret and consumer key with signed requests) so existing policies keep working unchanged after the upgrade; select `oauth2` to use a service account. The legacy variables are no longer mandatory in the policy form because they are only needed in legacy mode.
+      type: enhancement
+      link: https://github.com/fred-maussion/community_elastic-custom-integrations/pull/131
+- version: "1.0.1"
+  changes:
+    - description: Add the `cloud` category, so that the integration is listed under Cloud in the catalogue.
+      type: enhancement
+      link: https://github.com/fred-maussion/community_elastic-custom-integrations/pull/128
 - version: "1.0.0"
   changes:
     - description: >-

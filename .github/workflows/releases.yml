@@ -20,7 +20,7 @@ jobs:
 
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v3
+        uses: actions/checkout@v7
 
       - name: Detect Changed Packages
         id: set
@@ -73,7 +73,7 @@ jobs:
         app: ${{ fromJson(needs.detect.outputs.list) }}
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v3
+        uses: actions/checkout@v7
 
       - name: Extract Version
         id: get_metadata
@@ -98,7 +98,7 @@ jobs:
             elastic-package build;
           "     
       - name: Upload Artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: build-artifact-${{ matrix.app }}
           path: build/packages/${{ matrix.app }}-*.zip
@@ -113,10 +113,10 @@ jobs:
         app: ${{ fromJson(needs.detect.outputs.list) }}
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v3
+        uses: actions/checkout@v7
 
       - name: Download Build Artifact
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: build-artifact-${{ matrix.app }}
           path: build/packages
@@ -207,7 +207,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Download Build Artifact
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           path: build/packages
 
@@ -217,7 +217,7 @@ jobs:
           find ./build/packages -type f -name '*.zip' -exec mv {} ./deploy/ \;
 
       - name: Deploy to EPR
-        uses: easingthemes/ssh-deploy@v5.1.0
+        uses: easingthemes/ssh-deploy@v6.0.3
         with:
           REMOTE_HOST: ${{ secrets.REMOTE_HOST }}
           REMOTE_USER: ${{ secrets.REMOTE_USER }}

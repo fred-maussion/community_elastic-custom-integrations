@@ -1,0 +1,18 @@
+# Legacy authentication, service_name empty: project discovery and collection of both projects, every request signed.
+# Expected documents: project 1 gives 2, project 2 gives 1 = 3. The mock serves the discovered data only once (the 2s rounds that follow add no document).
+wait_for_data_timeout: 1m
+input: cel
+service: ovh-dbaas-backup-legacy-mock
+vars:
+  api_url: http://{{Hostname}}:{{Port}}/v1
+  auth_method: legacy
+  application_key: test-app-key
+  application_secret: xxxx
+  consumer_key: test-consumer-key
+  engines: postgresql
+data_stream:
+  vars:
+    interval: 2s
+    preserve_original_event: true
+assert:
+  hit_count: 3

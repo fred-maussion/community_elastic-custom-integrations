@@ -8,6 +8,9 @@
         "version": "9.4.4"
     },
     "cloud": {
+        "project": {
+            "id": "example-project-123"
+        },
         "region": "gra"
     },
     "data_stream": {

@@ -1,0 +1,98 @@
+format_version: "3.4.2"
+name: ovh_okms
+title: "OVHcloud KMS and Secret Manager"
+version: 1.0.1
+source:
+  license: "Apache-2.0"
+description: "Monitor OVHcloud KMS (OKMS) services, service keys, Secret Manager secrets and access credentials via the OVHcloud REST API."
+type: integration
+categories:
+  - security
+  - iam
+  - cloud
+conditions:
+  kibana:
+    version: "^9.5.0"
+  elastic:
+    subscription: "basic"
+icons:
+  - src: /img/ovh-logo.svg
+    title: OVHcloud logo
+    size: 32x32
+    type: image/svg+xml
+policy_templates:
+  - name: ovh_okms
+    title: OVHcloud KMS and Secret Manager
+    description: Collect KMS service, key, secret and credential metadata from OVHcloud
+    inputs:
+      - type: cel
+        title: Collect OVHcloud KMS data via API
+        description: Collecting OKMS metadata (never secret values) using the OVHcloud v2 REST API (OAuth2 service account or legacy application key)
+        vars:
+          - name: url
+            type: url
+            title: OVHcloud API URL
+            description: >-
+              OVHcloud API host (no version suffix; the integration calls /v2/okms/... paths). EU: https://eu.api.ovh.com CA: https://ca.api.ovh.com US: https://api.us.ovhcloud.com
+            default: https://eu.api.ovh.com
+            show_user: true
+            required: true
+          - name: auth_method
+            type: select
+            title: Authentication method
+            description: >-
+              `oauth2` (recommended) authenticates with an IAM service account and uses OAuth2 Client ID, OAuth2 Client Secret and OAuth2 Token URL. `legacy` signs every request with an OVHcloud application key and uses Application Key, Application Secret and Consumer Key.
+            options:
+              - value: oauth2
+                text: OAuth2 – IAM service account (recommended)
+              - value: legacy
+                text: Legacy – application key (signed requests)
+            default: oauth2
+            show_user: true
+            required: true
+          - name: client_id
+            type: text
+            title: OAuth2 – Client ID
+            description: OAuth2 mode only. OVHcloud service account client ID (from IAM → Service Accounts). Used only when the authentication method is `oauth2`.
+            show_user: true
+            required: false
+          - name: client_secret
+            type: password
+            title: OAuth2 – Client Secret
+            description: OAuth2 mode only. OVHcloud service account client secret. Used only when the authentication method is `oauth2`.
+            show_user: true
+            required: false
+            secret: true
+          - name: token_url
+            type: url
+            title: OAuth2 – Token URL
+            description: >-
+              OAuth2 mode only. Regional OAuth2 token endpoint. Used only when the authentication method is `oauth2`. EU: https://www.ovh.com/auth/oauth2/token CA: https://ca.ovh.com/auth/oauth2/token US: https://us.ovhcloud.com/auth/oauth2/token
+            default: https://www.ovh.com/auth/oauth2/token
+            show_user: true
+            required: false
+          - name: application_key
+            type: text
+            title: Legacy – Application Key
+            description: >-
+              Legacy mode only. OVHcloud application key (AK). Used only when the authentication method is `legacy`. Create the application at https://eu.api.ovh.com/createApp/ (use the regional equivalent for CA/US).
+            show_user: true
+            required: false
+          - name: application_secret
+            type: password
+            title: Legacy – Application Secret
+            description: Legacy mode only. OVHcloud application secret (AS). Used only when the authentication method is `legacy`.
+            show_user: true
+            required: false
+            secret: true
+          - name: consumer_key
+            type: password
+            title: Legacy – Consumer Key
+            description: >-
+              Legacy mode only. OVHcloud consumer key (CK). Used only when the authentication method is `legacy`. Create it for a dedicated technical user with the minimum rules (`GET /v2/okms/resource` and `GET /v2/okms/resource/*`) and a short validity; the key stops working when it expires and must then be replaced.
+            show_user: true
+            required: false
+            secret: true
+owner:
+  github: fred-maussion/community_elastic-custom-integrations
+  type: community

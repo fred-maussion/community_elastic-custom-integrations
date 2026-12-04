@@ -1,0 +1,179 @@
+interval: {{interval}}
+max_executions: {{max_executions}}
+resource.tracer:
+  enabled: {{enable_request_tracer}}
+  filename: "../../logs/cel/http-request-trace-*.ndjson"
+  maxbackups: 5
+{{#if proxy_url}}
+resource.proxy_url: {{proxy_url}}
+{{/if}}
+{{#if ssl}}
+resource.ssl: {{ssl}}
+{{/if}}
+{{#if http_client_timeout}}
+resource.timeout: {{http_client_timeout}}
+{{/if}}
+{{#contains "oauth2" auth_method}}
+{{#if client_id}}
+{{#if client_secret}}
+{{#if token_url}}
+auth.oauth2:
+  client.id: {{client_id}}
+  client.secret: {{client_secret}}
+  token_url: {{token_url}}
+  scopes:
+    - all
+{{/if}}
+{{/if}}
+{{/if}}
+{{/contains}}
+resource.url: {{url}}
+state:
+  page_size: {{page_size}}
+{{#contains "legacy" auth_method}}
+  auth_method: legacy
+{{#if application_key}}
+  application_key: {{application_key}}
+{{/if}}
+{{#if application_secret}}
+  application_secret: {{application_secret}}
+{{/if}}
+{{#if consumer_key}}
+  consumer_key: {{consumer_key}}
+{{/if}}
+{{/contains}}
+{{#contains "oauth2" auth_method}}
+{{#if client_id}}
+{{#if client_secret}}
+{{#if token_url}}
+  oauth2_configured: true
+{{/if}}
+{{/if}}
+{{/if}}
+{{#if application_key}}
+  legacy_key_set: true
+{{/if}}
+{{/contains}}
+redact:
+{{#contains "legacy" auth_method}}
+  fields:
+    - application_secret
+    - consumer_key
+{{/contains}}
+{{#contains "oauth2" auth_method}}
+  fields: ~
+{{/contains}}
+program: |-
+  {
+    "legacy": state.?auth_method.orValue("oauth2") == "legacy",
+    "base": string(state.url).trim_right("/"),
+    "config_error": (state.?auth_method.orValue("oauth2") == "legacy") ?
+      (
+        (
+          state.?application_key.orValue("") == "" || state.?application_secret.orValue("") == "" ||
+          state.?consumer_key.orValue("") == ""
+        ) ?
+          "auth_method is legacy but application_key, application_secret and consumer_key are not all set"
+        :
+          ""
+      )
+    : state.?oauth2_configured.orValue(false) ? "" : ("auth_method is oauth2 but client_id, client_secret and token_url are not all set" + (state.?legacy_key_set.orValue(false) ? ". An application key is set: to use the legacy method, change Authentication method to Legacy in the integration settings." : "")),
+  }.with(
+    (state.?auth_method.orValue("oauth2") == "legacy") ?
+      request("GET", string(state.url).parse_url().as(u, u.Scheme + "://" + u.Host) + "/1.0/auth/time").do_request().as(tr,
+        (tr.StatusCode == 200) ?
+          {"ts": string(int(tr.Body.decode_json())), "time_error": {}}
+        :
+          {
+            "ts": "",
+            "time_error": {
+              "code": string(tr.StatusCode),
+              "id": string(tr.Status),
+              "message": "GET /1.0/auth/time: " + ((size(tr.Body) != 0) ? string(tr.Body) : string(tr.Status)),
+            },
+          }
+      )
+    :
+      {"ts": "", "time_error": {}}
+  ).as(ctx,
+    // Snapshot of the OKMS services. Cursor pagination: the page size and the cursor go in
+    // request headers and the next cursor comes back in a response header. The page cursor lives
+    // in state (not in the persisted cursor): every poll restarts from the first page.
+    state.with(
+      (ctx.config_error != "") ?
+        {
+          "events": {
+            "error": {
+              "code": "configuration",
+              "id": "invalid_authentication_configuration",
+              "message": ctx.config_error,
+            },
+          },
+          "page_cursor": "",
+          "want_more": false,
+        }
+      : (size(ctx.time_error) != 0) ?
+        {"events": {"error": ctx.time_error}, "page_cursor": "", "want_more": false}
+      :
+        request("GET", ctx.base + "/v2/okms/resource").with(
+          {
+            "Header": {
+              "Accept": ["application/json"],
+              "X-Pagination-Size": [string(state.page_size)],
+            }.with(
+              ctx.legacy ?
+                {
+                  "X-Ovh-Application": [string(state.application_key)],
+                  "X-Ovh-Consumer": [string(state.consumer_key)],
+                  "X-Ovh-Timestamp": [ctx.ts],
+                  "X-Ovh-Signature": [
+                    "$1$" + bytes([string(state.application_secret), string(state.consumer_key), "GET", ctx.base + "/v2/okms/resource", "", ctx.ts].join("+")).sha1().hex(),
+                  ],
+                }
+              :
+                {}
+            ).with(
+              (state.?page_cursor.orValue("") != "") ?
+                {"X-Pagination-Cursor": [string(state.page_cursor)]}
+              :
+                {}
+            ),
+          }
+        ).do_request().as(resp,
+          (resp.StatusCode == 200) ?
+            resp.Header[?"X-Pagination-Cursor-Next"][?0].orValue("").as(next,
+              {
+                "events": resp.Body.decode_json().map(svc, {"message": svc.encode_json()}),
+                "page_cursor": next,
+                "want_more": next != "",
+              }
+            )
+          :
+            {
+              "events": {
+                "error": {
+                  "code": string(resp.StatusCode),
+                  "id": string(resp.Status),
+                  "message": "GET /v2/okms/resource: " + ((size(resp.Body) != 0) ? string(resp.Body) : string(resp.Status)),
+                },
+              },
+              "page_cursor": "",
+              "want_more": false,
+            }
+        )
+    )
+  )
+tags:
+{{#if preserve_original_event}}
+  - preserve_original_event
+{{/if}}
+{{#each tags as |tag|}}
+  - {{tag}}
+{{/each}}
+{{#contains "forwarded" tags}}
+publisher_pipeline.disable_host: true
+{{/contains}}
+{{#if processors}}
+processors:
+{{processors}}
+{{/if}}

@@ -1,0 +1,65 @@
+{
+    "@timestamp": "2026-11-20T10:09:51.674Z",
+    "agent": {
+        "ephemeral_id": "8a6df745-0710-47d2-8423-50cab49b109c",
+        "id": "d734430c-c815-4a09-9db2-a3b7e5946a1b",
+        "name": "elastic-agent-92820",
+        "type": "filebeat",
+        "version": "9.5.3"
+    },
+    "cloud": {
+        "instance": {
+            "id": "11111111-2222-4333-8444-000000000001"
+        },
+        "provider": "ovh"
+    },
+    "data_stream": {
+        "dataset": "ovh_okms.secret_version",
+        "namespace": "18001",
+        "type": "logs"
+    },
+    "ecs": {
+        "version": "9.3.0"
+    },
+    "elastic_agent": {
+        "id": "d734430c-c815-4a09-9db2-a3b7e5946a1b",
+        "snapshot": false,
+        "version": "9.5.3"
+    },
+    "event": {
+        "category": [
+            "configuration",
+            "iam"
+        ],
+        "dataset": "ovh_okms.secret_version",
+        "ingested": "2026-11-20T10:10:04Z",
+        "kind": "state",
+        "module": "ovh_okms",
+        "original": "{\"createdAt\":\"2026-10-01T12:00:00Z\",\"deactivatedAt\":\"2026-11-10T08:15:30Z\",\"id\":1,\"okms_id\":\"11111111-2222-4333-8444-000000000001\",\"secret_path\":\"app/api_credentials\",\"state\":\"DEACTIVATED\"}",
+        "type": [
+            "info"
+        ]
+    },
+    "input": {
+        "type": "cel"
+    },
+    "ovh_okms": {
+        "secret": {
+            "path": "app/api_credentials"
+        },
+        "secret_version": {
+            "created_at": "2026-10-01T12:00:00.000Z",
+            "deactivated_at": "2026-11-10T08:15:30.000Z",
+            "id": 1,
+            "state": "DEACTIVATED"
+        },
+        "service": {
+            "id": "11111111-2222-4333-8444-000000000001"
+        }
+    },
+    "tags": [
+        "preserve_original_event",
+        "forwarded",
+        "ovh_okms-secret_version"
+    ]
+}

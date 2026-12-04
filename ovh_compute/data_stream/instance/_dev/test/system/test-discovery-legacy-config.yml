@@ -1,0 +1,17 @@
+# Legacy authentication, service_name empty: discovery and both projects, every request signed. 5 + 2 = 7 documents.
+wait_for_data_timeout: 1m
+input: cel
+service: ovh_compute_instance_legacy
+vars:
+  url: http://{{Hostname}}:{{Port}}
+  auth_method: legacy
+  application_key: test-app-key
+  application_secret: xxxx
+  consumer_key: test-consumer-key
+data_stream:
+  vars:
+    interval: 2s
+    http_client_timeout: 30s
+    preserve_original_event: true
+assert:
+  hit_count: 7

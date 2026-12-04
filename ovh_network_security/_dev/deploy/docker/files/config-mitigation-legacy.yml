@@ -1,0 +1,123 @@
+# Mock for the legacy (application key / secret / consumer key) authentication mode.
+# The stream mock only does exact request_headers matching (no regex), and the signature depends on the
+# full request URL (host:port is dynamic in system tests), so X-Ovh-Signature presence cannot be asserted
+# here; the exact application key, consumer key and the server time used as X-Ovh-Timestamp are asserted.
+# Any request that is not signed as expected falls through to the 401 catch-all at the end.
+rules:
+  # OVHcloud server time endpoint (only exists under /1.0). Plain integer, as the real API.
+  - path: /1.0/auth/time
+    methods: [GET]
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - application/json
+        body: '1730000000'
+  # Only the first request to /ip serves the IP block list ({{ .req_num }} counts this rule's requests); later polling rounds get an
+  # empty list (no further requests, no event), so the system test sees a fixed number of documents however many rounds run.
+  # IP block list — returns two synthetic CIDR blocks
+  - path: /ip
+    methods: [GET]
+    request_headers:
+      X-Ovh-Application:
+        - "test-app-key"
+      X-Ovh-Consumer:
+        - "test-consumer-key"
+      X-Ovh-Timestamp:
+        - "1730000000"
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - application/json
+        body: '{{ if eq .req_num 1 }}["203.0.113.0/28","198.51.100.64/27"]{{ else }}[]{{ end }}'
+  # Mitigation IP list for first block — two IPs under mitigation
+  # Path uses decoded CIDR: the CEL program encodes / as %2F, but Go's net/http decodes to /
+  - path: /ip/203.0.113.0/28/mitigation
+    methods: [GET]
+    request_headers:
+      X-Ovh-Application:
+        - "test-app-key"
+      X-Ovh-Consumer:
+        - "test-consumer-key"
+      X-Ovh-Timestamp:
+        - "1730000000"
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - application/json
+        body: '["203.0.113.10","203.0.113.11"]'
+  # Mitigation IP list for second block — one IP under mitigation
+  - path: /ip/198.51.100.64/27/mitigation
+    methods: [GET]
+    request_headers:
+      X-Ovh-Application:
+        - "test-app-key"
+      X-Ovh-Consumer:
+        - "test-consumer-key"
+      X-Ovh-Timestamp:
+        - "1730000000"
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - application/json
+        body: '["198.51.100.70"]'
+  # Detail for 203.0.113.10 in 203.0.113.0/28
+  - path: /ip/203.0.113.0/28/mitigation/203.0.113.10
+    methods: [GET]
+    request_headers:
+      X-Ovh-Application:
+        - "test-app-key"
+      X-Ovh-Consumer:
+        - "test-consumer-key"
+      X-Ovh-Timestamp:
+        - "1730000000"
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - application/json
+        body: '{"ipOnMitigation":"203.0.113.10","state":"ok","auto":true,"permanent":false}'
+  # Detail for 203.0.113.11 in 203.0.113.0/28
+  - path: /ip/203.0.113.0/28/mitigation/203.0.113.11
+    methods: [GET]
+    request_headers:
+      X-Ovh-Application:
+        - "test-app-key"
+      X-Ovh-Consumer:
+        - "test-consumer-key"
+      X-Ovh-Timestamp:
+        - "1730000000"
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - application/json
+        body: '{"ipOnMitigation":"203.0.113.11","state":"creationPending","auto":false,"permanent":false}'
+  # Detail for 198.51.100.70 in 198.51.100.64/27
+  - path: /ip/198.51.100.64/27/mitigation/198.51.100.70
+    methods: [GET]
+    request_headers:
+      X-Ovh-Application:
+        - "test-app-key"
+      X-Ovh-Consumer:
+        - "test-consumer-key"
+      X-Ovh-Timestamp:
+        - "1730000000"
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - application/json
+        body: '{"ipOnMitigation":"198.51.100.70","state":"removalPending","auto":true,"permanent":false}'
+  # Any other request (unsigned, wrong key, wrong timestamp): 401, as the real API
+  - path: /{rest:.*}
+    methods: [GET, POST]
+    responses:
+      - status_code: 401
+        headers:
+          Content-Type:
+            - application/json
+        body: '{"class":"Client::Unauthorized","message":"This call has not been signed"}'

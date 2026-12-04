@@ -1,6 +1,20 @@
 {{ define "main" }}
 <div class="container">
-    <h1 style="display: none;">Elastic Integrations</h1>
+    <section class="hero">
+        <div class="hero-text">
+            <h1>Community integrations for the Elastic Stack</h1>
+            <p>A catalogue of Elastic integrations, with the ones built by the community and partners next to Elastic's own.
+               Find an integration, see what it collects and which dashboards it brings, then install it in Kibana.</p>
+            <div class="hero-actions">
+                <a class="hero-btn hero-btn-primary" href="/browse/">Browse all integrations</a>
+                <a class="hero-btn" href="/browse/?owner=community">Community integrations</a>
+            </div>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+            <div class="hero-plane hero-plane-back"></div>
+            <div class="hero-plane hero-plane-front"><div id="hero-tiles" class="hero-tiles"></div></div>
+        </div>
+    </section>
     <hr class="section-divider">
     <div class="carousel-header">
         <h2><img src="/images/elastic-all-logo.svg" alt="Elastic Integrations Logo" class="category-icon"> Dashboards & Content</h2>

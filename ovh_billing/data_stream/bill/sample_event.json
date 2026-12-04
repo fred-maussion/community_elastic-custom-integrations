@@ -55,5 +55,8 @@
         "preserve_original_event",
         "forwarded",
         "ovh_billing-bill"
-    ]
+    ],
+    "user": {
+        "name": "example-acct-ovh"
+    }
 }

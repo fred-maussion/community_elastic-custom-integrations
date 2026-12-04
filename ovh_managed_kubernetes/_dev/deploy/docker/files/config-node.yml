@@ -8,6 +8,8 @@ rules:
           Content-Type:
             - application/json
         body: '{"access_token":"test-token","token_type":"Bearer","expires_in":3600}'
+  # Only the first request serves the cluster list ({{ .req_num }} counts this rule's requests); later polling rounds get an
+  # empty list (no further requests, no event), so the system test sees a fixed number of documents however many rounds run.
   # Cluster list — returns two synthetic cluster IDs
   - path: /cloud/project/test-project-id/kube
     methods: [GET]
@@ -16,7 +18,7 @@ rules:
         headers:
           Content-Type:
             - application/json
-        body: '["a1b2c3d4-e5f6-7890-abcd-ef1234567890","b2c3d4e5-f6a7-8901-bcde-f12345678901"]'
+        body: '{{ if eq .req_num 1 }}["a1b2c3d4-e5f6-7890-abcd-ef1234567890","b2c3d4e5-f6a7-8901-bcde-f12345678901"]{{ else }}[]{{ end }}'
   # Node list for cluster 1 — 2 synthetic nodes
   - path: /cloud/project/test-project-id/kube/a1b2c3d4-e5f6-7890-abcd-ef1234567890/node
     methods: [GET]
@@ -37,3 +39,32 @@ rules:
             - application/json
         body: >-
           [{"id":"a3b4c5d6-e7f8-9012-ab34-c5d6e7f8a9b0","projectId":"test-project-id","instanceId":"c3c3c3c3-d4d4-e5e5-f6f6-a7a7a7a7a7a7","nodePoolId":"e5f6a7b8-c9d0-1234-efab-234567890bcd","name":"test-workers-2-node-a3b4c5","flavor":"b3-16","status":"READY","isUpToDate":true,"version":"1.32.13-1615","createdAt":"2026-06-15T09:30:00Z","updatedAt":"2026-06-15T09:35:00Z","deployedAt":"2026-06-15T09:35:00Z"}]
+  # ── Discovery rules (service_name empty or a list) ─────────────────────────────────────────────
+  # Project discovery (API v1 path, host only, used when service_name is empty): two projects.
+  - path: /1.0/cloud/project
+    methods: [GET]
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - application/json
+        body: '["test-project-id","test-project-id-2"]'
+  # Second project: one cluster. Only the first request serves it ({{ .req_num }} counts this rule's requests), so the number of documents is fixed however many 2s rounds run.
+  - path: /cloud/project/test-project-id-2/kube
+    methods: [GET]
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - application/json
+        body: '{{ if eq .req_num 1 }}["c3d4e5f6-a7b8-9012-cdef-123456789012"]{{ else }}[]{{ end }}'
+  # Node list for cluster 3 (second project) — 2 synthetic nodes
+  - path: /cloud/project/test-project-id-2/kube/c3d4e5f6-a7b8-9012-cdef-123456789012/node
+    methods: [GET]
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - application/json
+        body: >-
+          [{"id":"c5d6e7f8-a9b0-1234-cd56-e7f8a9b0c1d2","projectId":"test-project-id-2","instanceId":"d4d4d4d4-e5e5-f6f6-a7a7-b8b8b8b8b8b8","nodePoolId":"f6a7b8c9-d0e1-2345-fabc-345678901cde","name":"test-workers-3-node-c5d6e7","flavor":"b3-8","status":"READY","isUpToDate":true,"version":"1.32.13-1615","createdAt":"2026-07-12T10:10:00Z","updatedAt":"2026-07-12T10:12:30Z","deployedAt":"2026-07-12T10:12:30Z"},{"id":"d6e7f8a9-b0c1-2345-de67-f8a9b0c1d2e3","projectId":"test-project-id-2","instanceId":"e5e5e5e5-f6f6-a7a7-b8b8-c9c9c9c9c9c9","nodePoolId":"f6a7b8c9-d0e1-2345-fabc-345678901cde","name":"test-workers-3-node-d6e7f8","flavor":"b3-8","status":"READY","isUpToDate":true,"version":"1.32.13-1615","createdAt":"2026-07-12T10:11:00Z","updatedAt":"2026-07-12T10:13:30Z","deployedAt":"2026-07-12T10:13:30Z"}]

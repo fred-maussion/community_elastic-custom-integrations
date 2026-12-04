@@ -8,6 +8,8 @@ rules:
           Content-Type:
             - application/json
         body: '{"access_token":"test-token","token_type":"Bearer","expires_in":3600}'
+  # Only the first request to /ip serves the IP block list ({{ .req_num }} counts this rule's requests); later polling rounds get an
+  # empty list (no further requests, no event), so the system test sees a fixed number of documents however many rounds run.
   # IP block list — returns two synthetic CIDR blocks
   - path: /ip
     methods: [GET]
@@ -16,7 +18,7 @@ rules:
         headers:
           Content-Type:
             - application/json
-        body: '["203.0.113.0/28","198.51.100.64/27"]'
+        body: '{{ if eq .req_num 1 }}["203.0.113.0/28","198.51.100.64/27"]{{ else }}[]{{ end }}'
   # Mitigation IP list for first block — two IPs under mitigation
   # Path uses decoded CIDR: the CEL program encodes / as %2F, but Go's net/http decodes to /
   - path: /ip/203.0.113.0/28/mitigation

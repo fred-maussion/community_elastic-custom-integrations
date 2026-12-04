@@ -1,3 +1,5 @@
+- name: cloud.project.id
+  external: ecs
 - name: cloud.provider
   external: ecs
 - name: cloud.service.name
@@ -15,6 +17,8 @@
 - name: event.type
   external: ecs
 - name: http.response.status_code
+  external: ecs
+- name: orchestrator.cluster.id
   external: ecs
 - name: orchestrator.type
   external: ecs

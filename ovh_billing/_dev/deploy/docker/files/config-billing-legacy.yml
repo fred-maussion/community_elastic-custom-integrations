@@ -1,0 +1,156 @@
+# Mock for the legacy (application key / secret / consumer key) authentication mode.
+# The stream mock only does exact request_headers matching (no regex), and the signature depends on the
+# full request URL (host:port is dynamic in system tests), so X-Ovh-Signature presence cannot be asserted
+# here; the exact application key, consumer key and the server time used as X-Ovh-Timestamp are asserted.
+# Any request that is not signed as expected falls through to the 401 catch-all at the end.
+rules:
+  # OVHcloud server time endpoint (only exists under /1.0). Plain integer, as the real API.
+  - path: /1.0/auth/time
+    methods: [GET]
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - "application/json"
+        body: '1730000000'
+  # GET /me — account profile
+  # Only the first request of the test serves the profile ({{ .req_num }} counts this rule's requests); later rounds get an
+  # empty body (no event), so the system test sees a fixed number of documents however many rounds run.
+  - path: /me
+    methods: [GET]
+    request_headers:
+      X-Ovh-Application:
+        - "test-app-key"
+      X-Ovh-Consumer:
+        - "test-consumer-key"
+      X-Ovh-Timestamp:
+        - "1730000000"
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - application/json
+        body: |-
+          {{ if eq .req_num 1 }}{"nichandle":"example-acct-ovh","firstname":"Example","name":"Account","email":"example-account@example.com","phone":"+33100000000","country":"FR","currency":{"code":"EUR","symbol":"€"},"language":"fr_FR","legalform":"individual","state":"complete","ovhSubsidiary":"FR","phoneCountry":"FR"}{{ end }}
+  # GET /me/bill — list of bill IDs (2 bills to keep test fast)
+  # Only the first request serves the bills ({{ .req_num }} counts this rule's requests); later rounds get an empty list.
+  - path: /me/bill
+    methods: [GET]
+    request_headers:
+      X-Ovh-Application:
+        - "test-app-key"
+      X-Ovh-Consumer:
+        - "test-consumer-key"
+      X-Ovh-Timestamp:
+        - "1730000000"
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - application/json
+        body: '{{ if eq .req_num 1 }}["LF20000001","LF20000002"]{{ else }}[]{{ end }}'
+  # GET /me/bill/LF20000001/details — line item IDs
+  - path: /me/bill/LF20000001/details
+    methods: [GET]
+    request_headers:
+      X-Ovh-Application:
+        - "test-app-key"
+      X-Ovh-Consumer:
+        - "test-consumer-key"
+      X-Ovh-Timestamp:
+        - "1730000000"
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - application/json
+        body: '["FR10000001","FR10000002"]'
+  # GET /me/bill/LF20000002/details
+  - path: /me/bill/LF20000002/details
+    methods: [GET]
+    request_headers:
+      X-Ovh-Application:
+        - "test-app-key"
+      X-Ovh-Consumer:
+        - "test-consumer-key"
+      X-Ovh-Timestamp:
+        - "1730000000"
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - application/json
+        body: '["FR20000001","FR20000002"]'
+  # GET /me/bill/LF20000001/details/FR10000001
+  - path: /me/bill/LF20000001/details/FR10000001
+    methods: [GET]
+    request_headers:
+      X-Ovh-Application:
+        - "test-app-key"
+      X-Ovh-Consumer:
+        - "test-consumer-key"
+      X-Ovh-Timestamp:
+        - "1730000000"
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - application/json
+        body: '{"billDetailId":"FR10000001","description":"Public Cloud Gateway Small","domain":"abcdef1234567890abcdef1234567890","quantity":"720","periodStart":"2026-05-01","periodEnd":"2026-06-01","totalPrice":{"value":2.02,"currencyCode":"EUR","text":"2.02 €"},"unitPrice":{"value":0.0028,"currencyCode":"EUR","text":"0.0028 €"}}'
+  # GET /me/bill/LF20000001/details/FR10000002
+  - path: /me/bill/LF20000001/details/FR10000002
+    methods: [GET]
+    request_headers:
+      X-Ovh-Application:
+        - "test-app-key"
+      X-Ovh-Consumer:
+        - "test-consumer-key"
+      X-Ovh-Timestamp:
+        - "1730000000"
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - application/json
+        body: '{"billDetailId":"FR10000002","description":"Public Cloud Floating IP","domain":"abcdef1234567890abcdef1234567890","quantity":"3067","periodStart":"2026-05-01","periodEnd":"2026-06-01","totalPrice":{"value":8.28,"currencyCode":"EUR","text":"8.28 €"},"unitPrice":{"value":0.0027,"currencyCode":"EUR","text":"0.0027 €"}}'
+  # GET /me/bill/LF20000002/details/FR20000001
+  - path: /me/bill/LF20000002/details/FR20000001
+    methods: [GET]
+    request_headers:
+      X-Ovh-Application:
+        - "test-app-key"
+      X-Ovh-Consumer:
+        - "test-consumer-key"
+      X-Ovh-Timestamp:
+        - "1730000000"
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - application/json
+        body: '{"billDetailId":"FR20000001","description":"Managed Kubernetes - Control plane","domain":"1234567890abcdef1234567890abcdef","quantity":"744","periodStart":"2026-06-01","periodEnd":"2026-07-01","totalPrice":{"value":0.0,"currencyCode":"EUR","text":"0.00 €"},"unitPrice":{"value":0.0,"currencyCode":"EUR","text":"0.00 €"}}'
+  # GET /me/bill/LF20000002/details/FR20000002
+  - path: /me/bill/LF20000002/details/FR20000002
+    methods: [GET]
+    request_headers:
+      X-Ovh-Application:
+        - "test-app-key"
+      X-Ovh-Consumer:
+        - "test-consumer-key"
+      X-Ovh-Timestamp:
+        - "1730000000"
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - application/json
+        body: '{"billDetailId":"FR20000002","description":"Public Cloud Object Storage - waw","domain":"1234567890abcdef1234567890abcdef","quantity":"512","periodStart":"2026-06-01","periodEnd":"2026-07-01","totalPrice":{"value":1.54,"currencyCode":"EUR","text":"1.54 €"},"unitPrice":{"value":0.003,"currencyCode":"EUR","text":"0.003 €"}}'
+  # Any other request (unsigned, wrong key, wrong timestamp): 401, as the real API
+  - path: /{any:.*}
+    methods: [GET]
+    responses:
+      - status_code: 401
+        headers:
+          Content-Type:
+            - "application/json"
+        body: '{"class":"Client::Unauthorized","message":"This call has not been signed"}'

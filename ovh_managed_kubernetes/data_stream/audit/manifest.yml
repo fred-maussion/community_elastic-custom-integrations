@@ -4,16 +4,16 @@ streams:
   - input: cel
     title: OVHcloud Managed Kubernetes audit log events
     description: >-
-      Collect Kubernetes audit log events from a specific OVHcloud Managed Kubernetes cluster. Deploy one integration policy per cluster. Requires a Standard plan cluster with audit logs enabled.
+      Collect Kubernetes audit log events from the OVHcloud Managed Kubernetes clusters of one or several projects (all of them by default). Requires a Standard plan cluster with audit logs enabled.
     template_path: cel.yml.hbs
     vars:
       - name: kube_id
         type: text
-        title: Cluster ID
+        title: Cluster ID(s)
         description: >-
-          OVHcloud Managed Kubernetes cluster UUID to collect audit logs from. Deploy one integration policy per cluster.
-        show_user: true
-        required: true
+          UUID(s) of the OVHcloud Managed Kubernetes cluster(s) to collect audit logs from. Leave empty to collect all the clusters of each selected project (they are discovered with `GET /cloud/project/{projectId}/kube` at every collection cycle). Set one UUID, or a comma-separated list of UUIDs, to collect only those clusters, in which case no cluster listing request is made. A listed UUID that does not exist in a project discovered without an explicit project ID (HTTP 404) is skipped silently, since a cluster lives in only one project.
+        show_user: false
+        required: false
       - name: interval
         type: text
         title: Collection Interval

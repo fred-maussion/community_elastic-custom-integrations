@@ -12,54 +12,252 @@ resource.ssl: {{ssl}}
 {{#if http_client_timeout}}
 resource.timeout: {{http_client_timeout}}
 {{/if}}
+{{#contains "oauth2" auth_method}}
+{{#if client_id}}
+{{#if client_secret}}
+{{#if token_url}}
 auth.oauth2:
   client.id: {{client_id}}
   client.secret: {{client_secret}}
   token_url: {{token_url}}
   scopes:
     - all
+{{/if}}
+{{/if}}
+{{/if}}
+{{/contains}}
 resource.url: {{url}}
 state:
   seen_ids: []
+{{#contains "legacy" auth_method}}
+  auth_method: legacy
+{{#if application_key}}
+  application_key: {{application_key}}
+{{/if}}
+{{#if application_secret}}
+  application_secret: {{application_secret}}
+{{/if}}
+{{#if consumer_key}}
+  consumer_key: {{consumer_key}}
+{{/if}}
+{{/contains}}
+{{#contains "oauth2" auth_method}}
+{{#if client_id}}
+{{#if client_secret}}
+{{#if token_url}}
+  oauth2_configured: true
+{{/if}}
+{{/if}}
+{{/if}}
+{{#if application_key}}
+  legacy_key_set: true
+{{/if}}
+{{/contains}}
 redact:
+{{#contains "legacy" auth_method}}
+  fields:
+    - application_secret
+    - consumer_key
+{{/contains}}
+{{#contains "oauth2" auth_method}}
   fields: ~
+{{/contains}}
 program: |-
-  // Fetch bill list, skip already-seen bills, then for each new bill fetch all
-  // line-item details and emit one event per charge line.
-  state.?cursor.seen_ids.orValue([]).as(seen_ids,
-    request("GET", state.url.trim_right("/") + "/me/bill").do_request().as(list_resp,
-      (list_resp.StatusCode != 200) ?
-        state.with({
-          "events": [{"error": {
-            "code": string(list_resp.StatusCode),
-            "id": string(list_resp.Status),
-            "message": "GET /me/bill: " + string(list_resp.Body),
-          }}],
-          "want_more": false,
-        })
+  {
+    "legacy": state.?auth_method.orValue("oauth2") == "legacy",
+    "base": string(state.url).trim_right("/"),
+    "seen_ids": state.?cursor.seen_ids.orValue([]),
+    "config_error": (state.?auth_method.orValue("oauth2") == "legacy") ?
+      (
+        (
+          state.?application_key.orValue("") == "" || state.?application_secret.orValue("") == "" ||
+          state.?consumer_key.orValue("") == ""
+        ) ?
+          "auth_method is legacy but application_key, application_secret and consumer_key are not all set"
+        :
+          ""
+      )
+    : state.?oauth2_configured.orValue(false) ? "" : ("auth_method is oauth2 but client_id, client_secret and token_url are not all set" + (state.?legacy_key_set.orValue(false) ? ". An application key is set: to use the legacy method, change Authentication method to Legacy in the integration settings." : "")),
+  }.with(
+    (state.?auth_method.orValue("oauth2") == "legacy") ?
+      request("GET", string(state.url).parse_url().as(u, u.Scheme + "://" + u.Host) + "/1.0/auth/time").do_request().as(tr,
+        (tr.StatusCode == 200) ?
+          {"ts": string(int(tr.Body.decode_json())), "time_error": {}}
+        :
+          {
+            "ts": "",
+            "time_error": {
+              "code": string(tr.StatusCode),
+              "id": string(tr.Status),
+              "message": "GET /1.0/auth/time: " + ((size(tr.Body) != 0) ? string(tr.Body) : string(tr.Status)),
+            },
+          }
+      )
+    :
+      {"ts": "", "time_error": {}}
+  ).as(c0,
+    // One GET /me per evaluation (skipped when the configuration or the time request already failed). Only the
+    // nichandle string is kept; the rest of the profile (personal data) is never copied anywhere. A failure
+    // is reported through me_error and does not stop the bill collection.
+    c0.with(
+      (c0.config_error != "" || size(c0.time_error) != 0) ?
+        {"nichandle": "", "me_error": {}}
       :
-        list_resp.Body.decode_json().filter(bid, !(bid in seen_ids)).as(new_ids,
-          size(new_ids) == 0 ?
-            state.with({"events": [], "want_more": false})
+        request("GET", c0.base + "/me").with(
+          {
+            "Header": c0.legacy ?
+              {
+                "X-Ovh-Application": [string(state.application_key)],
+                "X-Ovh-Consumer": [string(state.consumer_key)],
+                "X-Ovh-Timestamp": [c0.ts],
+                "X-Ovh-Signature": [
+                  "$1$" + bytes([string(state.application_secret), string(state.consumer_key), "GET", c0.base + "/me", "", c0.ts].join("+")).sha1().hex(),
+                ],
+              }
+            :
+              {},
+          }
+        ).do_request().as(me_resp,
+          // try() returns the error text (a string) when the body is empty or not JSON
+          try(me_resp.Body.decode_json()).as(me_body,
+            (me_resp.StatusCode != 200) ?
+              {
+                "nichandle": "",
+                "me_error": {
+                  "code": string(me_resp.StatusCode),
+                  "id": string(me_resp.Status),
+                  "message": "GET /me: " + (
+                    (type(me_body) == map && type(me_body.?class.orValue(0)) == string &&
+                    type(me_body.?message.orValue(0)) == string) ?
+                      (me_body.class + ": " + me_body.message)
+                    :
+                      string(me_resp.Status)
+                  ),
+                },
+              }
+            : (type(me_body) == string) ?
+              {
+                "nichandle": "",
+                "me_error": {
+                  "code": string(me_resp.StatusCode),
+                  "id": string(me_resp.Status),
+                  "message": "GET /me: " + ((size(me_resp.Body) == 0) ? "empty response body" : "response body is not JSON"),
+                },
+              }
+            : (type(me_body) == map && type(me_body.?nichandle.orValue(0)) == string &&
+            me_body.nichandle != "") ?
+              {"nichandle": me_body.nichandle, "me_error": {}}
+            :
+              {
+                "nichandle": "",
+                "me_error": {
+                  "code": string(me_resp.StatusCode),
+                  "id": string(me_resp.Status),
+                  "message": "GET /me: response has no nichandle",
+                },
+              }
+          )
+        )
+    )
+  ).as(ctx,
+    // Fetch bill list, skip already-seen bills, then for each new bill fetch all
+    // line-item details and emit one event per charge line. Every request is signed
+    // (legacy mode) with its own full URL.
+    state.with(
+      (ctx.config_error != "") ?
+        {
+          "events": {
+            "error": {
+              "code": "configuration",
+              "id": "invalid_authentication_configuration",
+              "message": ctx.config_error,
+            },
+          },
+          "want_more": false,
+        }
+      : (size(ctx.time_error) != 0) ?
+        {"events": {"error": ctx.time_error}, "want_more": false}
+      :
+        request("GET", ctx.base + "/me/bill").with(
+          {
+            "Header": ctx.legacy ?
+              {
+                "X-Ovh-Application": [string(state.application_key)],
+                "X-Ovh-Consumer": [string(state.consumer_key)],
+                "X-Ovh-Timestamp": [ctx.ts],
+                "X-Ovh-Signature": [
+                  "$1$" + bytes([string(state.application_secret), string(state.consumer_key), "GET", ctx.base + "/me/bill", "", ctx.ts].join("+")).sha1().hex(),
+                ],
+              }
+            :
+              {},
+          }
+        ).do_request().as(list_resp,
+          (list_resp.StatusCode != 200) ?
+            {
+              "events": [
+                {
+                  "error": {
+                    "code": string(list_resp.StatusCode),
+                    "id": string(list_resp.Status),
+                    "message": "GET /me/bill: " + string(list_resp.Body),
+                  },
+                },
+              ],
+              "want_more": false,
+            }
           :
-            new_ids.map(bid,
-              request("GET", state.url.trim_right("/") + "/me/bill/" + bid + "/details").do_request().as(det_list_resp,
-                (det_list_resp.StatusCode != 200) ? [] :
-                  det_list_resp.Body.decode_json().map(did,
-                    request("GET", state.url.trim_right("/") + "/me/bill/" + bid + "/details/" + did).do_request().as(d_resp,
-                      (d_resp.StatusCode == 200) ?
-                        d_resp.Body.decode_json().with({"bill_id": bid})
+            list_resp.Body.decode_json().filter(bid, !(bid in ctx.seen_ids)).as(new_ids,
+              (size(new_ids) == 0) ?
+                {"events": [], "want_more": false}
+              :
+                {
+                  "events": ((size(ctx.me_error) != 0) ? [{"error": ctx.me_error}] : []) + new_ids.map(bid,
+                    request("GET", ctx.base + "/me/bill/" + bid + "/details").with(
+                      {
+                        "Header": ctx.legacy ?
+                          {
+                            "X-Ovh-Application": [string(state.application_key)],
+                            "X-Ovh-Consumer": [string(state.consumer_key)],
+                            "X-Ovh-Timestamp": [ctx.ts],
+                            "X-Ovh-Signature": [
+                              "$1$" + bytes([string(state.application_secret), string(state.consumer_key), "GET", ctx.base + "/me/bill/" + bid + "/details", "", ctx.ts].join("+")).sha1().hex(),
+                            ],
+                          }
+                        :
+                          {},
+                      }
+                    ).do_request().as(det_list_resp,
+                      (det_list_resp.StatusCode != 200) ?
+                        []
                       :
-                        {"billDetailId": did, "bill_id": bid, "_error": string(d_resp.Status)}
+                        det_list_resp.Body.decode_json().map(did,
+                          request("GET", ctx.base + "/me/bill/" + bid + "/details/" + did).with(
+                            {
+                              "Header": ctx.legacy ?
+                                {
+                                  "X-Ovh-Application": [string(state.application_key)],
+                                  "X-Ovh-Consumer": [string(state.consumer_key)],
+                                  "X-Ovh-Timestamp": [ctx.ts],
+                                  "X-Ovh-Signature": [
+                                    "$1$" + bytes([string(state.application_secret), string(state.consumer_key), "GET", ctx.base + "/me/bill/" + bid + "/details/" + did, "", ctx.ts].join("+")).sha1().hex(),
+                                  ],
+                                }
+                              :
+                                {},
+                            }
+                          ).do_request().as(d_resp,
+                            (d_resp.StatusCode == 200) ?
+                              d_resp.Body.decode_json().with({"bill_id": bid})
+                            :
+                              {"billDetailId": did, "bill_id": bid, "_error": string(d_resp.Status)}
+                          )
+                        )
                     )
-                  )
-              )
-            ).flatten().as(all_details,
-              state.with({
-                "events": all_details.map(d, {"message": d.encode_json()}),
-                "cursor": {"seen_ids": seen_ids + new_ids},
-                "want_more": false,
-              })
+                  ).flatten().map(d, {"message": d.with((ctx.nichandle != "") ? {"nichandle": ctx.nichandle} : {}).encode_json()}),
+                  "cursor": {"seen_ids": ctx.seen_ids + new_ids},
+                  "want_more": false,
+                }
             )
         )
     )

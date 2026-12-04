@@ -8,6 +8,9 @@
         "version": "9.4.4"
     },
     "cloud": {
+        "project": {
+            "id": "test-project-id"
+        },
         "provider": "ovhcloud",
         "service": {
             "name": "managed-rancher-service"
@@ -36,7 +39,7 @@
         "ingested": "2026-09-01T00:06:49Z",
         "kind": "event",
         "module": "ovh_rancher",
-        "original": "{\"createdAt\":\"2025-08-24T07:00:00.000Z\",\"currentStep\":\"DRAIN_NODES\",\"errors\":[\"Node drain timed out after 55 minutes\"],\"finishedAt\":\"2025-08-24T08:00:00.000Z\",\"id\":\"task-00000003\",\"message\":\"Cluster delete failed: timeout waiting for node drain\",\"progress\":42,\"status\":\"ERROR\",\"steps\":[{\"finishedAt\":\"2025-08-24T07:05:00.000Z\",\"name\":\"INIT\",\"startedAt\":\"2025-08-24T07:00:00.000Z\",\"status\":\"DONE\"},{\"finishedAt\":\"2025-08-24T08:00:00.000Z\",\"name\":\"DRAIN_NODES\",\"startedAt\":\"2025-08-24T07:05:00.000Z\",\"status\":\"ERROR\"}],\"type\":\"RANCHER_CLUSTER_DELETE\",\"updatedAt\":\"2025-08-24T08:00:00.000Z\"}",
+        "original": "{\"createdAt\":\"2025-08-24T07:00:00.000Z\",\"currentStep\":\"DRAIN_NODES\",\"errors\":[\"Node drain timed out after 55 minutes\"],\"finishedAt\":\"2025-08-24T08:00:00.000Z\",\"id\":\"task-00000003\",\"message\":\"Cluster delete failed: timeout waiting for node drain\",\"progress\":42,\"rancherId\":\"a1b2c3d4-e5f6-7890-abcd-ef1234567890\",\"serviceName\":\"test-project-id\",\"status\":\"ERROR\",\"steps\":[{\"finishedAt\":\"2025-08-24T07:05:00.000Z\",\"name\":\"INIT\",\"startedAt\":\"2025-08-24T07:00:00.000Z\",\"status\":\"DONE\"},{\"finishedAt\":\"2025-08-24T08:00:00.000Z\",\"name\":\"DRAIN_NODES\",\"startedAt\":\"2025-08-24T07:05:00.000Z\",\"status\":\"ERROR\"}],\"type\":\"RANCHER_CLUSTER_DELETE\",\"updatedAt\":\"2025-08-24T08:00:00.000Z\"}",
         "outcome": "failure",
         "start": "2025-08-24T07:00:00.000Z",
         "type": [
@@ -55,6 +58,7 @@
             "id": "task-00000003",
             "message": "Cluster delete failed: timeout waiting for node drain",
             "progress": 42,
+            "rancher_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
             "status": "ERROR",
             "steps": {
                 "finished_at": [

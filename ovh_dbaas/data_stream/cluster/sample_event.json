@@ -8,6 +8,9 @@
         "version": "9.4.4"
     },
     "cloud": {
+        "project": {
+            "id": "test-project-id"
+        },
         "provider": "ovh",
         "region": "GRA",
         "service": {
@@ -35,7 +38,7 @@
         "ingested": "2026-08-31T17:42:14Z",
         "kind": "state",
         "module": "ovh_dbaas",
-        "original": "{\"id\":\"550e8400-e29b-41d4-a716-446655440001\",\"engine\":\"postgresql\",\"version\":\"14\",\"plan\":\"business\",\"flavor\":\"db1-15\",\"status\":\"READY\",\"createdAt\":\"2024-01-15T09:30:00.000Z\",\"description\":\"Production PostgreSQL cluster\",\"category\":\"operational\",\"maintenanceTime\":\"22:00:00\",\"networkType\":\"public\",\"networkId\":null,\"openstackRegion\":\"GRA\",\"nodeNumber\":3,\"nodes\":[{\"id\":\"550e8400-e29b-41d4-a716-446655440011\",\"name\":\"node-1\",\"status\":\"READY\",\"createdAt\":\"2024-01-15T09:35:00.000Z\",\"region\":\"GRA\",\"flavor\":\"db1-15\",\"port\":20184,\"role\":\"STANDARD\"}],\"endpoints\":[{\"component\":\"postgresql\",\"domain\":\"cluster-1.postgresql.db.cloud.example.com\",\"port\":20184,\"scheme\":\"postgresql\",\"ssl\":true,\"sslMode\":\"require\",\"uri\":\"postgresql://user@cluster-1.postgresql.db.cloud.example.com:20184/defaultdb?sslmode=require\"}],\"ipRestrictions\":[{\"ip\":\"198.51.100.0/24\",\"description\":\"Office network\",\"status\":\"READY\"}],\"backups\":{\"time\":\"01:00:00\",\"regions\":[\"GRA\"],\"retentionDays\":7,\"pitr\":\"2024-01-22T09:30:00.000Z\"},\"storage\":{\"size\":{\"value\":160,\"unit\":\"GB\"},\"type\":\"ceph\"},\"deletionProtection\":false,\"enablePrometheus\":false}",
+        "original": "{\"backups\":{\"pitr\":\"2024-01-22T09:30:00.000Z\",\"regions\":[\"GRA\"],\"retentionDays\":7,\"time\":\"01:00:00\"},\"category\":\"operational\",\"createdAt\":\"2024-01-15T09:30:00.000Z\",\"deletionProtection\":false,\"description\":\"Production PostgreSQL cluster\",\"enablePrometheus\":false,\"endpoints\":[{\"component\":\"postgresql\",\"domain\":\"cluster-1.postgresql.db.cloud.example.com\",\"port\":20184,\"scheme\":\"postgresql\",\"ssl\":true,\"sslMode\":\"require\",\"uri\":\"postgresql://user@cluster-1.postgresql.db.cloud.example.com:20184/defaultdb?sslmode=require\"}],\"engine\":\"postgresql\",\"flavor\":\"db1-15\",\"id\":\"550e8400-e29b-41d4-a716-446655440001\",\"ipRestrictions\":[{\"description\":\"Office network\",\"ip\":\"198.51.100.0/24\",\"status\":\"READY\"}],\"maintenanceTime\":\"22:00:00\",\"networkId\":null,\"networkType\":\"public\",\"nodeNumber\":3,\"nodes\":[{\"createdAt\":\"2024-01-15T09:35:00.000Z\",\"flavor\":\"db1-15\",\"id\":\"550e8400-e29b-41d4-a716-446655440011\",\"name\":\"node-1\",\"port\":20184,\"region\":\"GRA\",\"role\":\"STANDARD\",\"status\":\"READY\"}],\"openstackRegion\":\"GRA\",\"plan\":\"business\",\"serviceName\":\"test-project-id\",\"status\":\"READY\",\"storage\":{\"size\":{\"unit\":\"GB\",\"value\":160},\"type\":\"ceph\"},\"version\":\"14\"}",
         "type": [
             "info"
         ]

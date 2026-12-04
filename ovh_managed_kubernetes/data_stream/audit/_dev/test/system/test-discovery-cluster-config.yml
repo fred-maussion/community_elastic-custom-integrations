@@ -1,0 +1,18 @@
+# service_name is set to project 1 (no project discovery request) and kube_id is empty: the clusters of project 1 are listed
+# (GET /cloud/project/test-project-id/kube) and the audit logs of both are collected.
+# Expected documents: 3 + 2 = 5. The mock data is constant: every 2s round lists the projects and the clusters again and the per-cluster cursor (key project|cluster) filters the events already collected, so the number of documents is fixed.
+wait_for_data_timeout: 1m
+input: cel
+service: ovh-managed-kubernetes-audit-mock
+vars:
+  url: http://{{Hostname}}:{{Port}}
+  service_name: test-project-id
+  client_id: xxxx
+  client_secret: xxxx
+  token_url: http://{{Hostname}}:{{Port}}/auth/oauth2/token
+data_stream:
+  vars:
+    interval: 2s
+    preserve_original_event: true
+assert:
+  hit_count: 5

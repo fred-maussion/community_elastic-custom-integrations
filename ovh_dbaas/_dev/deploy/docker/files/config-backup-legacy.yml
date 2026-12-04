@@ -1,0 +1,155 @@
+# Mock for the legacy (application key / secret / consumer key) authentication mode.
+# The stream mock only does exact request_headers matching (no regex), and the signature depends on the
+# full request URL (host:port is dynamic in system tests), so X-Ovh-Signature presence cannot be asserted
+# here; the exact application key, consumer key and the server time used as X-Ovh-Timestamp are asserted.
+# Any request that is not signed as expected falls through to the 401 catch-all at the end.
+rules:
+  # OVHcloud server time endpoint (only exists under /1.0). Plain integer, as the real API.
+  - path: /1.0/auth/time
+    methods: [GET]
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - application/json
+        body: '1730000000'
+  # Only the first request serves the cluster list ({{ .req_num }} counts this rule's requests); later polling rounds get an
+  # empty list (no further requests, no event), so the system test sees a fixed number of documents however many rounds run.
+  # Engine list — postgresql: one cluster UUID
+  - path: /v1/cloud/project/test-project-id/database/postgresql
+    methods: [GET]
+    request_headers:
+      X-Ovh-Application:
+        - "test-app-key"
+      X-Ovh-Consumer:
+        - "test-consumer-key"
+      X-Ovh-Timestamp:
+        - "1730000000"
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - application/json
+        body: '{{ if eq .req_num 1 }}["660e8400-e29b-41d4-a716-446655440001"]{{ else }}[]{{ end }}'
+  # Backup list for the cluster: two backup UUIDs
+  - path: /v1/cloud/project/test-project-id/database/postgresql/660e8400-e29b-41d4-a716-446655440001/backup
+    methods: [GET]
+    request_headers:
+      X-Ovh-Application:
+        - "test-app-key"
+      X-Ovh-Consumer:
+        - "test-consumer-key"
+      X-Ovh-Timestamp:
+        - "1730000000"
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - application/json
+        body: '["770e8400-e29b-41d4-a716-446655440001","770e8400-e29b-41d4-a716-446655440002"]'
+  # Backup detail 1
+  - path: /v1/cloud/project/test-project-id/database/postgresql/660e8400-e29b-41d4-a716-446655440001/backup/770e8400-e29b-41d4-a716-446655440001
+    methods: [GET]
+    request_headers:
+      X-Ovh-Application:
+        - "test-app-key"
+      X-Ovh-Consumer:
+        - "test-consumer-key"
+      X-Ovh-Timestamp:
+        - "1730000000"
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - application/json
+        body: '{"id":"770e8400-e29b-41d4-a716-446655440001","createdAt":"2024-01-22T01:05:00.000Z","description":"Automatic backup","status":"READY","type":"automatic","size":{"value":1024,"unit":"MB"},"regions":[{"name":"GRA"}]}'
+  # Backup detail 2
+  - path: /v1/cloud/project/test-project-id/database/postgresql/660e8400-e29b-41d4-a716-446655440001/backup/770e8400-e29b-41d4-a716-446655440002
+    methods: [GET]
+    request_headers:
+      X-Ovh-Application:
+        - "test-app-key"
+      X-Ovh-Consumer:
+        - "test-consumer-key"
+      X-Ovh-Timestamp:
+        - "1730000000"
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - application/json
+        body: '{"id":"770e8400-e29b-41d4-a716-446655440002","createdAt":"2024-01-21T01:05:00.000Z","description":"Automatic backup","status":"READY","type":"automatic","size":{"value":980,"unit":"MB"},"regions":[{"name":"GRA"}]}'
+  # ── Auto-discovery (service_name empty): two projects ─────────────────────────────────────────────
+  # Project discovery (host-only /1.0 path). Only the first request returns the projects ({{ .req_num }} counts this rule's requests); later polling rounds get an empty list, so the number of documents is the same on every run.
+  - path: /1.0/cloud/project
+    methods: [GET]
+    request_headers:
+      X-Ovh-Application:
+        - "test-app-key"
+      X-Ovh-Consumer:
+        - "test-consumer-key"
+      X-Ovh-Timestamp:
+        - "1730000000"
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - application/json
+        body: '{{ if eq .req_num 1 }}["test-project-id","test-project-id-2"]{{ else }}[]{{ end }}'
+  # Project 2, engine list postgresql: one cluster (bounded like the project 1 list).
+  - path: /v1/cloud/project/test-project-id-2/database/postgresql
+    methods: [GET]
+    request_headers:
+      X-Ovh-Application:
+        - "test-app-key"
+      X-Ovh-Consumer:
+        - "test-consumer-key"
+      X-Ovh-Timestamp:
+        - "1730000000"
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - application/json
+        body: '{{ if eq .req_num 1 }}["660e8400-e29b-41d4-a716-446655440002"]{{ else }}[]{{ end }}'
+  # Project 2, backup list of the cluster: one backup.
+  - path: /v1/cloud/project/test-project-id-2/database/postgresql/660e8400-e29b-41d4-a716-446655440002/backup
+    methods: [GET]
+    request_headers:
+      X-Ovh-Application:
+        - "test-app-key"
+      X-Ovh-Consumer:
+        - "test-consumer-key"
+      X-Ovh-Timestamp:
+        - "1730000000"
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - application/json
+        body: '["770e8400-e29b-41d4-a716-446655440003"]'
+  # Project 2, backup detail.
+  - path: /v1/cloud/project/test-project-id-2/database/postgresql/660e8400-e29b-41d4-a716-446655440002/backup/770e8400-e29b-41d4-a716-446655440003
+    methods: [GET]
+    request_headers:
+      X-Ovh-Application:
+        - "test-app-key"
+      X-Ovh-Consumer:
+        - "test-consumer-key"
+      X-Ovh-Timestamp:
+        - "1730000000"
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - application/json
+        body: '{"id":"770e8400-e29b-41d4-a716-446655440003","createdAt":"2024-01-23T01:05:00.000Z","description":"Automatic backup","status":"READY","type":"automatic","size":{"value":512,"unit":"MB"},"regions":[{"name":"GRA"}]}'
+  # Catch-all: anything not signed as expected (missing or wrong application key, consumer key or timestamp) is rejected
+  - path: /{any:.*}
+    methods: [GET]
+    responses:
+      - status_code: 401
+        headers:
+          Content-Type:
+            - application/json
+        body: '{"class":"Client::Unauthorized","message":"This call has not been signed"}'

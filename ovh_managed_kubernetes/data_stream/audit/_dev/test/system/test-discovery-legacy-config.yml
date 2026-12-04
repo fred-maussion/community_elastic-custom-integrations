@@ -1,0 +1,18 @@
+# Legacy authentication, service_name and kube_id empty: project and cluster discovery, every request signed.
+# Project 1 (test-project-id) has the clusters a1b2c3d4-... and b2c3d4e5-..., project 2 (test-project-id-2) has c3d4e5f6-....
+# Expected documents: audit events: 3 (cluster 1) + 2 (cluster 2) + 1 (cluster 3) = 6. The mock data is constant: every 2s round lists the projects and the clusters again and the per-cluster cursor (key project|cluster) filters the events already collected, so the number of documents is fixed.
+wait_for_data_timeout: 1m
+input: cel
+service: ovh-managed-kubernetes-audit-legacy-mock
+vars:
+  url: http://{{Hostname}}:{{Port}}
+  auth_method: legacy
+  application_key: test-app-key
+  application_secret: xxxx
+  consumer_key: test-consumer-key
+data_stream:
+  vars:
+    interval: 2s
+    preserve_original_event: true
+assert:
+  hit_count: 6

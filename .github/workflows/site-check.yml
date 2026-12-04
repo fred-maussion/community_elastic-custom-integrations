@@ -1,0 +1,64 @@
+name: Site check
+
+# Builds the website the way the deploy does and smoke-tests the result, on every pull request.
+# It runs on ALL pull requests (no paths filter) so that it can be a required check on `main`:
+# a required check that never starts would block package-only pull requests. When the PR does
+# not touch the site, the job finishes green without building anything.
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+
+jobs:
+  site-check:
+    name: Site build and smoke test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Does this pull request touch the site?
+        id: changed
+        run: |
+          base="${{ github.event.pull_request.base.sha }}"
+          if git diff --name-only "$base"...HEAD | grep -E '^(pages/|\.github/(workflows/(hugo|site-check)\.yml|hugo-version|scripts/site-smoke\.sh))' >/dev/null; then
+            echo "site=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "site=false" >> "$GITHUB_OUTPUT"
+            echo "No site change in this pull request, nothing to build."
+          fi
+
+      - name: Read the Hugo version shared with the deploy
+        if: steps.changed.outputs.site == 'true'
+        run: echo "HUGO_VERSION=$(tr -d '[:space:]' < .github/hugo-version)" >> "$GITHUB_ENV"
+
+      - name: Install Hugo CLI
+        if: steps.changed.outputs.site == 'true'
+        run: |
+          wget -O ${{ runner.temp }}/hugo.deb https://github.com/gohugoio/hugo/releases/download/v${HUGO_VERSION}/hugo_extended_${HUGO_VERSION}_linux-amd64.deb \
+          && sudo dpkg -i ${{ runner.temp }}/hugo.deb
+
+      - name: Build the site (same flags as the deploy)
+        if: steps.changed.outputs.site == 'true'
+        env:
+          HUGO_ENVIRONMENT: production
+        run: |
+          cd pages
+          hugo --minify --baseURL "https://fred-maussion.github.io/community_elastic-custom-integrations/"
+
+      - name: Smoke test
+        if: steps.changed.outputs.site == 'true'
+        run: .github/scripts/site-smoke.sh pages/public
+
+      - name: Keep the built site to look at it
+        if: steps.changed.outputs.site == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: site-preview
+          path: pages/public
+          retention-days: 7

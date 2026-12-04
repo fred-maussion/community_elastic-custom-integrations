@@ -93,6 +93,14 @@ processors:
       target_field: cloud.region
       ignore_missing: true
 
+  # ECS: cloud.project.id (project the container was collected from, added by the CEL program)
+  - rename:
+      tag: rename_cloud_project_id
+      if: ctx._tmp?.serviceName != null
+      field: _tmp.serviceName
+      target_field: cloud.project.id
+      ignore_missing: true
+
   # ECS: labels from tags map
   - rename:
       tag: rename_tags_to_labels

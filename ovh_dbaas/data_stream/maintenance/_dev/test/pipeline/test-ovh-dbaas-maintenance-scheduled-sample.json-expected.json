@@ -2,6 +2,11 @@
     "expected": [
         {
             "@timestamp": "2024-01-23T22:00:00.000Z",
+            "cloud": {
+                "project": {
+                    "id": "test-project-id"
+                }
+            },
             "ecs": {
                 "version": "9.3.0"
             },
@@ -10,7 +15,7 @@
                     "configuration"
                 ],
                 "kind": "state",
-                "original": "{\"id\":\"770e8400-e29b-41d4-a716-446655440001\",\"description\":\"Minor version upgrade from 14.9 to 14.11\",\"status\":\"SCHEDULED\",\"scheduledAt\":\"2024-01-23T22:00:00.000Z\",\"appliedAt\":null,\"engine\":\"postgresql\",\"clusterId\":\"550e8400-e29b-41d4-a716-446655440001\"}",
+                "original": "{\"id\":\"770e8400-e29b-41d4-a716-446655440001\",\"description\":\"Minor version upgrade from 14.9 to 14.11\",\"status\":\"SCHEDULED\",\"scheduledAt\":\"2024-01-23T22:00:00.000Z\",\"appliedAt\":null,\"engine\":\"postgresql\",\"clusterId\":\"550e8400-e29b-41d4-a716-446655440001\",\"serviceName\":\"test-project-id\"}",
                 "type": [
                     "info"
                 ]

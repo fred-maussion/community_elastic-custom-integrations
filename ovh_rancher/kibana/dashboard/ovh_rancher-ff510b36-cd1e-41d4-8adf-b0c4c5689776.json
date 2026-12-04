@@ -1,0 +1,3074 @@
+{
+    "accessControl": {
+        "accessMode": "default",
+        "owner": "u_ns-iZ98BUGs0TCCAcTtsKYrKVLCPcMXGOcSxvEeLfxM_0"
+    },
+    "attributes": {
+        "description": "SRE view of OVHcloud Managed Rancher services collected by the OVH Rancher integration: fleet inventory and health, version drift, capacity (orchestrated vCPUs), security posture, task reliability and the lifecycle/audit trail.",
+        "esqlApproximation": false,
+        "kibanaSavedObjectMeta": {
+            "searchSourceJSON": {
+                "query": {
+                    "language": "kuery",
+                    "query": ""
+                }
+            }
+        },
+        "optionsJSON": {
+            "autoApplyFilters": true,
+            "hidePanelBorders": false,
+            "hidePanelTitles": false,
+            "syncColors": false,
+            "syncCursor": true,
+            "syncTooltips": false,
+            "useMargins": true
+        },
+        "panelsJSON": [
+            {
+                "embeddableConfig": {
+                    "template": "\u003c!DOCTYPE html\u003e\n\u003chtml lang=\"en\"\u003e\n\u003chead\u003e\n\u003cmeta charset=\"utf-8\"\u003e\n\u003cstyle\u003e\n  html { height: 100%; }\n  body {\n    margin: 0;\n    padding: var(--cc-space-l);\n    padding-left: var(--cc-space-m);\n    box-sizing: border-box;\n    font-family: var(--cc-font-family);\n    min-height: 100%;\n    display: flex;\n    align-items: center;\n    justify-content: flex-start;\n  }\n  .brand {\n    display: flex;\n    align-items: center;\n    gap: var(--cc-space-m);\n  }\n  .brand svg {\n    height: 64px;\n    width: 64px;\n    flex: 0 0 auto;\n    display: block;\n  }\n  h1 {\n    margin: 0;\n    font-size: 2rem;\n    font-weight: 700;\n    line-height: 1.2;\n    color: var(--cc-color-text);\n    text-align: left;\n    background: transparent;\n    border: none;\n  }\n\u003c/style\u003e\n\u003c/head\u003e\n\u003cbody\u003e\n  \u003c!-- The panel blocks all external resources, so the requested external logo URL would not load. The logo is drawn as inline SVG instead, with no base64 data URI. --\u003e\n  \u003cdiv class=\"brand\"\u003e\n    \u003csvg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 200 200\" role=\"img\" aria-label=\"OVHcloud logo\"\u003e\n      \u003cpath d=\"M0 0 C2.36 0.09 4.72 0.17 7.08 0.25 C12.83 0.44 18.57 0.74 24.31 1.12 C19.15 11.61 19.15 11.61 16.21 16.45 C15.65 17.38 15.09 18.31 14.51 19.26 C13.91 20.25 13.31 21.24 12.69 22.25 C11.35 24.46 10.01 26.68 8.67 28.89 C8.32 29.47 7.97 30.05 7.61 30.65 C4.55 35.71 1.53 40.79 -1.47 45.88 C-3.47 49.27 -5.49 52.64 -7.56 55.98 C-11.67 62.63 -15.19 69.06 -17.95 76.39 C-24.32 92.22 -24.32 92.22 -31.69 96.12 C-39.79 98.68 -48.27 98.75 -56.69 98.75 C-57.79 98.76 -58.9 98.78 -60.04 98.79 C-77.2 98.77 -77.2 98.77 -82.55 94.71 C-85.98 90.98 -87.84 86.8 -89.69 82.12 C-90.64 80.08 -91.6 78.04 -92.56 76 C-96.59 66.18 -98.23 56.38 -98.12 45.81 C-98.12 44.72 -98.11 43.63 -98.1 42.51 C-97.83 28.98 -94.3 17.96 -87.69 6.12 C-87.03 6.12 -86.37 6.12 -85.69 6.12 C-84.24 8.26 -82.94 10.37 -81.65 12.6 C-81.25 13.27 -80.86 13.95 -80.45 14.64 C-79.17 16.82 -77.9 19 -76.62 21.19 C-75.8 22.6 -74.97 24.02 -74.13 25.43 C-72.89 27.54 -71.65 29.66 -70.42 31.77 C-66.23 38.93 -61.97 46.03 -57.69 53.12 C-54.71 49.57 -52.29 45.94 -49.96 41.93 C-49.62 41.33 -49.27 40.74 -48.92 40.13 C-47.82 38.23 -46.72 36.34 -45.62 34.44 C-44.92 33.22 -44.21 31.99 -43.5 30.77 C-43.15 30.16 -42.8 29.55 -42.43 28.92 C-41.7 27.66 -40.95 26.41 -40.19 25.17 C-38.02 21.59 -36.2 18.06 -34.58 14.19 C-27.17 -2.21 -16.53 -1.1 0 0 Z\" fill=\"#00009F\" transform=\"translate(115.6875,51.875)\"/\u003e\n      \u003cpath d=\"M0 0 C2.85 2.46 4.07 4.98 5.5 8.44 C5.9 9.38 6.3 10.33 6.72 11.31 C9.99 20.74 11.51 29.45 11.38 39.44 C11.36 40.54 11.35 41.64 11.34 42.77 C11.05 57.37 7.09 69.33 0 82 C-0.38 82.7 -0.76 83.4 -1.15 84.12 C-3.15 87.3 -4.65 89.6 -8.35 90.7 C-11.22 90.93 -13.99 90.9 -16.87 90.78 C-17.9 90.77 -18.94 90.76 -20 90.75 C-23.3 90.7 -26.58 90.6 -29.88 90.5 C-32.11 90.46 -34.35 90.42 -36.59 90.39 C-42.06 90.3 -47.53 90.17 -53 90 C-52.21 88.41 -51.42 86.82 -50.63 85.23 C-50.41 84.78 -50.41 84.78 -49.29 82.54 C-46.76 77.56 -43.85 72.81 -41 68 C-46.28 67.67 -51.56 67.34 -57 67 C-55.55 62.66 -54.44 59.73 -52.17 55.95 C-51.62 55.03 -51.07 54.1 -50.5 53.14 C-49.92 52.19 -49.34 51.23 -48.75 50.25 C-48.19 49.31 -47.63 48.37 -47.05 47.41 C-45.93 45.53 -44.79 43.66 -43.65 41.79 C-42 39 -42 39 -40.56 36.06 C-39.21 33.41 -38.01 31.18 -36 29 C-32.89 28.25 -30.12 28.87 -27 29.38 C-23.33 29.63 -20.4 29.48 -17 28 C-11.25 22 -7.76 14.12 -4.32 6.64 C-3.09 4.18 -1.73 2.14 0 0 Z\" fill=\"#00009F\" transform=\"translate(171,58)\"/\u003e\n    \u003c/svg\u003e\n    \u003ch1\u003eOVHcloud Managed Rancher\u003c/h1\u003e\n  \u003c/div\u003e\n\u003c/body\u003e\n\u003c/html\u003e"
+                },
+                "gridData": {
+                    "h": 3,
+                    "i": "header-title",
+                    "w": 48,
+                    "x": 0,
+                    "y": 0
+                },
+                "panelIndex": "header-title",
+                "type": "custom_content"
+            },
+            {
+                "embeddableConfig": {
+                    "attributes": {
+                        "references": [],
+                        "state": {
+                            "adHocDataViews": {
+                                "logs-ovh_rancher.rancher-*-960433e767c752eed0d47e91bb882ebe1b74f084cb9edb7480251085fb6e15ae": {
+                                    "allowNoIndex": false,
+                                    "id": "logs-ovh_rancher.rancher-*-960433e767c752eed0d47e91bb882ebe1b74f084cb9edb7480251085fb6e15ae",
+                                    "name": "logs-ovh_rancher.rancher-*",
+                                    "sourceFilters": [],
+                                    "title": "logs-ovh_rancher.rancher-*",
+                                    "type": "esql"
+                                }
+                            },
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "layer_0": {
+                                            "columns": [
+                                                {
+                                                    "columnId": "metric_accessor_metric",
+                                                    "fieldName": "Distinct Services",
+                                                    "meta": {
+                                                        "type": "number"
+                                                    }
+                                                }
+                                            ],
+                                            "ignoreGlobalFilters": false,
+                                            "index": "logs-ovh_rancher.rancher-*-960433e767c752eed0d47e91bb882ebe1b74f084cb9edb7480251085fb6e15ae",
+                                            "query": {
+                                                "esql": "FROM logs-ovh_rancher.rancher-*\n| STATS `Distinct Services` = COUNT_DISTINCT(`ovh_rancher.rancher.id`)"
+                                            }
+                                        }
+                                    }
+                                }
+                            },
+                            "filters": [],
+                            "internalReferences": [
+                                {
+                                    "id": "logs-ovh_rancher.rancher-*-960433e767c752eed0d47e91bb882ebe1b74f084cb9edb7480251085fb6e15ae",
+                                    "name": "indexpattern-datasource-layer-layer_0",
+                                    "type": "index-pattern"
+                                }
+                            ],
+                            "query": {
+                                "esql": "FROM logs-ovh_rancher.rancher-*\n| STATS `Distinct Services` = COUNT_DISTINCT(`ovh_rancher.rancher.id`)"
+                            },
+                            "visualization": {
+                                "density": "default",
+                                "layerId": "layer_0",
+                                "layerType": "data",
+                                "metricAccessor": "metric_accessor_metric",
+                                "primaryAlign": "right",
+                                "primaryPosition": "bottom",
+                                "showBar": false,
+                                "titlesTextAlign": "left",
+                                "valueFontMode": "default"
+                            }
+                        },
+                        "title": "",
+                        "version": 3,
+                        "visualizationType": "lnsMetric"
+                    },
+                    "drilldowns": []
+                },
+                "gridData": {
+                    "h": 6,
+                    "i": "rancher-count",
+                    "sectionId": "fleet-health",
+                    "w": 12,
+                    "x": 0,
+                    "y": 0
+                },
+                "panelIndex": "rancher-count",
+                "type": "vis"
+            },
+            {
+                "embeddableConfig": {
+                    "attributes": {
+                        "references": [],
+                        "state": {
+                            "adHocDataViews": {
+                                "logs-ovh_rancher.rancher-*-57db47fb4ef54b1216c4ef54740c466512fdc00231bd6e6f6bc8794bfd10745e": {
+                                    "allowNoIndex": false,
+                                    "id": "logs-ovh_rancher.rancher-*-57db47fb4ef54b1216c4ef54740c466512fdc00231bd6e6f6bc8794bfd10745e",
+                                    "name": "logs-ovh_rancher.rancher-*",
+                                    "sourceFilters": [],
+                                    "title": "logs-ovh_rancher.rancher-*",
+                                    "type": "esql"
+                                }
+                            },
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "layer_0": {
+                                            "columns": [
+                                                {
+                                                    "columnId": "metric_accessor_metric",
+                                                    "fieldName": "Rancher services not READY",
+                                                    "meta": {
+                                                        "type": "number"
+                                                    }
+                                                }
+                                            ],
+                                            "ignoreGlobalFilters": false,
+                                            "index": "logs-ovh_rancher.rancher-*-57db47fb4ef54b1216c4ef54740c466512fdc00231bd6e6f6bc8794bfd10745e",
+                                            "query": {
+                                                "esql": "FROM logs-ovh_rancher.rancher-*\n| WHERE ovh_rancher.rancher.resource_status != \"READY\"\n| STATS `Rancher services not READY` = COUNT_DISTINCT(ovh_rancher.rancher.id)"
+                                            }
+                                        }
+                                    }
+                                }
+                            },
+                            "filters": [],
+                            "internalReferences": [
+                                {
+                                    "id": "logs-ovh_rancher.rancher-*-57db47fb4ef54b1216c4ef54740c466512fdc00231bd6e6f6bc8794bfd10745e",
+                                    "name": "indexpattern-datasource-layer-layer_0",
+                                    "type": "index-pattern"
+                                }
+                            ],
+                            "query": {
+                                "esql": "FROM logs-ovh_rancher.rancher-*\n| WHERE ovh_rancher.rancher.resource_status != \"READY\"\n| STATS `Rancher services not READY` = COUNT_DISTINCT(ovh_rancher.rancher.id)"
+                            },
+                            "visualization": {
+                                "density": "default",
+                                "layerId": "layer_0",
+                                "layerType": "data",
+                                "metricAccessor": "metric_accessor_metric",
+                                "primaryAlign": "right",
+                                "primaryPosition": "bottom",
+                                "showBar": false,
+                                "titlesTextAlign": "left",
+                                "valueFontMode": "default"
+                            }
+                        },
+                        "title": "",
+                        "version": 3,
+                        "visualizationType": "lnsMetric"
+                    },
+                    "drilldowns": []
+                },
+                "gridData": {
+                    "h": 6,
+                    "i": "rancher-not-ready",
+                    "sectionId": "fleet-health",
+                    "w": 12,
+                    "x": 12,
+                    "y": 0
+                },
+                "panelIndex": "rancher-not-ready",
+                "type": "vis"
+            },
+            {
+                "embeddableConfig": {
+                    "attributes": {
+                        "references": [],
+                        "state": {
+                            "adHocDataViews": {
+                                "logs-ovh_rancher.rancher-*-738f9f4808f7887f2bdc42e7501813016805e4fc82ff7ead1e0ba097caccf8ec": {
+                                    "allowNoIndex": false,
+                                    "id": "logs-ovh_rancher.rancher-*-738f9f4808f7887f2bdc42e7501813016805e4fc82ff7ead1e0ba097caccf8ec",
+                                    "name": "logs-ovh_rancher.rancher-*",
+                                    "sourceFilters": [],
+                                    "title": "logs-ovh_rancher.rancher-*",
+                                    "type": "esql"
+                                }
+                            },
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "layer_0": {
+                                            "columns": [
+                                                {
+                                                    "columnId": "metric_accessor_metric",
+                                                    "fieldName": "Total orchestrated vCPUs",
+                                                    "meta": {
+                                                        "type": "number"
+                                                    }
+                                                }
+                                            ],
+                                            "ignoreGlobalFilters": false,
+                                            "index": "logs-ovh_rancher.rancher-*-738f9f4808f7887f2bdc42e7501813016805e4fc82ff7ead1e0ba097caccf8ec",
+                                            "query": {
+                                                "esql": "FROM logs-ovh_rancher.rancher-*\n| STATS `max_vcpus` = MAX(ovh_rancher.rancher.current_state.usage.orchestrated_vcpus) BY `Service ID` = ovh_rancher.rancher.id\n| STATS `Total orchestrated vCPUs` = SUM(`max_vcpus`)"
+                                            }
+                                        }
+                                    }
+                                }
+                            },
+                            "filters": [],
+                            "internalReferences": [
+                                {
+                                    "id": "logs-ovh_rancher.rancher-*-738f9f4808f7887f2bdc42e7501813016805e4fc82ff7ead1e0ba097caccf8ec",
+                                    "name": "indexpattern-datasource-layer-layer_0",
+                                    "type": "index-pattern"
+                                }
+                            ],
+                            "query": {
+                                "esql": "FROM logs-ovh_rancher.rancher-*\n| STATS `max_vcpus` = MAX(ovh_rancher.rancher.current_state.usage.orchestrated_vcpus) BY `Service ID` = ovh_rancher.rancher.id\n| STATS `Total orchestrated vCPUs` = SUM(`max_vcpus`)"
+                            },
+                            "visualization": {
+                                "density": "default",
+                                "layerId": "layer_0",
+                                "layerType": "data",
+                                "metricAccessor": "metric_accessor_metric",
+                                "primaryAlign": "right",
+                                "primaryPosition": "bottom",
+                                "showBar": false,
+                                "titlesTextAlign": "left",
+                                "valueFontMode": "default"
+                            }
+                        },
+                        "title": "",
+                        "version": 3,
+                        "visualizationType": "lnsMetric"
+                    },
+                    "drilldowns": []
+                },
+                "gridData": {
+                    "h": 6,
+                    "i": "vcpus-total",
+                    "sectionId": "fleet-health",
+                    "w": 12,
+                    "x": 24,
+                    "y": 0
+                },
+                "panelIndex": "vcpus-total",
+                "type": "vis"
+            },
+            {
+                "embeddableConfig": {
+                    "attributes": {
+                        "references": [],
+                        "state": {
+                            "adHocDataViews": {
+                                "logs-ovh_rancher.rancher-*-4b28ba5b936461f0da7268c4fddc14ee377c78a7d6b0d33160524c200d92d301": {
+                                    "allowNoIndex": false,
+                                    "id": "logs-ovh_rancher.rancher-*-4b28ba5b936461f0da7268c4fddc14ee377c78a7d6b0d33160524c200d92d301",
+                                    "name": "logs-ovh_rancher.rancher-*",
+                                    "sourceFilters": [],
+                                    "title": "logs-ovh_rancher.rancher-*",
+                                    "type": "esql"
+                                }
+                            },
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "layer_0": {
+                                            "columns": [
+                                                {
+                                                    "columnId": "metric_accessor_metric",
+                                                    "fieldName": "Services with pending version change",
+                                                    "meta": {
+                                                        "type": "number"
+                                                    }
+                                                }
+                                            ],
+                                            "ignoreGlobalFilters": false,
+                                            "index": "logs-ovh_rancher.rancher-*-4b28ba5b936461f0da7268c4fddc14ee377c78a7d6b0d33160524c200d92d301",
+                                            "query": {
+                                                "esql": "FROM logs-ovh_rancher.rancher-*\n| WHERE ovh_rancher.rancher.current_state.version != ovh_rancher.rancher.target_spec.version\n| STATS `Services with pending version change` = COUNT_DISTINCT(ovh_rancher.rancher.id)"
+                                            }
+                                        }
+                                    }
+                                }
+                            },
+                            "filters": [],
+                            "internalReferences": [
+                                {
+                                    "id": "logs-ovh_rancher.rancher-*-4b28ba5b936461f0da7268c4fddc14ee377c78a7d6b0d33160524c200d92d301",
+                                    "name": "indexpattern-datasource-layer-layer_0",
+                                    "type": "index-pattern"
+                                }
+                            ],
+                            "query": {
+                                "esql": "FROM logs-ovh_rancher.rancher-*\n| WHERE ovh_rancher.rancher.current_state.version != ovh_rancher.rancher.target_spec.version\n| STATS `Services with pending version change` = COUNT_DISTINCT(ovh_rancher.rancher.id)"
+                            },
+                            "visualization": {
+                                "density": "default",
+                                "layerId": "layer_0",
+                                "layerType": "data",
+                                "metricAccessor": "metric_accessor_metric",
+                                "primaryAlign": "right",
+                                "primaryPosition": "bottom",
+                                "showBar": false,
+                                "titlesTextAlign": "left",
+                                "valueFontMode": "default"
+                            }
+                        },
+                        "title": "",
+                        "version": 3,
+                        "visualizationType": "lnsMetric"
+                    },
+                    "drilldowns": []
+                },
+                "gridData": {
+                    "h": 6,
+                    "i": "version-drift",
+                    "sectionId": "fleet-health",
+                    "w": 12,
+                    "x": 36,
+                    "y": 0
+                },
+                "panelIndex": "version-drift",
+                "type": "vis"
+            },
+            {
+                "embeddableConfig": {
+                    "attributes": {
+                        "references": [],
+                        "state": {
+                            "adHocDataViews": {
+                                "logs-ovh_rancher.rancher-*-@timestamp": {
+                                    "allowNoIndex": false,
+                                    "id": "logs-ovh_rancher.rancher-*-@timestamp",
+                                    "name": "logs-ovh_rancher.rancher-*",
+                                    "sourceFilters": [],
+                                    "timeFieldName": "@timestamp",
+                                    "title": "logs-ovh_rancher.rancher-*",
+                                    "type": "esql"
+                                }
+                            },
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "line_0": {
+                                            "columns": [
+                                                {
+                                                    "columnId": "line_0_x",
+                                                    "fieldName": "Time",
+                                                    "meta": {
+                                                        "type": "date"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "line_0_y_0",
+                                                    "fieldName": "Orchestrated vCPUs",
+                                                    "meta": {
+                                                        "type": "number"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "line_0_breakdown",
+                                                    "fieldName": "Name",
+                                                    "meta": {
+                                                        "type": "string"
+                                                    }
+                                                }
+                                            ],
+                                            "ignoreGlobalFilters": false,
+                                            "index": "logs-ovh_rancher.rancher-*-@timestamp",
+                                            "query": {
+                                                "esql": "FROM logs-ovh_rancher.rancher-*\n| STATS `Orchestrated vCPUs` = MAX(ovh_rancher.rancher.current_state.usage.orchestrated_vcpus) BY `Time` = TBUCKET(100, ?_tstart, ?_tend), `Name` = ovh_rancher.rancher.current_state.name"
+                                            },
+                                            "timeField": "@timestamp"
+                                        }
+                                    }
+                                }
+                            },
+                            "filters": [],
+                            "internalReferences": [
+                                {
+                                    "id": "logs-ovh_rancher.rancher-*-@timestamp",
+                                    "name": "indexpattern-datasource-layer-line_0",
+                                    "type": "index-pattern"
+                                }
+                            ],
+                            "query": {
+                                "esql": "FROM logs-ovh_rancher.rancher-*\n| STATS `Orchestrated vCPUs` = MAX(ovh_rancher.rancher.current_state.usage.orchestrated_vcpus) BY `Time` = TBUCKET(100, ?_tstart, ?_tend), `Name` = ovh_rancher.rancher.current_state.name"
+                            },
+                            "visualization": {
+                                "axisTitlesVisibilitySettings": {
+                                    "x": false,
+                                    "yLeft": false,
+                                    "yRight": true
+                                },
+                                "curveType": "LINEAR",
+                                "gridlinesVisibilitySettings": {
+                                    "x": true,
+                                    "yLeft": true,
+                                    "yRight": true
+                                },
+                                "hideEndzones": true,
+                                "labelsOrientation": {
+                                    "x": 0,
+                                    "yLeft": 0,
+                                    "yRight": 0
+                                },
+                                "layers": [
+                                    {
+                                        "accessors": [
+                                            "line_0_y_0"
+                                        ],
+                                        "colorMapping": {
+                                            "assignments": [],
+                                            "colorMode": {
+                                                "type": "categorical"
+                                            },
+                                            "paletteId": "default",
+                                            "specialAssignments": [
+                                                {
+                                                    "color": {
+                                                        "type": "loop"
+                                                    },
+                                                    "rules": [
+                                                        {
+                                                            "type": "other"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        },
+                                        "layerId": "line_0",
+                                        "layerType": "data",
+                                        "seriesType": "line",
+                                        "splitAccessors": [
+                                            "line_0_breakdown"
+                                        ],
+                                        "xAccessor": "line_0_x",
+                                        "yConfig": [
+                                            {
+                                                "axisMode": "left",
+                                                "forAccessor": "line_0_y_0"
+                                            }
+                                        ]
+                                    }
+                                ],
+                                "legend": {
+                                    "isVisible": true,
+                                    "legendStats": [
+                                        "average",
+                                        "min",
+                                        "max"
+                                    ],
+                                    "maxLines": 1,
+                                    "position": "bottom",
+                                    "showSingleSeries": true
+                                },
+                                "pointVisibility": "auto",
+                                "preferredSeriesType": "line",
+                                "showCurrentTimeMarker": false,
+                                "tickLabelsVisibilitySettings": {
+                                    "x": true,
+                                    "yLeft": true,
+                                    "yRight": true
+                                },
+                                "xExtent": {
+                                    "mode": "dataBounds",
+                                    "niceValues": false
+                                },
+                                "yLeftExtent": {
+                                    "mode": "full",
+                                    "niceValues": true
+                                },
+                                "yLeftScale": "linear"
+                            }
+                        },
+                        "title": "Orchestrated vCPUs by name over time",
+                        "version": 3,
+                        "visualizationType": "lnsXY"
+                    },
+                    "drilldowns": [],
+                    "title": "Orchestrated vCPUs by name over time"
+                },
+                "gridData": {
+                    "h": 10,
+                    "i": "vcpus-over-time",
+                    "sectionId": "fleet-health",
+                    "w": 24,
+                    "x": 0,
+                    "y": 6
+                },
+                "panelIndex": "vcpus-over-time",
+                "type": "vis"
+            },
+            {
+                "embeddableConfig": {
+                    "attributes": {
+                        "references": [],
+                        "state": {
+                            "adHocDataViews": {
+                                "logs-ovh_rancher.rancher-*-39fb10b37f4ea589298840974d6a817f525694dbabd99156559574cce2219050": {
+                                    "allowNoIndex": false,
+                                    "id": "logs-ovh_rancher.rancher-*-39fb10b37f4ea589298840974d6a817f525694dbabd99156559574cce2219050",
+                                    "name": "logs-ovh_rancher.rancher-*",
+                                    "sourceFilters": [],
+                                    "title": "logs-ovh_rancher.rancher-*",
+                                    "type": "esql"
+                                }
+                            },
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "layer_0": {
+                                            "columns": [
+                                                {
+                                                    "columnId": "datatable_accessor_row_0",
+                                                    "customLabel": true,
+                                                    "fieldName": "ovh_rancher.rancher.current_state.name",
+                                                    "label": "Service name",
+                                                    "meta": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "datatable_accessor_row_1",
+                                                    "customLabel": true,
+                                                    "fieldName": "last seen timestamp",
+                                                    "label": "Last seen",
+                                                    "meta": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "datatable_accessor_row_2",
+                                                    "customLabel": true,
+                                                    "fieldName": "cloud.region",
+                                                    "label": "Region",
+                                                    "meta": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "datatable_accessor_row_3",
+                                                    "customLabel": true,
+                                                    "fieldName": "ovh_rancher.rancher.resource_status",
+                                                    "label": "Resource status",
+                                                    "meta": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "datatable_accessor_row_4",
+                                                    "customLabel": true,
+                                                    "fieldName": "ovh_rancher.rancher.current_state.plan",
+                                                    "label": "Plan",
+                                                    "meta": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "datatable_accessor_row_5",
+                                                    "customLabel": true,
+                                                    "fieldName": "ovh_rancher.rancher.current_state.version",
+                                                    "label": "Current version",
+                                                    "meta": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "datatable_accessor_row_6",
+                                                    "customLabel": true,
+                                                    "fieldName": "ovh_rancher.rancher.target_spec.version",
+                                                    "label": "Target version",
+                                                    "meta": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "datatable_accessor_row_7",
+                                                    "customLabel": true,
+                                                    "fieldName": "ovh_rancher.rancher.current_state.url",
+                                                    "label": "URL",
+                                                    "meta": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "datatable_accessor_metric_0",
+                                                    "customLabel": true,
+                                                    "fieldName": "max ovh_rancher.rancher.current_state.usage.orchestrated_vcpus",
+                                                    "inMetricDimension": true,
+                                                    "label": "Max orchestrated vCPUs",
+                                                    "meta": {
+                                                        "type": "number"
+                                                    }
+                                                }
+                                            ],
+                                            "ignoreGlobalFilters": false,
+                                            "index": "logs-ovh_rancher.rancher-*-39fb10b37f4ea589298840974d6a817f525694dbabd99156559574cce2219050",
+                                            "query": {
+                                                "esql": "FROM logs-ovh_rancher.rancher-*\n| STATS `last seen timestamp` = MAX(@timestamp), `cloud.region` = TOP(cloud.region, 1, \"desc\"), `ovh_rancher.rancher.resource_status` = TOP(ovh_rancher.rancher.resource_status, 1, \"desc\"), `ovh_rancher.rancher.current_state.plan` = TOP(ovh_rancher.rancher.current_state.plan, 1, \"desc\"), `ovh_rancher.rancher.current_state.version` = TOP(ovh_rancher.rancher.current_state.version, 1, \"desc\"), `ovh_rancher.rancher.target_spec.version` = TOP(ovh_rancher.rancher.target_spec.version, 1, \"desc\"), `max ovh_rancher.rancher.current_state.usage.orchestrated_vcpus` = MAX(ovh_rancher.rancher.current_state.usage.orchestrated_vcpus), `ovh_rancher.rancher.current_state.url` = TOP(ovh_rancher.rancher.current_state.url, 1, \"desc\") BY `ovh_rancher.rancher.current_state.name`\n| SORT `ovh_rancher.rancher.current_state.name` ASC\n| LIMIT 100"
+                                            }
+                                        }
+                                    }
+                                }
+                            },
+                            "filters": [],
+                            "internalReferences": [
+                                {
+                                    "id": "logs-ovh_rancher.rancher-*-39fb10b37f4ea589298840974d6a817f525694dbabd99156559574cce2219050",
+                                    "name": "indexpattern-datasource-layer-layer_0",
+                                    "type": "index-pattern"
+                                }
+                            ],
+                            "query": {
+                                "esql": "FROM logs-ovh_rancher.rancher-*\n| STATS `last seen timestamp` = MAX(@timestamp), `cloud.region` = TOP(cloud.region, 1, \"desc\"), `ovh_rancher.rancher.resource_status` = TOP(ovh_rancher.rancher.resource_status, 1, \"desc\"), `ovh_rancher.rancher.current_state.plan` = TOP(ovh_rancher.rancher.current_state.plan, 1, \"desc\"), `ovh_rancher.rancher.current_state.version` = TOP(ovh_rancher.rancher.current_state.version, 1, \"desc\"), `ovh_rancher.rancher.target_spec.version` = TOP(ovh_rancher.rancher.target_spec.version, 1, \"desc\"), `max ovh_rancher.rancher.current_state.usage.orchestrated_vcpus` = MAX(ovh_rancher.rancher.current_state.usage.orchestrated_vcpus), `ovh_rancher.rancher.current_state.url` = TOP(ovh_rancher.rancher.current_state.url, 1, \"desc\") BY `ovh_rancher.rancher.current_state.name`\n| SORT `ovh_rancher.rancher.current_state.name` ASC\n| LIMIT 100"
+                            },
+                            "visualization": {
+                                "columns": [
+                                    {
+                                        "alignment": "left",
+                                        "columnId": "datatable_accessor_row_0",
+                                        "hidden": false,
+                                        "isMetric": false,
+                                        "isTransposed": false,
+                                        "oneClickFilter": false
+                                    },
+                                    {
+                                        "alignment": "left",
+                                        "columnId": "datatable_accessor_row_1",
+                                        "hidden": false,
+                                        "isMetric": false,
+                                        "isTransposed": false,
+                                        "oneClickFilter": false
+                                    },
+                                    {
+                                        "alignment": "left",
+                                        "columnId": "datatable_accessor_row_2",
+                                        "hidden": false,
+                                        "isMetric": false,
+                                        "isTransposed": false,
+                                        "oneClickFilter": false
+                                    },
+                                    {
+                                        "alignment": "left",
+                                        "colorMapping": {
+                                            "assignments": [],
+                                            "colorMode": {
+                                                "type": "categorical"
+                                            },
+                                            "paletteId": "default",
+                                            "specialAssignments": [
+                                                {
+                                                    "color": {
+                                                        "type": "loop"
+                                                    },
+                                                    "rules": [
+                                                        {
+                                                            "type": "other"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        },
+                                        "colorMode": "badge",
+                                        "columnId": "datatable_accessor_row_3",
+                                        "hidden": false,
+                                        "isMetric": false,
+                                        "isTransposed": false,
+                                        "oneClickFilter": false
+                                    },
+                                    {
+                                        "alignment": "left",
+                                        "columnId": "datatable_accessor_row_4",
+                                        "hidden": false,
+                                        "isMetric": false,
+                                        "isTransposed": false,
+                                        "oneClickFilter": false
+                                    },
+                                    {
+                                        "alignment": "left",
+                                        "columnId": "datatable_accessor_row_5",
+                                        "hidden": false,
+                                        "isMetric": false,
+                                        "isTransposed": false,
+                                        "oneClickFilter": false
+                                    },
+                                    {
+                                        "alignment": "left",
+                                        "columnId": "datatable_accessor_row_6",
+                                        "hidden": false,
+                                        "isMetric": false,
+                                        "isTransposed": false,
+                                        "oneClickFilter": false
+                                    },
+                                    {
+                                        "alignment": "left",
+                                        "columnId": "datatable_accessor_row_7",
+                                        "hidden": false,
+                                        "isMetric": false,
+                                        "isTransposed": false,
+                                        "oneClickFilter": false
+                                    },
+                                    {
+                                        "alignment": "right",
+                                        "columnId": "datatable_accessor_metric_0",
+                                        "hidden": false,
+                                        "isMetric": true,
+                                        "isTransposed": false
+                                    }
+                                ],
+                                "layerId": "layer_0",
+                                "layerType": "data"
+                            }
+                        },
+                        "title": "Latest state per Rancher service",
+                        "version": 3,
+                        "visualizationType": "lnsDatatable"
+                    },
+                    "drilldowns": [],
+                    "title": "Latest state per Rancher service"
+                },
+                "gridData": {
+                    "h": 12,
+                    "i": "inventory-table",
+                    "sectionId": "fleet-health",
+                    "w": 36,
+                    "x": 12,
+                    "y": 16
+                },
+                "panelIndex": "inventory-table",
+                "type": "vis"
+            },
+            {
+                "embeddableConfig": {
+                    "attributes": {
+                        "references": [],
+                        "state": {
+                            "adHocDataViews": {
+                                "logs-ovh_rancher.rancher-*-33c00c8116dd288dc4b55a6db3512089ea01ee35a1ec74da856eed1afb8327c0": {
+                                    "allowNoIndex": false,
+                                    "id": "logs-ovh_rancher.rancher-*-33c00c8116dd288dc4b55a6db3512089ea01ee35a1ec74da856eed1afb8327c0",
+                                    "name": "logs-ovh_rancher.rancher-*",
+                                    "sourceFilters": [],
+                                    "title": "logs-ovh_rancher.rancher-*",
+                                    "type": "esql"
+                                }
+                            },
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "layer_0": {
+                                            "columns": [
+                                                {
+                                                    "columnId": "partition_value_accessor_metric_0",
+                                                    "fieldName": "Distinct Services",
+                                                    "meta": {
+                                                        "type": "number"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "partition_value_accessor_group_by_0",
+                                                    "fieldName": "cloud.region",
+                                                    "meta": {
+                                                        "type": "string"
+                                                    }
+                                                }
+                                            ],
+                                            "ignoreGlobalFilters": false,
+                                            "index": "logs-ovh_rancher.rancher-*-33c00c8116dd288dc4b55a6db3512089ea01ee35a1ec74da856eed1afb8327c0",
+                                            "query": {
+                                                "esql": "FROM logs-ovh_rancher.rancher-*\n| STATS `Distinct Services` = COUNT_DISTINCT(`ovh_rancher.rancher.id`) BY `cloud.region`\n| SORT `Distinct Services` DESC\n| LIMIT 10"
+                                            }
+                                        }
+                                    }
+                                }
+                            },
+                            "filters": [],
+                            "internalReferences": [
+                                {
+                                    "id": "logs-ovh_rancher.rancher-*-33c00c8116dd288dc4b55a6db3512089ea01ee35a1ec74da856eed1afb8327c0",
+                                    "name": "indexpattern-datasource-layer-layer_0",
+                                    "type": "index-pattern"
+                                }
+                            ],
+                            "query": {
+                                "esql": "FROM logs-ovh_rancher.rancher-*\n| STATS `Distinct Services` = COUNT_DISTINCT(`ovh_rancher.rancher.id`) BY `cloud.region`\n| SORT `Distinct Services` DESC\n| LIMIT 10"
+                            },
+                            "visualization": {
+                                "layers": [
+                                    {
+                                        "allowMultipleMetrics": false,
+                                        "categoryDisplay": "default",
+                                        "colorMapping": {
+                                            "assignments": [],
+                                            "colorMode": {
+                                                "type": "categorical"
+                                            },
+                                            "paletteId": "default",
+                                            "specialAssignments": [
+                                                {
+                                                    "color": {
+                                                        "type": "loop"
+                                                    },
+                                                    "rules": [
+                                                        {
+                                                            "type": "other"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        },
+                                        "emptySizeRatio": 0.54,
+                                        "layerId": "layer_0",
+                                        "layerType": "data",
+                                        "legendDisplay": "default",
+                                        "metrics": [
+                                            "partition_value_accessor_metric_0"
+                                        ],
+                                        "numberDisplay": "percent",
+                                        "primaryGroups": [
+                                            "partition_value_accessor_group_by_0"
+                                        ],
+                                        "truncateLegend": false
+                                    }
+                                ],
+                                "shape": "donut"
+                            }
+                        },
+                        "title": "Distinct Rancher services by cloud region",
+                        "version": 3,
+                        "visualizationType": "lnsPie"
+                    },
+                    "drilldowns": [],
+                    "title": "Distinct Rancher services by cloud region"
+                },
+                "gridData": {
+                    "h": 12,
+                    "i": "by-region",
+                    "sectionId": "fleet-health",
+                    "w": 12,
+                    "x": 0,
+                    "y": 16
+                },
+                "panelIndex": "by-region",
+                "type": "vis"
+            },
+            {
+                "embeddableConfig": {
+                    "attributes": {
+                        "references": [],
+                        "state": {
+                            "adHocDataViews": {
+                                "logs-ovh_rancher.rancher-*-e05ae058630afe60e9a731477834734125fc106e42597eab86db1243f14e3e0c": {
+                                    "allowNoIndex": false,
+                                    "id": "logs-ovh_rancher.rancher-*-e05ae058630afe60e9a731477834734125fc106e42597eab86db1243f14e3e0c",
+                                    "name": "logs-ovh_rancher.rancher-*",
+                                    "sourceFilters": [],
+                                    "title": "logs-ovh_rancher.rancher-*",
+                                    "type": "esql"
+                                }
+                            },
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "bar_horizontal_0": {
+                                            "columns": [
+                                                {
+                                                    "columnId": "bar_horizontal_0_x",
+                                                    "fieldName": "Version",
+                                                    "meta": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "bar_horizontal_0_y_0",
+                                                    "fieldName": "Distinct Services",
+                                                    "meta": {
+                                                        "type": "number"
+                                                    }
+                                                }
+                                            ],
+                                            "ignoreGlobalFilters": false,
+                                            "index": "logs-ovh_rancher.rancher-*-e05ae058630afe60e9a731477834734125fc106e42597eab86db1243f14e3e0c",
+                                            "query": {
+                                                "esql": "FROM logs-ovh_rancher.rancher-*\n| STATS `Distinct Services` = COUNT_DISTINCT(`ovh_rancher.rancher.id`) BY `Version` = `ovh_rancher.rancher.current_state.version`\n| SORT `Distinct Services` DESC\n| LIMIT 10"
+                                            }
+                                        }
+                                    }
+                                }
+                            },
+                            "filters": [],
+                            "internalReferences": [
+                                {
+                                    "id": "logs-ovh_rancher.rancher-*-e05ae058630afe60e9a731477834734125fc106e42597eab86db1243f14e3e0c",
+                                    "name": "indexpattern-datasource-layer-bar_horizontal_0",
+                                    "type": "index-pattern"
+                                }
+                            ],
+                            "query": {
+                                "esql": "FROM logs-ovh_rancher.rancher-*\n| STATS `Distinct Services` = COUNT_DISTINCT(`ovh_rancher.rancher.id`) BY `Version` = `ovh_rancher.rancher.current_state.version`\n| SORT `Distinct Services` DESC\n| LIMIT 10"
+                            },
+                            "visualization": {
+                                "axisTitlesVisibilitySettings": {
+                                    "x": false,
+                                    "yLeft": false,
+                                    "yRight": true
+                                },
+                                "gridlinesVisibilitySettings": {
+                                    "x": true,
+                                    "yLeft": true,
+                                    "yRight": true
+                                },
+                                "hideEndzones": true,
+                                "labelsOrientation": {
+                                    "x": 0,
+                                    "yLeft": 0,
+                                    "yRight": 0
+                                },
+                                "layers": [
+                                    {
+                                        "accessors": [
+                                            "bar_horizontal_0_y_0"
+                                        ],
+                                        "layerId": "bar_horizontal_0",
+                                        "layerType": "data",
+                                        "seriesType": "bar_horizontal",
+                                        "xAccessor": "bar_horizontal_0_x",
+                                        "yConfig": [
+                                            {
+                                                "axisMode": "left",
+                                                "forAccessor": "bar_horizontal_0_y_0"
+                                            }
+                                        ]
+                                    }
+                                ],
+                                "legend": {
+                                    "isVisible": true,
+                                    "layout": "list",
+                                    "position": "bottom"
+                                },
+                                "minBarHeight": 1,
+                                "preferredSeriesType": "bar_horizontal",
+                                "showCurrentTimeMarker": false,
+                                "tickLabelsVisibilitySettings": {
+                                    "x": true,
+                                    "yLeft": true,
+                                    "yRight": true
+                                },
+                                "valueLabels": "hide",
+                                "xExtent": {
+                                    "mode": "dataBounds",
+                                    "niceValues": false
+                                },
+                                "yLeftExtent": {
+                                    "mode": "full",
+                                    "niceValues": true
+                                },
+                                "yLeftScale": "linear"
+                            }
+                        },
+                        "title": "Distinct Rancher services by version",
+                        "version": 3,
+                        "visualizationType": "lnsXY"
+                    },
+                    "drilldowns": [],
+                    "title": "Distinct Rancher services by version"
+                },
+                "gridData": {
+                    "h": 10,
+                    "i": "by-version",
+                    "sectionId": "fleet-health",
+                    "w": 24,
+                    "x": 24,
+                    "y": 6
+                },
+                "panelIndex": "by-version",
+                "type": "vis"
+            },
+            {
+                "embeddableConfig": {
+                    "attributes": {
+                        "references": [],
+                        "state": {
+                            "adHocDataViews": {
+                                "logs-ovh_rancher.rancher-*-211261ddd4731020b0553529c6ee6900e9b101a06f306afc44729f2fbfef08bc": {
+                                    "allowNoIndex": false,
+                                    "id": "logs-ovh_rancher.rancher-*-211261ddd4731020b0553529c6ee6900e9b101a06f306afc44729f2fbfef08bc",
+                                    "name": "logs-ovh_rancher.rancher-*",
+                                    "sourceFilters": [],
+                                    "title": "logs-ovh_rancher.rancher-*",
+                                    "type": "esql"
+                                }
+                            },
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "layer_0": {
+                                            "columns": [
+                                                {
+                                                    "columnId": "metric_accessor_metric",
+                                                    "fieldName": "Services with IAM auth disabled",
+                                                    "meta": {
+                                                        "type": "number"
+                                                    }
+                                                }
+                                            ],
+                                            "ignoreGlobalFilters": false,
+                                            "index": "logs-ovh_rancher.rancher-*-211261ddd4731020b0553529c6ee6900e9b101a06f306afc44729f2fbfef08bc",
+                                            "query": {
+                                                "esql": "FROM logs-ovh_rancher.rancher-*\n| WHERE ovh_rancher.rancher.current_state.iam_auth_enabled == false\n| STATS `Services with IAM auth disabled` = COUNT_DISTINCT(ovh_rancher.rancher.id)"
+                                            }
+                                        }
+                                    }
+                                }
+                            },
+                            "filters": [],
+                            "internalReferences": [
+                                {
+                                    "id": "logs-ovh_rancher.rancher-*-211261ddd4731020b0553529c6ee6900e9b101a06f306afc44729f2fbfef08bc",
+                                    "name": "indexpattern-datasource-layer-layer_0",
+                                    "type": "index-pattern"
+                                }
+                            ],
+                            "query": {
+                                "esql": "FROM logs-ovh_rancher.rancher-*\n| WHERE ovh_rancher.rancher.current_state.iam_auth_enabled == false\n| STATS `Services with IAM auth disabled` = COUNT_DISTINCT(ovh_rancher.rancher.id)"
+                            },
+                            "visualization": {
+                                "density": "default",
+                                "layerId": "layer_0",
+                                "layerType": "data",
+                                "metricAccessor": "metric_accessor_metric",
+                                "primaryAlign": "right",
+                                "primaryPosition": "bottom",
+                                "showBar": false,
+                                "titlesTextAlign": "left",
+                                "valueFontMode": "default"
+                            }
+                        },
+                        "title": "",
+                        "version": 3,
+                        "visualizationType": "lnsMetric"
+                    },
+                    "drilldowns": []
+                },
+                "gridData": {
+                    "h": 5,
+                    "i": "iam-disabled",
+                    "sectionId": "security",
+                    "w": 24,
+                    "x": 0,
+                    "y": 0
+                },
+                "panelIndex": "iam-disabled",
+                "type": "vis"
+            },
+            {
+                "embeddableConfig": {
+                    "attributes": {
+                        "references": [],
+                        "state": {
+                            "adHocDataViews": {
+                                "logs-ovh_rancher.rancher-*-c9eb63a6d93a9794e8e521d70872b34617048f7403f120484d90a0162c36acf9": {
+                                    "allowNoIndex": false,
+                                    "id": "logs-ovh_rancher.rancher-*-c9eb63a6d93a9794e8e521d70872b34617048f7403f120484d90a0162c36acf9",
+                                    "name": "logs-ovh_rancher.rancher-*",
+                                    "sourceFilters": [],
+                                    "title": "logs-ovh_rancher.rancher-*",
+                                    "type": "esql"
+                                }
+                            },
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "layer_0": {
+                                            "columns": [
+                                                {
+                                                    "columnId": "metric_accessor_metric",
+                                                    "fieldName": "Services without IP restrictions",
+                                                    "meta": {
+                                                        "type": "number"
+                                                    }
+                                                }
+                                            ],
+                                            "ignoreGlobalFilters": false,
+                                            "index": "logs-ovh_rancher.rancher-*-c9eb63a6d93a9794e8e521d70872b34617048f7403f120484d90a0162c36acf9",
+                                            "query": {
+                                                "esql": "FROM logs-ovh_rancher.rancher-*\n| WHERE ovh_rancher.rancher.current_state.ip_restrictions.cidr_block IS NULL\n| STATS `Services without IP restrictions` = COUNT_DISTINCT(ovh_rancher.rancher.id)"
+                                            }
+                                        }
+                                    }
+                                }
+                            },
+                            "filters": [],
+                            "internalReferences": [
+                                {
+                                    "id": "logs-ovh_rancher.rancher-*-c9eb63a6d93a9794e8e521d70872b34617048f7403f120484d90a0162c36acf9",
+                                    "name": "indexpattern-datasource-layer-layer_0",
+                                    "type": "index-pattern"
+                                }
+                            ],
+                            "query": {
+                                "esql": "FROM logs-ovh_rancher.rancher-*\n| WHERE ovh_rancher.rancher.current_state.ip_restrictions.cidr_block IS NULL\n| STATS `Services without IP restrictions` = COUNT_DISTINCT(ovh_rancher.rancher.id)"
+                            },
+                            "visualization": {
+                                "density": "default",
+                                "layerId": "layer_0",
+                                "layerType": "data",
+                                "metricAccessor": "metric_accessor_metric",
+                                "primaryAlign": "right",
+                                "primaryPosition": "bottom",
+                                "showBar": false,
+                                "titlesTextAlign": "left",
+                                "valueFontMode": "default"
+                            }
+                        },
+                        "title": "",
+                        "version": 3,
+                        "visualizationType": "lnsMetric"
+                    },
+                    "drilldowns": []
+                },
+                "gridData": {
+                    "h": 5,
+                    "i": "no-ip-restriction",
+                    "sectionId": "security",
+                    "w": 24,
+                    "x": 0,
+                    "y": 5
+                },
+                "panelIndex": "no-ip-restriction",
+                "type": "vis"
+            },
+            {
+                "embeddableConfig": {
+                    "attributes": {
+                        "references": [],
+                        "state": {
+                            "adHocDataViews": {
+                                "logs-ovh_rancher.task-*-c779353b67f0e1a8d30acbe28f5d728fedb2df672fb2174a8136b4a5cf9f2911": {
+                                    "allowNoIndex": false,
+                                    "id": "logs-ovh_rancher.task-*-c779353b67f0e1a8d30acbe28f5d728fedb2df672fb2174a8136b4a5cf9f2911",
+                                    "name": "logs-ovh_rancher.task-*",
+                                    "sourceFilters": [],
+                                    "title": "logs-ovh_rancher.task-*",
+                                    "type": "esql"
+                                }
+                            },
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "bar_horizontal_0": {
+                                            "columns": [
+                                                {
+                                                    "columnId": "bar_horizontal_0_x",
+                                                    "fieldName": "ovh_rancher.task.rancher_id",
+                                                    "meta": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "bar_horizontal_0_y_0",
+                                                    "fieldName": "Admin credential resets",
+                                                    "meta": {
+                                                        "type": "number"
+                                                    }
+                                                }
+                                            ],
+                                            "ignoreGlobalFilters": false,
+                                            "index": "logs-ovh_rancher.task-*-c779353b67f0e1a8d30acbe28f5d728fedb2df672fb2174a8136b4a5cf9f2911",
+                                            "query": {
+                                                "esql": "FROM logs-ovh_rancher.task-*\n| WHERE ovh_rancher.task.type == \"RANCHER_ADMIN_CREDENTIALS_RESET\"\n| STATS `Admin credential resets` = COUNT(*) BY ovh_rancher.task.rancher_id\n| SORT `Admin credential resets` DESC\n| LIMIT 10"
+                                            }
+                                        }
+                                    }
+                                }
+                            },
+                            "filters": [],
+                            "internalReferences": [
+                                {
+                                    "id": "logs-ovh_rancher.task-*-c779353b67f0e1a8d30acbe28f5d728fedb2df672fb2174a8136b4a5cf9f2911",
+                                    "name": "indexpattern-datasource-layer-bar_horizontal_0",
+                                    "type": "index-pattern"
+                                }
+                            ],
+                            "query": {
+                                "esql": "FROM logs-ovh_rancher.task-*\n| WHERE ovh_rancher.task.type == \"RANCHER_ADMIN_CREDENTIALS_RESET\"\n| STATS `Admin credential resets` = COUNT(*) BY ovh_rancher.task.rancher_id\n| SORT `Admin credential resets` DESC\n| LIMIT 10"
+                            },
+                            "visualization": {
+                                "axisTitlesVisibilitySettings": {
+                                    "x": false,
+                                    "yLeft": false,
+                                    "yRight": true
+                                },
+                                "gridlinesVisibilitySettings": {
+                                    "x": true,
+                                    "yLeft": true,
+                                    "yRight": true
+                                },
+                                "hideEndzones": true,
+                                "labelsOrientation": {
+                                    "x": 0,
+                                    "yLeft": 0,
+                                    "yRight": 0
+                                },
+                                "layers": [
+                                    {
+                                        "accessors": [
+                                            "bar_horizontal_0_y_0"
+                                        ],
+                                        "layerId": "bar_horizontal_0",
+                                        "layerType": "data",
+                                        "seriesType": "bar_horizontal",
+                                        "xAccessor": "bar_horizontal_0_x",
+                                        "yConfig": [
+                                            {
+                                                "axisMode": "left",
+                                                "forAccessor": "bar_horizontal_0_y_0"
+                                            }
+                                        ]
+                                    }
+                                ],
+                                "legend": {
+                                    "isVisible": true,
+                                    "layout": "list",
+                                    "position": "bottom"
+                                },
+                                "minBarHeight": 1,
+                                "preferredSeriesType": "bar_horizontal",
+                                "showCurrentTimeMarker": false,
+                                "tickLabelsVisibilitySettings": {
+                                    "x": true,
+                                    "yLeft": true,
+                                    "yRight": true
+                                },
+                                "valueLabels": "hide",
+                                "xExtent": {
+                                    "mode": "dataBounds",
+                                    "niceValues": false
+                                },
+                                "yLeftExtent": {
+                                    "mode": "full",
+                                    "niceValues": true
+                                },
+                                "yLeftScale": "linear"
+                            }
+                        },
+                        "title": "Admin credential resets per Rancher",
+                        "version": 3,
+                        "visualizationType": "lnsXY"
+                    },
+                    "drilldowns": [],
+                    "title": "Admin credential resets per Rancher"
+                },
+                "gridData": {
+                    "h": 10,
+                    "i": "cred-resets",
+                    "sectionId": "security",
+                    "w": 24,
+                    "x": 24,
+                    "y": 0
+                },
+                "panelIndex": "cred-resets",
+                "type": "vis"
+            },
+            {
+                "embeddableConfig": {
+                    "attributes": {
+                        "references": [],
+                        "state": {
+                            "adHocDataViews": {
+                                "logs-ovh_rancher.rancher-*-e8ea140dcb652015f4bb783a64eb903333b9866e97ec33e73fffd37c172d6201": {
+                                    "allowNoIndex": false,
+                                    "id": "logs-ovh_rancher.rancher-*-e8ea140dcb652015f4bb783a64eb903333b9866e97ec33e73fffd37c172d6201",
+                                    "name": "logs-ovh_rancher.rancher-*",
+                                    "sourceFilters": [],
+                                    "title": "logs-ovh_rancher.rancher-*",
+                                    "type": "esql"
+                                }
+                            },
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "layer_0": {
+                                            "columns": [
+                                                {
+                                                    "columnId": "datatable_accessor_row_0",
+                                                    "fieldName": "Rancher Name",
+                                                    "meta": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "datatable_accessor_metric_0",
+                                                    "fieldName": "Rancher ID",
+                                                    "inMetricDimension": true,
+                                                    "meta": {
+                                                        "type": "number"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "datatable_accessor_metric_1",
+                                                    "fieldName": "IAM Auth Enabled",
+                                                    "inMetricDimension": true,
+                                                    "meta": {
+                                                        "type": "number"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "datatable_accessor_metric_2",
+                                                    "fieldName": "CIDR Blocks",
+                                                    "inMetricDimension": true,
+                                                    "meta": {
+                                                        "type": "number"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "datatable_accessor_metric_3",
+                                                    "fieldName": "Descriptions",
+                                                    "inMetricDimension": true,
+                                                    "meta": {
+                                                        "type": "number"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "datatable_accessor_metric_4",
+                                                    "fieldName": "Egress CIDR Blocks",
+                                                    "inMetricDimension": true,
+                                                    "meta": {
+                                                        "type": "number"
+                                                    }
+                                                }
+                                            ],
+                                            "ignoreGlobalFilters": false,
+                                            "index": "logs-ovh_rancher.rancher-*-e8ea140dcb652015f4bb783a64eb903333b9866e97ec33e73fffd37c172d6201",
+                                            "query": {
+                                                "esql": "FROM logs-ovh_rancher.rancher-*\n| STATS `Rancher ID` = TOP(`ovh_rancher.rancher.id`, 1), `IAM Auth Enabled` = TOP(`ovh_rancher.rancher.current_state.iam_auth_enabled`, 1), `CIDR Blocks` = VALUES(`ovh_rancher.rancher.current_state.ip_restrictions.cidr_block`), `Descriptions` = VALUES(`ovh_rancher.rancher.current_state.ip_restrictions.description`), `Egress CIDR Blocks` = VALUES(`ovh_rancher.rancher.current_state.networking.egress_cidr_blocks`) BY `Rancher Name` = `ovh_rancher.rancher.current_state.name`\n| LIMIT 100"
+                                            }
+                                        }
+                                    }
+                                }
+                            },
+                            "filters": [],
+                            "internalReferences": [
+                                {
+                                    "id": "logs-ovh_rancher.rancher-*-e8ea140dcb652015f4bb783a64eb903333b9866e97ec33e73fffd37c172d6201",
+                                    "name": "indexpattern-datasource-layer-layer_0",
+                                    "type": "index-pattern"
+                                }
+                            ],
+                            "query": {
+                                "esql": "FROM logs-ovh_rancher.rancher-*\n| STATS `Rancher ID` = TOP(`ovh_rancher.rancher.id`, 1), `IAM Auth Enabled` = TOP(`ovh_rancher.rancher.current_state.iam_auth_enabled`, 1), `CIDR Blocks` = VALUES(`ovh_rancher.rancher.current_state.ip_restrictions.cidr_block`), `Descriptions` = VALUES(`ovh_rancher.rancher.current_state.ip_restrictions.description`), `Egress CIDR Blocks` = VALUES(`ovh_rancher.rancher.current_state.networking.egress_cidr_blocks`) BY `Rancher Name` = `ovh_rancher.rancher.current_state.name`\n| LIMIT 100"
+                            },
+                            "visualization": {
+                                "columns": [
+                                    {
+                                        "alignment": "left",
+                                        "columnId": "datatable_accessor_row_0",
+                                        "hidden": false,
+                                        "isMetric": false,
+                                        "isTransposed": false,
+                                        "oneClickFilter": false
+                                    },
+                                    {
+                                        "alignment": "right",
+                                        "columnId": "datatable_accessor_metric_0",
+                                        "hidden": false,
+                                        "isMetric": true,
+                                        "isTransposed": false
+                                    },
+                                    {
+                                        "alignment": "right",
+                                        "columnId": "datatable_accessor_metric_1",
+                                        "hidden": false,
+                                        "isMetric": true,
+                                        "isTransposed": false
+                                    },
+                                    {
+                                        "alignment": "right",
+                                        "columnId": "datatable_accessor_metric_2",
+                                        "hidden": false,
+                                        "isMetric": true,
+                                        "isTransposed": false
+                                    },
+                                    {
+                                        "alignment": "right",
+                                        "columnId": "datatable_accessor_metric_3",
+                                        "hidden": false,
+                                        "isMetric": true,
+                                        "isTransposed": false
+                                    },
+                                    {
+                                        "alignment": "right",
+                                        "columnId": "datatable_accessor_metric_4",
+                                        "hidden": false,
+                                        "isMetric": true,
+                                        "isTransposed": false
+                                    }
+                                ],
+                                "layerId": "layer_0",
+                                "layerType": "data"
+                            }
+                        },
+                        "title": "Rancher Security Posture by Service",
+                        "version": 3,
+                        "visualizationType": "lnsDatatable"
+                    },
+                    "drilldowns": [],
+                    "title": "Rancher Security Posture by Service"
+                },
+                "gridData": {
+                    "h": 14,
+                    "i": "security-table",
+                    "sectionId": "security",
+                    "w": 48,
+                    "x": 0,
+                    "y": 10
+                },
+                "panelIndex": "security-table",
+                "type": "vis"
+            },
+            {
+                "embeddableConfig": {
+                    "attributes": {
+                        "references": [],
+                        "state": {
+                            "adHocDataViews": {
+                                "logs-ovh_rancher.task-*-90633d2c311beffdbdb6cefcd77c0071c9b9230cf1470354f3d4a223efd5d39f": {
+                                    "allowNoIndex": false,
+                                    "id": "logs-ovh_rancher.task-*-90633d2c311beffdbdb6cefcd77c0071c9b9230cf1470354f3d4a223efd5d39f",
+                                    "name": "logs-ovh_rancher.task-*",
+                                    "sourceFilters": [],
+                                    "title": "logs-ovh_rancher.task-*",
+                                    "type": "esql"
+                                }
+                            },
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "layer_0": {
+                                            "columns": [
+                                                {
+                                                    "columnId": "metric_accessor_metric",
+                                                    "fieldName": "Total Tasks",
+                                                    "meta": {
+                                                        "type": "number"
+                                                    }
+                                                }
+                                            ],
+                                            "ignoreGlobalFilters": false,
+                                            "index": "logs-ovh_rancher.task-*-90633d2c311beffdbdb6cefcd77c0071c9b9230cf1470354f3d4a223efd5d39f",
+                                            "query": {
+                                                "esql": "FROM logs-ovh_rancher.task-*\n| STATS `Total Tasks` = COUNT(*)"
+                                            }
+                                        }
+                                    }
+                                }
+                            },
+                            "filters": [],
+                            "internalReferences": [
+                                {
+                                    "id": "logs-ovh_rancher.task-*-90633d2c311beffdbdb6cefcd77c0071c9b9230cf1470354f3d4a223efd5d39f",
+                                    "name": "indexpattern-datasource-layer-layer_0",
+                                    "type": "index-pattern"
+                                }
+                            ],
+                            "query": {
+                                "esql": "FROM logs-ovh_rancher.task-*\n| STATS `Total Tasks` = COUNT(*)"
+                            },
+                            "visualization": {
+                                "density": "default",
+                                "layerId": "layer_0",
+                                "layerType": "data",
+                                "metricAccessor": "metric_accessor_metric",
+                                "primaryAlign": "right",
+                                "primaryPosition": "bottom",
+                                "showBar": false,
+                                "titlesTextAlign": "left",
+                                "valueFontMode": "default"
+                            }
+                        },
+                        "title": "",
+                        "version": 3,
+                        "visualizationType": "lnsMetric"
+                    },
+                    "drilldowns": []
+                },
+                "gridData": {
+                    "h": 6,
+                    "i": "task-total",
+                    "sectionId": "operations",
+                    "w": 12,
+                    "x": 0,
+                    "y": 0
+                },
+                "panelIndex": "task-total",
+                "type": "vis"
+            },
+            {
+                "embeddableConfig": {
+                    "attributes": {
+                        "references": [],
+                        "state": {
+                            "adHocDataViews": {
+                                "logs-ovh_rancher.task-*-56a82d2b58935c0cf3dff491f93465dbfd52a84e8067e4baa9d43e10f9efac83": {
+                                    "allowNoIndex": false,
+                                    "id": "logs-ovh_rancher.task-*-56a82d2b58935c0cf3dff491f93465dbfd52a84e8067e4baa9d43e10f9efac83",
+                                    "name": "logs-ovh_rancher.task-*",
+                                    "sourceFilters": [],
+                                    "title": "logs-ovh_rancher.task-*",
+                                    "type": "esql"
+                                }
+                            },
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "layer_0": {
+                                            "columns": [
+                                                {
+                                                    "columnId": "metric_accessor_metric",
+                                                    "fieldName": "Task Success Rate (%)",
+                                                    "meta": {
+                                                        "type": "number"
+                                                    },
+                                                    "params": {
+                                                        "format": {
+                                                            "id": "number",
+                                                            "params": {
+                                                                "compact": false,
+                                                                "decimals": 1,
+                                                                "suffix": "%"
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            ],
+                                            "ignoreGlobalFilters": false,
+                                            "index": "logs-ovh_rancher.task-*-56a82d2b58935c0cf3dff491f93465dbfd52a84e8067e4baa9d43e10f9efac83",
+                                            "query": {
+                                                "esql": "FROM logs-ovh_rancher.task-*\n| STATS `Successful Tasks` = COUNT(*) WHERE event.outcome == \"success\", `Total Tasks` = COUNT(*)\n| EVAL `Task Success Rate (%)` = ROUND(`Successful Tasks` * 100.0 / `Total Tasks`, 2)\n| KEEP `Task Success Rate (%)`"
+                                            }
+                                        }
+                                    }
+                                }
+                            },
+                            "filters": [],
+                            "internalReferences": [
+                                {
+                                    "id": "logs-ovh_rancher.task-*-56a82d2b58935c0cf3dff491f93465dbfd52a84e8067e4baa9d43e10f9efac83",
+                                    "name": "indexpattern-datasource-layer-layer_0",
+                                    "type": "index-pattern"
+                                }
+                            ],
+                            "query": {
+                                "esql": "FROM logs-ovh_rancher.task-*\n| STATS `Successful Tasks` = COUNT(*) WHERE event.outcome == \"success\", `Total Tasks` = COUNT(*)\n| EVAL `Task Success Rate (%)` = ROUND(`Successful Tasks` * 100.0 / `Total Tasks`, 2)\n| KEEP `Task Success Rate (%)`"
+                            },
+                            "visualization": {
+                                "applyColorTo": "value",
+                                "density": "default",
+                                "layerId": "layer_0",
+                                "layerType": "data",
+                                "metricAccessor": "metric_accessor_metric",
+                                "palette": {
+                                    "name": "custom",
+                                    "params": {
+                                        "colorStops": [
+                                            {
+                                                "color": "#f6726a",
+                                                "stop": 0
+                                            },
+                                            {
+                                                "color": "#fcd883",
+                                                "stop": 90
+                                            },
+                                            {
+                                                "color": "#24c292",
+                                                "stop": 99
+                                            }
+                                        ],
+                                        "continuity": "none",
+                                        "name": "custom",
+                                        "rangeMax": 100,
+                                        "rangeMin": 0,
+                                        "rangeType": "number",
+                                        "reverse": false,
+                                        "stops": [
+                                            {
+                                                "color": "#f6726a",
+                                                "stop": 90
+                                            },
+                                            {
+                                                "color": "#fcd883",
+                                                "stop": 99
+                                            },
+                                            {
+                                                "color": "#24c292",
+                                                "stop": 100
+                                            }
+                                        ]
+                                    },
+                                    "type": "palette"
+                                },
+                                "primaryAlign": "right",
+                                "primaryPosition": "bottom",
+                                "showBar": false,
+                                "titlesTextAlign": "left",
+                                "valueFontMode": "default"
+                            }
+                        },
+                        "title": "",
+                        "version": 3,
+                        "visualizationType": "lnsMetric"
+                    },
+                    "drilldowns": []
+                },
+                "gridData": {
+                    "h": 6,
+                    "i": "task-success-rate",
+                    "sectionId": "operations",
+                    "w": 12,
+                    "x": 12,
+                    "y": 0
+                },
+                "panelIndex": "task-success-rate",
+                "type": "vis"
+            },
+            {
+                "embeddableConfig": {
+                    "attributes": {
+                        "references": [],
+                        "state": {
+                            "adHocDataViews": {
+                                "logs-ovh_rancher.task-*-6f108df0abe1f9d743bb1b3cafe8f48bc2d847e91f95b6554ec9b26f10665bb6": {
+                                    "allowNoIndex": false,
+                                    "id": "logs-ovh_rancher.task-*-6f108df0abe1f9d743bb1b3cafe8f48bc2d847e91f95b6554ec9b26f10665bb6",
+                                    "name": "logs-ovh_rancher.task-*",
+                                    "sourceFilters": [],
+                                    "title": "logs-ovh_rancher.task-*",
+                                    "type": "esql"
+                                }
+                            },
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "layer_0": {
+                                            "columns": [
+                                                {
+                                                    "columnId": "metric_accessor_metric",
+                                                    "fieldName": "Number of failed tasks",
+                                                    "meta": {
+                                                        "type": "number"
+                                                    }
+                                                }
+                                            ],
+                                            "ignoreGlobalFilters": false,
+                                            "index": "logs-ovh_rancher.task-*-6f108df0abe1f9d743bb1b3cafe8f48bc2d847e91f95b6554ec9b26f10665bb6",
+                                            "query": {
+                                                "esql": "FROM logs-ovh_rancher.task-*\n| WHERE event.outcome == \"failure\" OR ovh_rancher.task.status == \"ERROR\"\n| STATS `Number of failed tasks` = COUNT(*)"
+                                            }
+                                        }
+                                    }
+                                }
+                            },
+                            "filters": [],
+                            "internalReferences": [
+                                {
+                                    "id": "logs-ovh_rancher.task-*-6f108df0abe1f9d743bb1b3cafe8f48bc2d847e91f95b6554ec9b26f10665bb6",
+                                    "name": "indexpattern-datasource-layer-layer_0",
+                                    "type": "index-pattern"
+                                }
+                            ],
+                            "query": {
+                                "esql": "FROM logs-ovh_rancher.task-*\n| WHERE event.outcome == \"failure\" OR ovh_rancher.task.status == \"ERROR\"\n| STATS `Number of failed tasks` = COUNT(*)"
+                            },
+                            "visualization": {
+                                "density": "default",
+                                "layerId": "layer_0",
+                                "layerType": "data",
+                                "metricAccessor": "metric_accessor_metric",
+                                "primaryAlign": "right",
+                                "primaryPosition": "bottom",
+                                "showBar": false,
+                                "titlesTextAlign": "left",
+                                "valueFontMode": "default"
+                            }
+                        },
+                        "title": "",
+                        "version": 3,
+                        "visualizationType": "lnsMetric"
+                    },
+                    "drilldowns": []
+                },
+                "gridData": {
+                    "h": 6,
+                    "i": "task-failed",
+                    "sectionId": "operations",
+                    "w": 12,
+                    "x": 24,
+                    "y": 0
+                },
+                "panelIndex": "task-failed",
+                "type": "vis"
+            },
+            {
+                "embeddableConfig": {
+                    "attributes": {
+                        "references": [],
+                        "state": {
+                            "adHocDataViews": {
+                                "logs-ovh_rancher.task-*-af8bb461bfec9d24c01765eadcb422cc52b43e9970a426f4258672b159f66578": {
+                                    "allowNoIndex": false,
+                                    "id": "logs-ovh_rancher.task-*-af8bb461bfec9d24c01765eadcb422cc52b43e9970a426f4258672b159f66578",
+                                    "name": "logs-ovh_rancher.task-*",
+                                    "sourceFilters": [],
+                                    "title": "logs-ovh_rancher.task-*",
+                                    "type": "esql"
+                                }
+                            },
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "layer_0": {
+                                            "columns": [
+                                                {
+                                                    "columnId": "metric_accessor_metric",
+                                                    "fieldName": "Tasks in progress",
+                                                    "meta": {
+                                                        "type": "number"
+                                                    }
+                                                }
+                                            ],
+                                            "ignoreGlobalFilters": false,
+                                            "index": "logs-ovh_rancher.task-*-af8bb461bfec9d24c01765eadcb422cc52b43e9970a426f4258672b159f66578",
+                                            "query": {
+                                                "esql": "FROM logs-ovh_rancher.task-*\n| WHERE ovh_rancher.task.status != \"DONE\" AND ovh_rancher.task.status != \"ERROR\"\n| STATS `Tasks in progress` = COUNT(*)"
+                                            }
+                                        }
+                                    }
+                                }
+                            },
+                            "filters": [],
+                            "internalReferences": [
+                                {
+                                    "id": "logs-ovh_rancher.task-*-af8bb461bfec9d24c01765eadcb422cc52b43e9970a426f4258672b159f66578",
+                                    "name": "indexpattern-datasource-layer-layer_0",
+                                    "type": "index-pattern"
+                                }
+                            ],
+                            "query": {
+                                "esql": "FROM logs-ovh_rancher.task-*\n| WHERE ovh_rancher.task.status != \"DONE\" AND ovh_rancher.task.status != \"ERROR\"\n| STATS `Tasks in progress` = COUNT(*)"
+                            },
+                            "visualization": {
+                                "density": "default",
+                                "layerId": "layer_0",
+                                "layerType": "data",
+                                "metricAccessor": "metric_accessor_metric",
+                                "primaryAlign": "right",
+                                "primaryPosition": "bottom",
+                                "showBar": false,
+                                "titlesTextAlign": "left",
+                                "valueFontMode": "default"
+                            }
+                        },
+                        "title": "",
+                        "version": 3,
+                        "visualizationType": "lnsMetric"
+                    },
+                    "drilldowns": []
+                },
+                "gridData": {
+                    "h": 6,
+                    "i": "task-in-progress",
+                    "sectionId": "operations",
+                    "w": 12,
+                    "x": 36,
+                    "y": 0
+                },
+                "panelIndex": "task-in-progress",
+                "type": "vis"
+            },
+            {
+                "embeddableConfig": {
+                    "attributes": {
+                        "references": [],
+                        "state": {
+                            "adHocDataViews": {
+                                "logs-ovh_rancher.task-*-@timestamp": {
+                                    "allowNoIndex": false,
+                                    "id": "logs-ovh_rancher.task-*-@timestamp",
+                                    "name": "logs-ovh_rancher.task-*",
+                                    "sourceFilters": [],
+                                    "timeFieldName": "@timestamp",
+                                    "title": "logs-ovh_rancher.task-*",
+                                    "type": "esql"
+                                }
+                            },
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "line_0": {
+                                            "columns": [
+                                                {
+                                                    "columnId": "line_0_x",
+                                                    "fieldName": "bucket",
+                                                    "meta": {
+                                                        "type": "date"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "line_0_y_0",
+                                                    "fieldName": "Task Count",
+                                                    "meta": {
+                                                        "type": "number"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "line_0_breakdown",
+                                                    "fieldName": "Task Type",
+                                                    "meta": {
+                                                        "type": "string"
+                                                    }
+                                                }
+                                            ],
+                                            "ignoreGlobalFilters": false,
+                                            "index": "logs-ovh_rancher.task-*-@timestamp",
+                                            "query": {
+                                                "esql": "FROM logs-ovh_rancher.task-*\n| STATS `Task Count` = COUNT(*) BY `Task Type` = ovh_rancher.task.type, bucket = TBUCKET(100, ?_tstart, ?_tend)"
+                                            },
+                                            "timeField": "@timestamp"
+                                        }
+                                    }
+                                }
+                            },
+                            "filters": [],
+                            "internalReferences": [
+                                {
+                                    "id": "logs-ovh_rancher.task-*-@timestamp",
+                                    "name": "indexpattern-datasource-layer-line_0",
+                                    "type": "index-pattern"
+                                }
+                            ],
+                            "query": {
+                                "esql": "FROM logs-ovh_rancher.task-*\n| STATS `Task Count` = COUNT(*) BY `Task Type` = ovh_rancher.task.type, bucket = TBUCKET(100, ?_tstart, ?_tend)"
+                            },
+                            "visualization": {
+                                "axisTitlesVisibilitySettings": {
+                                    "x": false,
+                                    "yLeft": false,
+                                    "yRight": true
+                                },
+                                "curveType": "LINEAR",
+                                "gridlinesVisibilitySettings": {
+                                    "x": true,
+                                    "yLeft": true,
+                                    "yRight": true
+                                },
+                                "hideEndzones": true,
+                                "labelsOrientation": {
+                                    "x": 0,
+                                    "yLeft": 0,
+                                    "yRight": 0
+                                },
+                                "layers": [
+                                    {
+                                        "accessors": [
+                                            "line_0_y_0"
+                                        ],
+                                        "colorMapping": {
+                                            "assignments": [],
+                                            "colorMode": {
+                                                "type": "categorical"
+                                            },
+                                            "paletteId": "default",
+                                            "specialAssignments": [
+                                                {
+                                                    "color": {
+                                                        "type": "loop"
+                                                    },
+                                                    "rules": [
+                                                        {
+                                                            "type": "other"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        },
+                                        "layerId": "line_0",
+                                        "layerType": "data",
+                                        "seriesType": "line",
+                                        "splitAccessors": [
+                                            "line_0_breakdown"
+                                        ],
+                                        "xAccessor": "line_0_x",
+                                        "yConfig": [
+                                            {
+                                                "axisMode": "left",
+                                                "forAccessor": "line_0_y_0"
+                                            }
+                                        ]
+                                    }
+                                ],
+                                "legend": {
+                                    "isVisible": true,
+                                    "legendStats": [
+                                        "average",
+                                        "min",
+                                        "max"
+                                    ],
+                                    "maxLines": 1,
+                                    "position": "bottom",
+                                    "showSingleSeries": true
+                                },
+                                "pointVisibility": "auto",
+                                "preferredSeriesType": "line",
+                                "showCurrentTimeMarker": false,
+                                "tickLabelsVisibilitySettings": {
+                                    "x": true,
+                                    "yLeft": true,
+                                    "yRight": true
+                                },
+                                "xExtent": {
+                                    "mode": "dataBounds",
+                                    "niceValues": false
+                                },
+                                "yLeftExtent": {
+                                    "mode": "full",
+                                    "niceValues": true
+                                },
+                                "yLeftScale": "linear"
+                            }
+                        },
+                        "title": "Task count by task type over time",
+                        "version": 3,
+                        "visualizationType": "lnsXY"
+                    },
+                    "drilldowns": [],
+                    "title": "Task count by task type over time"
+                },
+                "gridData": {
+                    "h": 10,
+                    "i": "tasks-over-time",
+                    "sectionId": "operations",
+                    "w": 24,
+                    "x": 0,
+                    "y": 6
+                },
+                "panelIndex": "tasks-over-time",
+                "type": "vis"
+            },
+            {
+                "embeddableConfig": {
+                    "attributes": {
+                        "references": [],
+                        "state": {
+                            "adHocDataViews": {
+                                "logs-ovh_rancher.task-*-d6c2591bd9f3eaf3b9e1fc1a0d34ca793928ee82bfd49cca2f8df5c49d16dba6": {
+                                    "allowNoIndex": false,
+                                    "id": "logs-ovh_rancher.task-*-d6c2591bd9f3eaf3b9e1fc1a0d34ca793928ee82bfd49cca2f8df5c49d16dba6",
+                                    "name": "logs-ovh_rancher.task-*",
+                                    "sourceFilters": [],
+                                    "title": "logs-ovh_rancher.task-*",
+                                    "type": "esql"
+                                }
+                            },
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "bar_0": {
+                                            "columns": [
+                                                {
+                                                    "columnId": "bar_0_x",
+                                                    "fieldName": "ovh_rancher.task.type",
+                                                    "meta": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "bar_0_y_0",
+                                                    "fieldName": "Average Task Duration",
+                                                    "meta": {
+                                                        "type": "number"
+                                                    },
+                                                    "params": {
+                                                        "format": {
+                                                            "id": "duration",
+                                                            "params": {
+                                                                "compact": true,
+                                                                "decimals": 0,
+                                                                "fromUnit": "seconds",
+                                                                "toUnit": "humanizePrecise"
+                                                            }
+                                                        }
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "bar_0_y_1",
+                                                    "fieldName": "Max Task Duration",
+                                                    "meta": {
+                                                        "type": "number"
+                                                    },
+                                                    "params": {
+                                                        "format": {
+                                                            "id": "duration",
+                                                            "params": {
+                                                                "compact": true,
+                                                                "decimals": 0,
+                                                                "fromUnit": "seconds",
+                                                                "toUnit": "humanizePrecise"
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            ],
+                                            "ignoreGlobalFilters": false,
+                                            "index": "logs-ovh_rancher.task-*-d6c2591bd9f3eaf3b9e1fc1a0d34ca793928ee82bfd49cca2f8df5c49d16dba6",
+                                            "query": {
+                                                "esql": "FROM logs-ovh_rancher.task-*\n| EVAL `duration_seconds` = DATE_DIFF(\"second\", event.start, event.end)\n| STATS `Average Task Duration` = AVG(duration_seconds), `Max Task Duration` = MAX(duration_seconds) BY ovh_rancher.task.type\n| SORT `Average Task Duration` DESC\n| LIMIT 10"
+                                            }
+                                        }
+                                    }
+                                }
+                            },
+                            "filters": [],
+                            "internalReferences": [
+                                {
+                                    "id": "logs-ovh_rancher.task-*-d6c2591bd9f3eaf3b9e1fc1a0d34ca793928ee82bfd49cca2f8df5c49d16dba6",
+                                    "name": "indexpattern-datasource-layer-bar_0",
+                                    "type": "index-pattern"
+                                }
+                            ],
+                            "query": {
+                                "esql": "FROM logs-ovh_rancher.task-*\n| EVAL `duration_seconds` = DATE_DIFF(\"second\", event.start, event.end)\n| STATS `Average Task Duration` = AVG(duration_seconds), `Max Task Duration` = MAX(duration_seconds) BY ovh_rancher.task.type\n| SORT `Average Task Duration` DESC\n| LIMIT 10"
+                            },
+                            "visualization": {
+                                "axisTitlesVisibilitySettings": {
+                                    "x": false,
+                                    "yLeft": false,
+                                    "yRight": true
+                                },
+                                "gridlinesVisibilitySettings": {
+                                    "x": true,
+                                    "yLeft": true,
+                                    "yRight": true
+                                },
+                                "hideEndzones": true,
+                                "labelsOrientation": {
+                                    "x": 0,
+                                    "yLeft": 0,
+                                    "yRight": 0
+                                },
+                                "layers": [
+                                    {
+                                        "accessors": [
+                                            "bar_0_y_0",
+                                            "bar_0_y_1"
+                                        ],
+                                        "layerId": "bar_0",
+                                        "layerType": "data",
+                                        "seriesType": "bar",
+                                        "xAccessor": "bar_0_x",
+                                        "yConfig": [
+                                            {
+                                                "axisMode": "left",
+                                                "forAccessor": "bar_0_y_0"
+                                            },
+                                            {
+                                                "axisMode": "left",
+                                                "forAccessor": "bar_0_y_1"
+                                            }
+                                        ]
+                                    }
+                                ],
+                                "legend": {
+                                    "isVisible": true,
+                                    "layout": "list",
+                                    "position": "bottom"
+                                },
+                                "minBarHeight": 1,
+                                "preferredSeriesType": "bar",
+                                "showCurrentTimeMarker": false,
+                                "tickLabelsVisibilitySettings": {
+                                    "x": true,
+                                    "yLeft": true,
+                                    "yRight": true
+                                },
+                                "valueLabels": "hide",
+                                "xExtent": {
+                                    "mode": "dataBounds",
+                                    "niceValues": false
+                                },
+                                "yLeftExtent": {
+                                    "mode": "full",
+                                    "niceValues": true
+                                },
+                                "yLeftScale": "linear"
+                            }
+                        },
+                        "title": "Average and max task duration by task type",
+                        "version": 3,
+                        "visualizationType": "lnsXY"
+                    },
+                    "drilldowns": [],
+                    "title": "Average and max task duration by task type"
+                },
+                "gridData": {
+                    "h": 10,
+                    "i": "task-duration",
+                    "sectionId": "operations",
+                    "w": 24,
+                    "x": 24,
+                    "y": 6
+                },
+                "panelIndex": "task-duration",
+                "type": "vis"
+            },
+            {
+                "embeddableConfig": {
+                    "attributes": {
+                        "references": [],
+                        "state": {
+                            "adHocDataViews": {
+                                "logs-ovh_rancher.task-*-83d1239ed6cfd8339a070184259a4438d44307da3137aff8462da1ea06fea36e": {
+                                    "allowNoIndex": false,
+                                    "id": "logs-ovh_rancher.task-*-83d1239ed6cfd8339a070184259a4438d44307da3137aff8462da1ea06fea36e",
+                                    "name": "logs-ovh_rancher.task-*",
+                                    "sourceFilters": [],
+                                    "title": "logs-ovh_rancher.task-*",
+                                    "type": "esql"
+                                }
+                            },
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "layer_0": {
+                                            "columns": [
+                                                {
+                                                    "columnId": "partition_value_accessor_metric_0",
+                                                    "fieldName": "count",
+                                                    "meta": {
+                                                        "type": "number"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "partition_value_accessor_group_by_0",
+                                                    "fieldName": "Task Status",
+                                                    "meta": {
+                                                        "type": "string"
+                                                    }
+                                                }
+                                            ],
+                                            "ignoreGlobalFilters": false,
+                                            "index": "logs-ovh_rancher.task-*-83d1239ed6cfd8339a070184259a4438d44307da3137aff8462da1ea06fea36e",
+                                            "query": {
+                                                "esql": "FROM logs-ovh_rancher.task-*\n| STATS count = COUNT(*) BY `Task Status` = ovh_rancher.task.status\n| SORT count DESC\n| LIMIT 10"
+                                            }
+                                        }
+                                    }
+                                }
+                            },
+                            "filters": [],
+                            "internalReferences": [
+                                {
+                                    "id": "logs-ovh_rancher.task-*-83d1239ed6cfd8339a070184259a4438d44307da3137aff8462da1ea06fea36e",
+                                    "name": "indexpattern-datasource-layer-layer_0",
+                                    "type": "index-pattern"
+                                }
+                            ],
+                            "query": {
+                                "esql": "FROM logs-ovh_rancher.task-*\n| STATS count = COUNT(*) BY `Task Status` = ovh_rancher.task.status\n| SORT count DESC\n| LIMIT 10"
+                            },
+                            "visualization": {
+                                "layers": [
+                                    {
+                                        "allowMultipleMetrics": false,
+                                        "categoryDisplay": "default",
+                                        "colorMapping": {
+                                            "assignments": [],
+                                            "colorMode": {
+                                                "type": "categorical"
+                                            },
+                                            "paletteId": "default",
+                                            "specialAssignments": [
+                                                {
+                                                    "color": {
+                                                        "type": "loop"
+                                                    },
+                                                    "rules": [
+                                                        {
+                                                            "type": "other"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        },
+                                        "emptySizeRatio": 0.54,
+                                        "layerId": "layer_0",
+                                        "layerType": "data",
+                                        "legendDisplay": "default",
+                                        "metrics": [
+                                            "partition_value_accessor_metric_0"
+                                        ],
+                                        "numberDisplay": "percent",
+                                        "primaryGroups": [
+                                            "partition_value_accessor_group_by_0"
+                                        ],
+                                        "truncateLegend": false
+                                    }
+                                ],
+                                "shape": "donut"
+                            }
+                        },
+                        "title": "Tasks by status",
+                        "version": 3,
+                        "visualizationType": "lnsPie"
+                    },
+                    "drilldowns": [],
+                    "title": "Tasks by status"
+                },
+                "gridData": {
+                    "h": 14,
+                    "i": "task-outcome",
+                    "sectionId": "operations",
+                    "w": 12,
+                    "x": 0,
+                    "y": 16
+                },
+                "panelIndex": "task-outcome",
+                "type": "vis"
+            },
+            {
+                "embeddableConfig": {
+                    "attributes": {
+                        "references": [],
+                        "state": {
+                            "adHocDataViews": {
+                                "logs-ovh_rancher.task-*-7c51980f6f3d7e63648a18cb3d60edfbafc56f26dafab2c7e1ba5d82a7e9c3ad": {
+                                    "allowNoIndex": false,
+                                    "id": "logs-ovh_rancher.task-*-7c51980f6f3d7e63648a18cb3d60edfbafc56f26dafab2c7e1ba5d82a7e9c3ad",
+                                    "name": "logs-ovh_rancher.task-*",
+                                    "sourceFilters": [],
+                                    "title": "logs-ovh_rancher.task-*",
+                                    "type": "esql"
+                                }
+                            },
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "layer_0": {
+                                            "columns": [
+                                                {
+                                                    "columnId": "datatable_accessor_row_0",
+                                                    "fieldName": "@timestamp",
+                                                    "meta": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "datatable_accessor_row_1",
+                                                    "fieldName": "ovh_rancher.task.rancher_id",
+                                                    "meta": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "datatable_accessor_row_2",
+                                                    "fieldName": "ovh_rancher.task.type",
+                                                    "meta": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "datatable_accessor_row_3",
+                                                    "fieldName": "ovh_rancher.task.status",
+                                                    "meta": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "datatable_accessor_row_4",
+                                                    "fieldName": "event.outcome",
+                                                    "meta": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "datatable_accessor_row_5",
+                                                    "fieldName": "ovh_rancher.task.progress",
+                                                    "meta": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "datatable_accessor_row_6",
+                                                    "fieldName": "ovh_rancher.task.current_step",
+                                                    "meta": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "datatable_accessor_row_7",
+                                                    "fieldName": "duration in seconds",
+                                                    "meta": {
+                                                        "type": "string"
+                                                    },
+                                                    "params": {
+                                                        "format": {
+                                                            "id": "duration",
+                                                            "params": {
+                                                                "compact": true,
+                                                                "decimals": 0,
+                                                                "fromUnit": "seconds",
+                                                                "toUnit": "humanizePrecise"
+                                                            }
+                                                        }
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "datatable_accessor_row_8",
+                                                    "fieldName": "ovh_rancher.task.errors",
+                                                    "meta": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "datatable_accessor_row_9",
+                                                    "fieldName": "ovh_rancher.task.message",
+                                                    "meta": {
+                                                        "type": "string"
+                                                    }
+                                                }
+                                            ],
+                                            "ignoreGlobalFilters": false,
+                                            "index": "logs-ovh_rancher.task-*-7c51980f6f3d7e63648a18cb3d60edfbafc56f26dafab2c7e1ba5d82a7e9c3ad",
+                                            "query": {
+                                                "esql": "FROM logs-ovh_rancher.task-*\n| EVAL `duration in seconds` = DATE_DIFF(\"second\", event.start, event.end)\n| KEEP @timestamp, `ovh_rancher.task.rancher_id`, `ovh_rancher.task.type`, `ovh_rancher.task.status`, `event.outcome`, `ovh_rancher.task.progress`, `ovh_rancher.task.current_step`, `duration in seconds`, `ovh_rancher.task.errors`, `ovh_rancher.task.message`\n| SORT @timestamp DESC\n| LIMIT 50"
+                                            }
+                                        }
+                                    }
+                                }
+                            },
+                            "filters": [],
+                            "internalReferences": [
+                                {
+                                    "id": "logs-ovh_rancher.task-*-7c51980f6f3d7e63648a18cb3d60edfbafc56f26dafab2c7e1ba5d82a7e9c3ad",
+                                    "name": "indexpattern-datasource-layer-layer_0",
+                                    "type": "index-pattern"
+                                }
+                            ],
+                            "query": {
+                                "esql": "FROM logs-ovh_rancher.task-*\n| EVAL `duration in seconds` = DATE_DIFF(\"second\", event.start, event.end)\n| KEEP @timestamp, `ovh_rancher.task.rancher_id`, `ovh_rancher.task.type`, `ovh_rancher.task.status`, `event.outcome`, `ovh_rancher.task.progress`, `ovh_rancher.task.current_step`, `duration in seconds`, `ovh_rancher.task.errors`, `ovh_rancher.task.message`\n| SORT @timestamp DESC\n| LIMIT 50"
+                            },
+                            "visualization": {
+                                "columns": [
+                                    {
+                                        "alignment": "left",
+                                        "columnId": "datatable_accessor_row_0",
+                                        "hidden": false,
+                                        "isMetric": false,
+                                        "isTransposed": false,
+                                        "oneClickFilter": false
+                                    },
+                                    {
+                                        "alignment": "left",
+                                        "columnId": "datatable_accessor_row_1",
+                                        "hidden": false,
+                                        "isMetric": false,
+                                        "isTransposed": false,
+                                        "oneClickFilter": false
+                                    },
+                                    {
+                                        "alignment": "left",
+                                        "columnId": "datatable_accessor_row_2",
+                                        "hidden": false,
+                                        "isMetric": false,
+                                        "isTransposed": false,
+                                        "oneClickFilter": false
+                                    },
+                                    {
+                                        "alignment": "left",
+                                        "colorMapping": {
+                                            "assignments": [],
+                                            "colorMode": {
+                                                "type": "categorical"
+                                            },
+                                            "paletteId": "default",
+                                            "specialAssignments": [
+                                                {
+                                                    "color": {
+                                                        "type": "loop"
+                                                    },
+                                                    "rules": [
+                                                        {
+                                                            "type": "other"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        },
+                                        "colorMode": "badge",
+                                        "columnId": "datatable_accessor_row_3",
+                                        "hidden": false,
+                                        "isMetric": false,
+                                        "isTransposed": false,
+                                        "oneClickFilter": false
+                                    },
+                                    {
+                                        "alignment": "left",
+                                        "colorMapping": {
+                                            "assignments": [],
+                                            "colorMode": {
+                                                "type": "categorical"
+                                            },
+                                            "paletteId": "severity",
+                                            "specialAssignments": [
+                                                {
+                                                    "color": {
+                                                        "type": "loop"
+                                                    },
+                                                    "rules": [
+                                                        {
+                                                            "type": "other"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        },
+                                        "colorMode": "badge",
+                                        "columnId": "datatable_accessor_row_4",
+                                        "hidden": false,
+                                        "isMetric": false,
+                                        "isTransposed": false,
+                                        "oneClickFilter": false
+                                    },
+                                    {
+                                        "alignment": "left",
+                                        "columnId": "datatable_accessor_row_5",
+                                        "hidden": false,
+                                        "isMetric": false,
+                                        "isTransposed": false,
+                                        "oneClickFilter": false
+                                    },
+                                    {
+                                        "alignment": "left",
+                                        "columnId": "datatable_accessor_row_6",
+                                        "hidden": false,
+                                        "isMetric": false,
+                                        "isTransposed": false,
+                                        "oneClickFilter": false
+                                    },
+                                    {
+                                        "alignment": "left",
+                                        "columnId": "datatable_accessor_row_7",
+                                        "hidden": false,
+                                        "isMetric": false,
+                                        "isTransposed": false,
+                                        "oneClickFilter": false
+                                    },
+                                    {
+                                        "alignment": "left",
+                                        "columnId": "datatable_accessor_row_8",
+                                        "hidden": false,
+                                        "isMetric": false,
+                                        "isTransposed": false,
+                                        "oneClickFilter": false
+                                    },
+                                    {
+                                        "alignment": "left",
+                                        "columnId": "datatable_accessor_row_9",
+                                        "hidden": false,
+                                        "isMetric": false,
+                                        "isTransposed": false,
+                                        "oneClickFilter": false
+                                    }
+                                ],
+                                "layerId": "layer_0",
+                                "layerType": "data"
+                            }
+                        },
+                        "title": "Most recent 50 Rancher tasks",
+                        "version": 3,
+                        "visualizationType": "lnsDatatable"
+                    },
+                    "drilldowns": [],
+                    "title": "Most recent 50 Rancher tasks"
+                },
+                "gridData": {
+                    "h": 14,
+                    "i": "task-table",
+                    "sectionId": "operations",
+                    "w": 36,
+                    "x": 12,
+                    "y": 16
+                },
+                "panelIndex": "task-table",
+                "type": "vis"
+            },
+            {
+                "embeddableConfig": {
+                    "attributes": {
+                        "references": [],
+                        "state": {
+                            "adHocDataViews": {
+                                "logs-ovh_rancher.event-*-@timestamp": {
+                                    "allowNoIndex": false,
+                                    "id": "logs-ovh_rancher.event-*-@timestamp",
+                                    "name": "logs-ovh_rancher.event-*",
+                                    "sourceFilters": [],
+                                    "timeFieldName": "@timestamp",
+                                    "title": "logs-ovh_rancher.event-*",
+                                    "type": "esql"
+                                }
+                            },
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "bar_stacked_0": {
+                                            "columns": [
+                                                {
+                                                    "columnId": "bar_stacked_0_x",
+                                                    "fieldName": "Time Bucket",
+                                                    "meta": {
+                                                        "type": "date"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "bar_stacked_0_y_0",
+                                                    "fieldName": "Event Count",
+                                                    "meta": {
+                                                        "type": "number"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "bar_stacked_0_breakdown",
+                                                    "fieldName": "Event Type",
+                                                    "meta": {
+                                                        "type": "string"
+                                                    }
+                                                }
+                                            ],
+                                            "ignoreGlobalFilters": false,
+                                            "index": "logs-ovh_rancher.event-*-@timestamp",
+                                            "query": {
+                                                "esql": "FROM logs-ovh_rancher.event-*\n| STATS `Event Count` = COUNT() BY `Time Bucket` = TBUCKET(100, ?_tstart, ?_tend), `Event Type` = ovh_rancher.event.type"
+                                            },
+                                            "timeField": "@timestamp"
+                                        }
+                                    }
+                                }
+                            },
+                            "filters": [],
+                            "internalReferences": [
+                                {
+                                    "id": "logs-ovh_rancher.event-*-@timestamp",
+                                    "name": "indexpattern-datasource-layer-bar_stacked_0",
+                                    "type": "index-pattern"
+                                }
+                            ],
+                            "query": {
+                                "esql": "FROM logs-ovh_rancher.event-*\n| STATS `Event Count` = COUNT() BY `Time Bucket` = TBUCKET(100, ?_tstart, ?_tend), `Event Type` = ovh_rancher.event.type"
+                            },
+                            "visualization": {
+                                "axisTitlesVisibilitySettings": {
+                                    "x": false,
+                                    "yLeft": false,
+                                    "yRight": true
+                                },
+                                "gridlinesVisibilitySettings": {
+                                    "x": true,
+                                    "yLeft": true,
+                                    "yRight": true
+                                },
+                                "hideEndzones": true,
+                                "labelsOrientation": {
+                                    "x": 0,
+                                    "yLeft": 0,
+                                    "yRight": 0
+                                },
+                                "layers": [
+                                    {
+                                        "accessors": [
+                                            "bar_stacked_0_y_0"
+                                        ],
+                                        "colorMapping": {
+                                            "assignments": [],
+                                            "colorMode": {
+                                                "type": "categorical"
+                                            },
+                                            "paletteId": "default",
+                                            "specialAssignments": [
+                                                {
+                                                    "color": {
+                                                        "type": "loop"
+                                                    },
+                                                    "rules": [
+                                                        {
+                                                            "type": "other"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        },
+                                        "layerId": "bar_stacked_0",
+                                        "layerType": "data",
+                                        "seriesType": "bar_stacked",
+                                        "splitAccessors": [
+                                            "bar_stacked_0_breakdown"
+                                        ],
+                                        "xAccessor": "bar_stacked_0_x",
+                                        "yConfig": [
+                                            {
+                                                "axisMode": "left",
+                                                "forAccessor": "bar_stacked_0_y_0"
+                                            }
+                                        ]
+                                    }
+                                ],
+                                "legend": {
+                                    "isVisible": true,
+                                    "layout": "list",
+                                    "position": "bottom"
+                                },
+                                "minBarHeight": 1,
+                                "preferredSeriesType": "bar_stacked",
+                                "showCurrentTimeMarker": false,
+                                "tickLabelsVisibilitySettings": {
+                                    "x": true,
+                                    "yLeft": true,
+                                    "yRight": true
+                                },
+                                "valueLabels": "hide",
+                                "xExtent": {
+                                    "mode": "dataBounds",
+                                    "niceValues": false
+                                },
+                                "yLeftExtent": {
+                                    "mode": "full",
+                                    "niceValues": true
+                                },
+                                "yLeftScale": "linear"
+                            }
+                        },
+                        "title": "Event count by event type over time",
+                        "version": 3,
+                        "visualizationType": "lnsXY"
+                    },
+                    "drilldowns": [],
+                    "title": "Event count by event type over time"
+                },
+                "gridData": {
+                    "h": 10,
+                    "i": "events-over-time",
+                    "sectionId": "audit",
+                    "w": 24,
+                    "x": 0,
+                    "y": 0
+                },
+                "panelIndex": "events-over-time",
+                "type": "vis"
+            },
+            {
+                "embeddableConfig": {
+                    "attributes": {
+                        "references": [],
+                        "state": {
+                            "adHocDataViews": {
+                                "logs-ovh_rancher.event-*-b777a32086f9e80d407b416f6519a7d5638988a18a36cd176d73732eede2d8ba": {
+                                    "allowNoIndex": false,
+                                    "id": "logs-ovh_rancher.event-*-b777a32086f9e80d407b416f6519a7d5638988a18a36cd176d73732eede2d8ba",
+                                    "name": "logs-ovh_rancher.event-*",
+                                    "sourceFilters": [],
+                                    "title": "logs-ovh_rancher.event-*",
+                                    "type": "esql"
+                                }
+                            },
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "bar_horizontal_stacked_0": {
+                                            "columns": [
+                                                {
+                                                    "columnId": "bar_horizontal_stacked_0_x",
+                                                    "fieldName": "Rancher ID",
+                                                    "meta": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "bar_horizontal_stacked_0_y_0",
+                                                    "fieldName": "Event Count",
+                                                    "meta": {
+                                                        "type": "number"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "bar_horizontal_stacked_0_breakdown",
+                                                    "fieldName": "Event Type",
+                                                    "meta": {
+                                                        "type": "string"
+                                                    }
+                                                }
+                                            ],
+                                            "ignoreGlobalFilters": false,
+                                            "index": "logs-ovh_rancher.event-*-b777a32086f9e80d407b416f6519a7d5638988a18a36cd176d73732eede2d8ba",
+                                            "query": {
+                                                "esql": "FROM logs-ovh_rancher.event-*\n| STATS `Event Count` = COUNT(*) BY `Rancher ID` = ovh_rancher.event.rancher_id, `Event Type` = ovh_rancher.event.type\n| SORT `Event Count` DESC\n| LIMIT 100"
+                                            }
+                                        }
+                                    }
+                                }
+                            },
+                            "filters": [],
+                            "internalReferences": [
+                                {
+                                    "id": "logs-ovh_rancher.event-*-b777a32086f9e80d407b416f6519a7d5638988a18a36cd176d73732eede2d8ba",
+                                    "name": "indexpattern-datasource-layer-bar_horizontal_stacked_0",
+                                    "type": "index-pattern"
+                                }
+                            ],
+                            "query": {
+                                "esql": "FROM logs-ovh_rancher.event-*\n| STATS `Event Count` = COUNT(*) BY `Rancher ID` = ovh_rancher.event.rancher_id, `Event Type` = ovh_rancher.event.type\n| SORT `Event Count` DESC\n| LIMIT 100"
+                            },
+                            "visualization": {
+                                "axisTitlesVisibilitySettings": {
+                                    "x": false,
+                                    "yLeft": false,
+                                    "yRight": true
+                                },
+                                "gridlinesVisibilitySettings": {
+                                    "x": true,
+                                    "yLeft": true,
+                                    "yRight": true
+                                },
+                                "hideEndzones": true,
+                                "labelsOrientation": {
+                                    "x": 0,
+                                    "yLeft": 0,
+                                    "yRight": 0
+                                },
+                                "layers": [
+                                    {
+                                        "accessors": [
+                                            "bar_horizontal_stacked_0_y_0"
+                                        ],
+                                        "colorMapping": {
+                                            "assignments": [],
+                                            "colorMode": {
+                                                "type": "categorical"
+                                            },
+                                            "paletteId": "default",
+                                            "specialAssignments": [
+                                                {
+                                                    "color": {
+                                                        "type": "loop"
+                                                    },
+                                                    "rules": [
+                                                        {
+                                                            "type": "other"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        },
+                                        "layerId": "bar_horizontal_stacked_0",
+                                        "layerType": "data",
+                                        "seriesType": "bar_horizontal_stacked",
+                                        "splitAccessors": [
+                                            "bar_horizontal_stacked_0_breakdown"
+                                        ],
+                                        "xAccessor": "bar_horizontal_stacked_0_x",
+                                        "yConfig": [
+                                            {
+                                                "axisMode": "left",
+                                                "forAccessor": "bar_horizontal_stacked_0_y_0"
+                                            }
+                                        ]
+                                    }
+                                ],
+                                "legend": {
+                                    "isVisible": true,
+                                    "layout": "list",
+                                    "position": "bottom"
+                                },
+                                "minBarHeight": 1,
+                                "preferredSeriesType": "bar_horizontal_stacked",
+                                "showCurrentTimeMarker": false,
+                                "tickLabelsVisibilitySettings": {
+                                    "x": true,
+                                    "yLeft": true,
+                                    "yRight": true
+                                },
+                                "valueLabels": "hide",
+                                "xExtent": {
+                                    "mode": "dataBounds",
+                                    "niceValues": false
+                                },
+                                "yLeftExtent": {
+                                    "mode": "full",
+                                    "niceValues": true
+                                },
+                                "yLeftScale": "linear"
+                            }
+                        },
+                        "title": "Event count by Rancher ID and event type",
+                        "version": 3,
+                        "visualizationType": "lnsXY"
+                    },
+                    "drilldowns": [],
+                    "title": "Event count by Rancher ID and event type"
+                },
+                "gridData": {
+                    "h": 10,
+                    "i": "events-by-rancher",
+                    "sectionId": "audit",
+                    "w": 24,
+                    "x": 24,
+                    "y": 0
+                },
+                "panelIndex": "events-by-rancher",
+                "type": "vis"
+            },
+            {
+                "embeddableConfig": {
+                    "attributes": {
+                        "references": [],
+                        "state": {
+                            "adHocDataViews": {
+                                "logs-ovh_rancher.event-*-79b1112ec172c956009b09813f968b5dbb3ed536f95d0640fb662a30ca1d91cd": {
+                                    "allowNoIndex": false,
+                                    "id": "logs-ovh_rancher.event-*-79b1112ec172c956009b09813f968b5dbb3ed536f95d0640fb662a30ca1d91cd",
+                                    "name": "logs-ovh_rancher.event-*",
+                                    "sourceFilters": [],
+                                    "title": "logs-ovh_rancher.event-*",
+                                    "type": "esql"
+                                }
+                            },
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "layer_0": {
+                                            "columns": [
+                                                {
+                                                    "columnId": "datatable_accessor_row_0",
+                                                    "customLabel": true,
+                                                    "fieldName": "@timestamp",
+                                                    "label": "Timestamp",
+                                                    "meta": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "datatable_accessor_row_1",
+                                                    "customLabel": true,
+                                                    "fieldName": "ovh_rancher.event.rancher_id",
+                                                    "label": "Rancher ID",
+                                                    "meta": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "datatable_accessor_row_2",
+                                                    "customLabel": true,
+                                                    "fieldName": "ovh_rancher.event.type",
+                                                    "label": "Event type",
+                                                    "meta": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "datatable_accessor_row_3",
+                                                    "customLabel": true,
+                                                    "fieldName": "event.action",
+                                                    "label": "Action",
+                                                    "meta": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                {
+                                                    "columnId": "datatable_accessor_row_4",
+                                                    "customLabel": true,
+                                                    "fieldName": "ovh_rancher.event.message",
+                                                    "label": "Message",
+                                                    "meta": {
+                                                        "type": "string"
+                                                    }
+                                                }
+                                            ],
+                                            "ignoreGlobalFilters": false,
+                                            "index": "logs-ovh_rancher.event-*-79b1112ec172c956009b09813f968b5dbb3ed536f95d0640fb662a30ca1d91cd",
+                                            "query": {
+                                                "esql": "FROM logs-ovh_rancher.event-*\n| KEEP @timestamp, ovh_rancher.event.rancher_id, ovh_rancher.event.type, event.action, ovh_rancher.event.message\n| SORT @timestamp DESC\n| LIMIT 100"
+                                            }
+                                        }
+                                    }
+                                }
+                            },
+                            "filters": [],
+                            "internalReferences": [
+                                {
+                                    "id": "logs-ovh_rancher.event-*-79b1112ec172c956009b09813f968b5dbb3ed536f95d0640fb662a30ca1d91cd",
+                                    "name": "indexpattern-datasource-layer-layer_0",
+                                    "type": "index-pattern"
+                                }
+                            ],
+                            "query": {
+                                "esql": "FROM logs-ovh_rancher.event-*\n| KEEP @timestamp, ovh_rancher.event.rancher_id, ovh_rancher.event.type, event.action, ovh_rancher.event.message\n| SORT @timestamp DESC\n| LIMIT 100"
+                            },
+                            "visualization": {
+                                "columns": [
+                                    {
+                                        "alignment": "left",
+                                        "columnId": "datatable_accessor_row_0",
+                                        "hidden": false,
+                                        "isMetric": false,
+                                        "isTransposed": false,
+                                        "oneClickFilter": false
+                                    },
+                                    {
+                                        "alignment": "left",
+                                        "columnId": "datatable_accessor_row_1",
+                                        "hidden": false,
+                                        "isMetric": false,
+                                        "isTransposed": false,
+                                        "oneClickFilter": false
+                                    },
+                                    {
+                                        "alignment": "left",
+                                        "columnId": "datatable_accessor_row_2",
+                                        "hidden": false,
+                                        "isMetric": false,
+                                        "isTransposed": false,
+                                        "oneClickFilter": false
+                                    },
+                                    {
+                                        "alignment": "left",
+                                        "columnId": "datatable_accessor_row_3",
+                                        "hidden": false,
+                                        "isMetric": false,
+                                        "isTransposed": false,
+                                        "oneClickFilter": false
+                                    },
+                                    {
+                                        "alignment": "left",
+                                        "columnId": "datatable_accessor_row_4",
+                                        "hidden": false,
+                                        "isMetric": false,
+                                        "isTransposed": false,
+                                        "oneClickFilter": false
+                                    }
+                                ],
+                                "layerId": "layer_0",
+                                "layerType": "data"
+                            }
+                        },
+                        "title": "Most recent Rancher events",
+                        "version": 3,
+                        "visualizationType": "lnsDatatable"
+                    },
+                    "drilldowns": [],
+                    "title": "Most recent Rancher events"
+                },
+                "gridData": {
+                    "h": 14,
+                    "i": "events-table",
+                    "sectionId": "audit",
+                    "w": 48,
+                    "x": 0,
+                    "y": 10
+                },
+                "panelIndex": "events-table",
+                "type": "vis"
+            }
+        ],
+        "pinned_panels": {
+            "panels": {
+                "cloud.project.id-options-list": {
+                    "config": {
+                        "esql_query": "FROM logs-ovh_rancher.* | STATS BY `cloud.project.id`",
+                        "exclude": false,
+                        "exists_selected": false,
+                        "ignore_validations": false,
+                        "run_past_timeout": false,
+                        "search_technique": "wildcard",
+                        "selected_options": [],
+                        "single_select": false,
+                        "sort": {
+                            "by": "_count",
+                            "direction": "desc"
+                        },
+                        "title": "OVH project",
+                        "use_global_filters": true,
+                        "values_source": "esql"
+                    },
+                    "grow": true,
+                    "order": 0,
+                    "type": "options_list_control",
+                    "width": "medium"
+                }
+            }
+        },
+        "refreshInterval": {
+            "pause": true,
+            "value": 0
+        },
+        "sections": [
+            {
+                "collapsed": false,
+                "gridData": {
+                    "i": "fleet-health",
+                    "y": 3
+                },
+                "title": "Fleet health \u0026 capacity"
+            },
+            {
+                "collapsed": false,
+                "gridData": {
+                    "i": "security",
+                    "y": 4
+                },
+                "title": "Security posture"
+            },
+            {
+                "collapsed": false,
+                "gridData": {
+                    "i": "operations",
+                    "y": 5
+                },
+                "title": "Operations (tasks)"
+            },
+            {
+                "collapsed": false,
+                "gridData": {
+                    "i": "audit",
+                    "y": 6
+                },
+                "title": "Lifecycle \u0026 audit events"
+            }
+        ],
+        "timeFrom": "now-4d/d",
+        "timeRestore": true,
+        "timeTo": "now",
+        "title": "[OVH] Managed Rancher – SRE Overview"
+    },
+    "coreMigrationVersion": "8.8.0",
+    "created_at": "2026-11-02T22:37:32.812Z",
+    "created_by": "u_ns-iZ98BUGs0TCCAcTtsKYrKVLCPcMXGOcSxvEeLfxM_0",
+    "id": "ovh_rancher-ff510b36-cd1e-41d4-8adf-b0c4c5689776",
+    "references": [],
+    "type": "dashboard",
+    "typeMigrationVersion": "10.3.0",
+    "updated_by": "u_ns-iZ98BUGs0TCCAcTtsKYrKVLCPcMXGOcSxvEeLfxM_0"
+}

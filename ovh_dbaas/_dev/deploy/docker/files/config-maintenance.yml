@@ -8,6 +8,8 @@ rules:
           Content-Type:
             - application/json
         body: '{"access_token":"test-token","token_type":"Bearer","expires_in":3600}'
+  # Only the first request serves the cluster list ({{ .req_num }} counts this rule's requests); later polling rounds get an
+  # empty list (no further requests, no event), so the system test sees a fixed number of documents however many rounds run.
   # Engine list — postgresql: returns one cluster UUID
   - path: /v1/cloud/project/test-project-id/database/postgresql
     methods: [GET]
@@ -16,7 +18,7 @@ rules:
         headers:
           Content-Type:
             - application/json
-        body: '["880e8400-e29b-41d4-a716-446655440001"]'
+        body: '{{ if eq .req_num 1 }}["880e8400-e29b-41d4-a716-446655440001"]{{ else }}[]{{ end }}'
   # Cluster detail — needed by test-api.py validation only (not called by maintenance CEL program)
   - path: /v1/cloud/project/test-project-id/database/postgresql/880e8400-e29b-41d4-a716-446655440001
     methods: [GET]
@@ -27,8 +29,7 @@ rules:
             - application/json
         body: >-
           {"id":"880e8400-e29b-41d4-a716-446655440001","engine":"postgresql","version":"14","plan":"business","flavor":"db1-15","status":"READY","createdAt":"2024-01-15T09:30:00.000Z","description":"Test PostgreSQL cluster","category":"operational","networkType":"public","networkId":null,"openstackRegion":"GRA","nodeNumber":1,"nodes":[],"endpoints":[],"ipRestrictions":[],"backups":{"time":"01:00:00","regions":["GRA"],"retentionDays":7},"storage":{"size":{"value":80,"unit":"GB"},"type":"ceph"},"deletionProtection":false,"enablePrometheus":false}
-  # Maintenance list — returns 2 maintenance window objects directly (not IDs)
-  # One SCHEDULED (appliedAt null), one APPLIED (appliedAt set)
+  # Maintenance list: the real API returns the maintenance IDS (strings), not objects. Bounded with req_num like the cluster list.
   - path: /v1/cloud/project/test-project-id/database/postgresql/880e8400-e29b-41d4-a716-446655440001/maintenance
     methods: [GET]
     responses:
@@ -36,5 +37,59 @@ rules:
         headers:
           Content-Type:
             - application/json
-        body: >-
-          [{"id":"990e8400-e29b-41d4-a716-446655440001","description":"Minor version upgrade from 14.9 to 14.11","status":"SCHEDULED","scheduledAt":"2026-10-15T22:00:00.000Z","appliedAt":null},{"id":"990e8400-e29b-41d4-a716-446655440002","description":"Security patch update","status":"APPLIED","scheduledAt":"2024-01-20T22:00:00.000Z","appliedAt":"2024-01-20T22:15:30.000Z"}]
+        body: '{{ if eq .req_num 1 }}["990e8400-e29b-41d4-a716-446655440001","990e8400-e29b-41d4-a716-446655440002"]{{ else }}[]{{ end }}'
+  # Maintenance detail (SCHEDULED, appliedAt null). The list is requested once, so each detail is requested once per run.
+  - path: /v1/cloud/project/test-project-id/database/postgresql/880e8400-e29b-41d4-a716-446655440001/maintenance/990e8400-e29b-41d4-a716-446655440001
+    methods: [GET]
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - application/json
+        body: '{"id":"990e8400-e29b-41d4-a716-446655440001","description":"Minor version upgrade from 14.9 to 14.11","status":"SCHEDULED","scheduledAt":"2026-10-15T22:00:00.000Z","appliedAt":null}'
+  # Maintenance detail (APPLIED).
+  - path: /v1/cloud/project/test-project-id/database/postgresql/880e8400-e29b-41d4-a716-446655440001/maintenance/990e8400-e29b-41d4-a716-446655440002
+    methods: [GET]
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - application/json
+        body: '{"id":"990e8400-e29b-41d4-a716-446655440002","description":"Security patch update","status":"APPLIED","scheduledAt":"2024-01-20T22:00:00.000Z","appliedAt":"2024-01-20T22:15:30.000Z"}'
+  # ── Auto-discovery (service_name empty): two projects ─────────────────────────────────────────────
+  # Project discovery (host-only /1.0 path). Only the first request returns the projects ({{ .req_num }} counts this rule's requests); later polling rounds get an empty list, so the number of documents is the same on every run.
+  - path: /1.0/cloud/project
+    methods: [GET]
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - application/json
+        body: '{{ if eq .req_num 1 }}["test-project-id","test-project-id-2"]{{ else }}[]{{ end }}'
+  # Project 2, engine list postgresql: one cluster (bounded like the project 1 list).
+  - path: /v1/cloud/project/test-project-id-2/database/postgresql
+    methods: [GET]
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - application/json
+        body: '{{ if eq .req_num 1 }}["880e8400-e29b-41d4-a716-446655440002"]{{ else }}[]{{ end }}'
+  # Project 2, maintenance list of the cluster: one maintenance ID (bounded).
+  - path: /v1/cloud/project/test-project-id-2/database/postgresql/880e8400-e29b-41d4-a716-446655440002/maintenance
+    methods: [GET]
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - application/json
+        body: '{{ if eq .req_num 1 }}["990e8400-e29b-41d4-a716-446655440003"]{{ else }}[]{{ end }}'
+  # Project 2, maintenance detail.
+  - path: /v1/cloud/project/test-project-id-2/database/postgresql/880e8400-e29b-41d4-a716-446655440002/maintenance/990e8400-e29b-41d4-a716-446655440003
+    methods: [GET]
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - application/json
+        body: '{"id":"990e8400-e29b-41d4-a716-446655440003","description":"Minor version upgrade from 16.1 to 16.3","status":"SCHEDULED","scheduledAt":"2026-11-20T22:00:00.000Z","appliedAt":null}'

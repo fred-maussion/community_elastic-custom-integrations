@@ -1,0 +1,16 @@
+# service_name is set and region_name is empty: only the regions of example-project-123 are discovered (gra 2 + sbg 1 = 3 documents), no project discovery request.
+wait_for_data_timeout: 1m
+input: cel
+service: ovh_object_storage_container
+vars:
+  url: http://{{Hostname}}:{{Port}}
+  client_id: test-client-id
+  client_secret: test-client-secret
+  token_url: http://{{Hostname}}:{{Port}}/auth/oauth2/token
+  service_name: example-project-123
+data_stream:
+  vars:
+    interval: 2s
+    enable_request_tracer: false
+assert:
+  hit_count: 3

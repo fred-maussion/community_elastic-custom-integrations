@@ -1,0 +1,147 @@
+# Mock for the OAuth2 (IAM service account, client credentials) authentication mode.
+# The data endpoints only answer requests carrying the bearer token returned by the token endpoint;
+# everything else ends in the 401 catch-all, so a program that forgets the token fails the test.
+rules:
+  # OAuth2 token endpoint -- returns a test access token
+  - path: /auth/oauth2/token
+    methods: ['POST']
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - 'application/json'
+        body: '{"access_token":"test-token","token_type":"Bearer","expires_in":3600,"scope":"all"}'
+  # List owned dedicated servers -- no pagination, no query params.
+  - path: /dedicated/server
+    methods: ['GET']
+    request_headers:
+      Authorization:
+        - 'Bearer test-token'
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - 'application/json'
+        body: |-
+          ["ns-example1.ip-192-0-2.example","ns-example2.ip-192-0-2.example"]
+  # ---- Server 1: past interventions --------------------------------------
+  # 2 ids on the first request (round 1), 3 ids with a new intervention from the second request on
+  # (round 2, cursor-persisted resume; {{ .req_num }} counts this rule's requests). Dedup is keyed on
+  # intervention ID, so re-listing already-seen ids is a no-op and the number of documents is the
+  # same however many 2s rounds the system test runs.
+  - path: /dedicated/server/ns-example1.ip-192-0-2.example/intervention
+    methods: ['GET']
+    request_headers:
+      Authorization:
+        - 'Bearer test-token'
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - 'application/json'
+        body: '{{ if eq .req_num 1 }}[5001,5002]{{ else }}[5001,5002,5003]{{ end }}'
+  - path: /dedicated/server/ns-example1.ip-192-0-2.example/intervention/5001
+    methods: ['GET']
+    request_headers:
+      Authorization:
+        - 'Bearer test-token'
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - 'application/json'
+        body: |-
+          {"interventionId":5001,"date":"2023-03-07T23:20:31+01:00","type":"Netboot Update"}
+  - path: /dedicated/server/ns-example1.ip-192-0-2.example/intervention/5002
+    methods: ['GET']
+    request_headers:
+      Authorization:
+        - 'Bearer test-token'
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - 'application/json'
+        body: |-
+          {"interventionId":5002,"date":"2023-05-14T10:05:12+02:00","type":"OS Reinstall"}
+  - path: /dedicated/server/ns-example1.ip-192-0-2.example/intervention/5003
+    methods: ['GET']
+    request_headers:
+      Authorization:
+        - 'Bearer test-token'
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - 'application/json'
+        body: |-
+          {"interventionId":5003,"date":"2026-07-10T08:15:00+02:00","type":"Netboot Update"}
+  # ---- Server 1: planned (scheduled future) interventions ----------------
+  - path: /dedicated/server/ns-example1.ip-192-0-2.example/plannedIntervention
+    methods: ['GET']
+    request_headers:
+      Authorization:
+        - 'Bearer test-token'
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - 'application/json'
+        body: '[9001]'
+  - path: /dedicated/server/ns-example1.ip-192-0-2.example/plannedIntervention/9001
+    methods: ['GET']
+    request_headers:
+      Authorization:
+        - 'Bearer test-token'
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - 'application/json'
+        body: |-
+          {"id":9001,"type":"HARDWARE_UPGRADE_ON_ACTIVE_SERVER","status":"todo","wantedStartDate":"2026-07-15T02:00:00+02:00","expectedEndDate":"2026-07-15T04:00:00+02:00"}
+  # ---- Server 2: past interventions -- static, single intervention -------
+  - path: /dedicated/server/ns-example2.ip-192-0-2.example/intervention
+    methods: ['GET']
+    request_headers:
+      Authorization:
+        - 'Bearer test-token'
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - 'application/json'
+        body: '[6001]'
+  - path: /dedicated/server/ns-example2.ip-192-0-2.example/intervention/6001
+    methods: ['GET']
+    request_headers:
+      Authorization:
+        - 'Bearer test-token'
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - 'application/json'
+        body: |-
+          {"interventionId":6001,"date":"2023-02-01T09:00:00+01:00","type":"OS Reinstall"}
+  # ---- Server 2: planned interventions -- empty, mirrors the live trace --
+  - path: /dedicated/server/ns-example2.ip-192-0-2.example/plannedIntervention
+    methods: ['GET']
+    request_headers:
+      Authorization:
+        - 'Bearer test-token'
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - 'application/json'
+        body: '[]'
+  # Anything else (missing or wrong bearer token, unexpected path): 401, as the real API
+  - path: /{any:.*}
+    methods: ['GET']
+    responses:
+      - status_code: 401
+        headers:
+          Content-Type:
+            - 'application/json'
+        body: '{"class":"Client::Unauthorized","message":"This call has not been signed"}'

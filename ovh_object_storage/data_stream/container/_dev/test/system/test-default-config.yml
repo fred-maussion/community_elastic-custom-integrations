@@ -10,7 +10,7 @@ vars:
   region_name: gra
 data_stream:
   vars:
-    interval: 10s
+    interval: 2s
     enable_request_tracer: false
 assert:
   hit_count: 2

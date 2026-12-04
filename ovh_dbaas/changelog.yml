@@ -1,4 +1,48 @@
 # newer versions go on top
+- version: "1.0.0"
+  changes:
+    - description: 'Promote to v1.0.0. The integration is generally available: dual authentication (OAuth2 service account and legacy application key), automatic discovery of the Public Cloud projects, and the "[OVH] Managed Databases – SRE Overview" dashboard.'
+      type: enhancement
+      link: https://github.com/fred-maussion/community_elastic-custom-integrations/pull/118
+    - description: Raise the minimum Kibana version to 9.5.0 (`^9.5.0`), the bundled dashboards need it.
+      type: enhancement
+      link: https://github.com/fred-maussion/community_elastic-custom-integrations/pull/118
+    - description: Add the "[OVH] Managed Databases – SRE Overview" dashboard (service inventory and health, nodes and capacity, backup freshness, maintenance and security).
+      type: enhancement
+      link: https://github.com/fred-maussion/community_elastic-custom-integrations/pull/118
+    - description: Move the OVHcloud Project ID(s) and Excluded OVHcloud Project ID(s) variables to the advanced options, the default is to discover all the projects.
+      type: enhancement
+      link: https://github.com/fred-maussion/community_elastic-custom-integrations/pull/118
+    - description: Add the `cloud.project.id` ECS field to the cluster, backup and maintenance documents (the project they were collected from, also on the error documents), set by the CEL program and mapped by the ingest pipelines.
+      type: enhancement
+      link: https://github.com/fred-maussion/community_elastic-custom-integrations/pull/118
+    - description: Add the optional `excluded_service_names` variable, a comma-separated list of project IDs to skip, applied to the discovered projects and to the explicit list.
+      type: enhancement
+      link: https://github.com/fred-maussion/community_elastic-custom-integrations/pull/118
+    - description: Add project auto-discovery. The `service_name` variable is now optional; when empty all the projects of the account are discovered (`GET /1.0/cloud/project`, once per cycle) and collected in one policy, and it accepts one project ID or a comma-separated list of project IDs. The projects are collected one per evaluation through a queue kept in the cursor, an error in one project produces an error event with its ID and does not stop the others, and the `engines` variable behaves as before. Existing policies with an explicit project ID behave as before.
+      type: enhancement
+      link: https://github.com/fred-maussion/community_elastic-custom-integrations/pull/118
+    - description: Declare the package as a community package, Apache-2.0 license and community owner, like the other OVHcloud integrations.
+      type: enhancement
+      link: https://github.com/fred-maussion/community_elastic-custom-integrations/pull/118
+    - description: Replace the package logo with the current OVHcloud brand icon (SVG).
+      type: enhancement
+      link: https://github.com/fred-maussion/community_elastic-custom-integrations/pull/118
+    - description: When the authentication method is `oauth2` but the OAuth2 variables are missing while an application key is set, the configuration error now tells the user to switch the authentication method to `legacy`.
+      type: enhancement
+      link: https://github.com/fred-maussion/community_elastic-custom-integrations/pull/118
+    - description: Make the two authentication methods explicit in the policy form, the variables are titled "OAuth2 – ..." and "Legacy – ..." and their descriptions say which method they belong to.
+      type: enhancement
+      link: https://github.com/fred-maussion/community_elastic-custom-integrations/pull/118
+    - description: Add a second authentication method, legacy application key / application secret / consumer key with signed requests, selectable with the new `auth_method` variable. OAuth2 stays the default.
+      type: enhancement
+      link: https://github.com/fred-maussion/community_elastic-custom-integrations/pull/118
+    - description: Fix the system test mocks so they serve the data once instead of on every polling round, making the document count deterministic.
+      type: bugfix
+      link: https://github.com/fred-maussion/community_elastic-custom-integrations/pull/118
+    - description: Fix the maintenance data stream, which failed on the real API because the maintenance list endpoint returns maintenance IDs, not objects. The integration now fetches the details of each maintenance window with a second request.
+      type: bugfix
+      link: https://github.com/fred-maussion/community_elastic-custom-integrations/pull/118
 - version: "0.1.0"
   changes:
     - description: Initial release with cluster, backup, and maintenance data streams for OVHcloud Managed Databases.
