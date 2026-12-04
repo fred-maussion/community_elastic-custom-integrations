@@ -7,6 +7,12 @@ on:
     paths-ignore:
       - 'pages/**'
       - '.github/**'
+  workflow_dispatch:
+    inputs:
+      packages:
+        description: "Space-separated packages to build and deploy to the EPR again (no release is created)"
+        required: true
+        type: string
 permissions:
   contents: write
   packages: read
@@ -33,6 +39,13 @@ jobs:
         id: set
         run: |
           echo "Detecting changed packages..."
+
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            JSON=$(printf '%s\n' ${{ inputs.packages }} | jq -R . | jq -cs .)
+            echo "Manual run, packages: $JSON"
+            echo "packages=$JSON" >> $GITHUB_OUTPUT
+            exit 0
+          fi
 
           BEFORE="${{ github.event.before }}"
           if [ -n "$BEFORE" ] && ! echo "$BEFORE" | grep -qE '^0+$' && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
@@ -70,7 +83,11 @@ jobs:
 
           echo "Valid packages to build: ${VALID_PKGS[*]}"
 
-          JSON=$(printf '%s\n' "${VALID_PKGS[@]}" | jq -R . | jq -cs .)
+          if [ ${#VALID_PKGS[@]} -eq 0 ]; then
+            JSON='[]'
+          else
+            JSON=$(printf '%s\n' "${VALID_PKGS[@]}" | jq -R . | jq -cs .)
+          fi
           echo "JSON result: $JSON"
 
           echo "packages=$JSON" >> $GITHUB_OUTPUT
@@ -78,6 +95,7 @@ jobs:
   build:
     name: Build Packages
     needs: detect
+    if: needs.detect.outputs.list != '[]'
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -118,7 +136,7 @@ jobs:
   release:
     name: Release Packages
     needs: [build,detect]
-    if: needs.detect.outputs.list != '[]'
+    if: github.event_name == 'push' && needs.detect.outputs.list != '[]'
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -219,7 +237,8 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
   deploy:
-    needs: release
+    needs: [build, release]
+    if: ${{ !cancelled() && needs.build.result == 'success' && (needs.release.result == 'success' || needs.release.result == 'skipped') }}
     name: Deploy
     runs-on: ubuntu-latest
     steps:
