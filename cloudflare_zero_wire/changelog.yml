@@ -3,4 +3,4 @@
   changes:
     - description: Initial release of the Cloudflare Zero Wire integration, collecting briefings from the Zero Wire RSS feed, with the Threat Briefing Command Center dashboard.
       type: enhancement
-      link: https://github.com/elastic/community_elastic-custom-integrations/pull/99999
+      link: https://github.com/fred-maussion/community_elastic-custom-integrations/pull/148
